@@ -1,7 +1,7 @@
 /**
- * Client-side annotation store. Uses localStorage keyed by a per-device UUID.
- *
- * No login. No server sync. Export (txt/md/json) is the escape hatch.
+ * Notes and highlights, kept in this browser's localStorage. There is no
+ * account and nothing is sent anywhere; export and import move them.
+ * A highlight is an annotation without text.
  */
 
 export type AnnotationType =
@@ -36,17 +36,11 @@ export const ANN_TYPES: { value: AnnotationType; label: string }[] = [
   { value: "interpretation", label: "Interpretation" },
   { value: "application", label: "Application" },
   { value: "question", label: "Question" },
-  { value: "cross-ref", label: "Cross-ref" },
+  { value: "cross-ref", label: "Cross-reference" },
   { value: "note", label: "Note" },
 ];
 
-export const ANN_COLORS: { value: AnnotationColor; hex: string; border: string }[] = [
-  { value: "yellow", hex: "#FEF3C7", border: "#CA8A04" },
-  { value: "blue", hex: "#DBEAFE", border: "#2563EB" },
-  { value: "green", hex: "#D1FAE5", border: "#059669" },
-  { value: "purple", hex: "#EDE9FE", border: "#7C3AED" },
-  { value: "red", hex: "#FEE2E2", border: "#DC2626" },
-];
+export const ANN_COLORS: AnnotationColor[] = ["yellow", "blue", "green", "purple", "red"];
 
 function uuid(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -80,7 +74,6 @@ function readAll(): Annotation[] {
 function writeAll(list: Annotation[]) {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORE_KEY, JSON.stringify(list));
-  // Fire a same-window event so other hooks can react.
   window.dispatchEvent(new CustomEvent("ss-annotations-updated"));
 }
 
@@ -139,11 +132,13 @@ export function getAllTags(): string[] {
   return Array.from(set).sort();
 }
 
+const label = (a: Annotation) => ANN_TYPES.find((t) => t.value === a.type)?.label ?? "Note";
+
 export function exportAsText(): string {
   return listAnnotations()
     .map(
       (a) =>
-        `[${a.book} ${a.chapter}:${a.verse}] ${a.type.toUpperCase()} — ${a.text}` +
+        `[${a.book} ${a.chapter}:${a.verse}] ${a.text ? `${label(a)}: ${a.text}` : "Highlight"}` +
         (a.tags.length ? ` [${a.tags.join(", ")}]` : "")
     )
     .join("\n");
@@ -156,12 +151,12 @@ export function exportAsMarkdown(): string {
     if (!grouped.has(key)) grouped.set(key, []);
     grouped.get(key)!.push(a);
   }
-  const lines: string[] = ["# ScriptureStack — Annotations", ""];
+  const lines: string[] = ["# ScriptureStack notes", ""];
   for (const [ref, anns] of grouped) {
     lines.push(`## ${ref}`, "");
     for (const a of anns) {
-      lines.push(`**${a.type}** — ${a.text}`);
-      if (a.tags.length) lines.push(`_tags: ${a.tags.join(", ")}_`);
+      lines.push(a.text ? `**${label(a)}:** ${a.text}` : `Highlighted (${a.color})`);
+      if (a.tags.length) lines.push("", `Tags: ${a.tags.join(", ")}`);
       lines.push("");
     }
   }
@@ -174,7 +169,7 @@ export function exportAsJSON(): string {
 
 /**
  * Restore annotations from an exportAsJSON() file. Entries are checked field
- * by field (it's a file from disk, so anything could be in it) and merged by
+ * by field (anything could be in a file) and merged by
  * id, keeping whichever copy was updated last.
  */
 export function importFromJSON(raw: string): { added: number; updated: number; skipped: number } {
@@ -182,7 +177,7 @@ export function importFromJSON(raw: string): { added: number; updated: number; s
   if (!Array.isArray(parsed)) throw new Error("Expected a list of annotations");
 
   const types = new Set<string>(ANN_TYPES.map((t) => t.value));
-  const colors = new Set<string>(ANN_COLORS.map((c) => c.value));
+  const colors = new Set<string>(ANN_COLORS);
   const isPosInt = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n > 0;
 
   const list = readAll();
@@ -249,4 +244,14 @@ export function downloadFile(content: string, filename: string, mime: string) {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+export const isHighlight = (a: Annotation) => !a.text;
+
+/** Colours a verse, changes its colour, or clears it when the colour is the same. */
+export function toggleHighlight(at: { book: string; chapter: number; verse: number }, color: AnnotationColor) {
+  const existing = listForVerse(at.book, at.chapter, at.verse).find(isHighlight);
+  if (!existing) createAnnotation({ ...at, type: "note", color, text: "", tags: [] });
+  else if (existing.color === color) deleteAnnotation(existing.id);
+  else updateAnnotation(existing.id, { color });
 }

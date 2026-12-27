@@ -1,90 +1,44 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getBook, BOOKS } from "@/lib/data/books";
-import { loadChapter } from "@/lib/chapters";
-import { getEventsForChapter } from "@/lib/data/chapter-events";
-import { generateChapterFlow } from "@/lib/generate-chapter-flow";
+import { notFound } from "next/navigation";
+import { Reader } from "@/components/Reader";
+import { loadChapter, loadVerses, resolveChapter } from "@/lib/bible";
+import { BOOKS } from "@/lib/data/books";
 import { VARIANTS } from "@/lib/data/manuscripts";
-import { ReadingView } from "@/components/ReadingView";
 
-type PageProps = {
-  params: Promise<{ book: string; chapter: string }>;
-};
+type Props = { params: Promise<{ book: string; chapter: string }> };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { book: bookParam, chapter: chapterParam } = await params;
-  const book = decodeURIComponent(bookParam);
-  return {
-    title: `${book} ${chapterParam} · ScriptureStack`,
-    description: `Read ${book} chapter ${chapterParam} with annotations, commentary, lexicon, and textual variants.`,
-  };
+export const generateStaticParams = () =>
+  BOOKS.flatMap((b) => Array.from({ length: b.chapters }, (_, i) => ({ book: b.name, chapter: String(i + 1) })));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await params;
+  const at = resolveChapter(p.book, p.chapter);
+  if (!at) return { title: "Chapter not found" };
+  const name = `${at.book === "Psalms" ? "Psalm" : at.book} ${at.chapter}`;
+  const opening = (await loadVerses(at.book, at.chapter)).slice(0, 2).map((v) => v.text).join(" ");
+  const description = opening.length > 155 ? `${opening.slice(0, 152).replace(/\s+\S*$/, "")}…` : opening;
+  const url = `/read/${encodeURIComponent(at.book)}/${at.chapter}`;
+  return { title: name, description, alternates: { canonical: url }, openGraph: { title: name, description, url } };
 }
 
-export default async function ReadPage({ params }: PageProps) {
-  const { book: bookParam, chapter: chapterParam } = await params;
-  const book = decodeURIComponent(bookParam);
-  const chapter = Number(chapterParam);
-  const meta = getBook(book);
-  if (!meta || Number.isNaN(chapter) || chapter < 1 || chapter > meta.chapters) {
-    notFound();
-  }
-
-  const verses = await loadChapter(book, chapter);
-
-  // Prefer the hand-curated chapter events when they exist (richer titles
-  // for key passages). Otherwise auto-generate from the loaded verse text
-  // so every chapter gets a meaningful flow strip.
-  const handCurated = getEventsForChapter(book, chapter);
-  const events =
-    handCurated.length > 0
-      ? handCurated
-      : generateChapterFlow(
-          book,
-          chapter,
-          verses.map((v) => ({
-            verse: v.verse,
-            text: v.text,
-            paragraphBreakBefore: v.paragraphBreakBefore,
-          }))
-        );
-
-  // Flag verses that have textual variants by verse number.
-  const variantVerses = new Set<number>();
-  for (const v of VARIANTS) {
-    if (v.book === book && v.chapter === chapter) variantVerses.add(v.verseStart);
-  }
-
-  // Prev/next chapter navigation across books.
-  const bookIdx = BOOKS.findIndex((b) => b.name === book);
-  const prev =
-    chapter > 1
-      ? { book, chapter: chapter - 1 }
-      : bookIdx > 0
-      ? { book: BOOKS[bookIdx - 1].name, chapter: BOOKS[bookIdx - 1].chapters }
-      : null;
-  const next =
-    chapter < meta.chapters
-      ? { book, chapter: chapter + 1 }
-      : bookIdx < BOOKS.length - 1
-      ? { book: BOOKS[bookIdx + 1].name, chapter: 1 }
-      : null;
+export default async function ReadPage({ params }: Props) {
+  const p = await params;
+  const at = resolveChapter(p.book, p.chapter);
+  if (!at) notFound();
+  const { meta, chapter } = at;
+  const i = BOOKS.indexOf(meta);
+  const before = BOOKS[i - 1];
+  const after = BOOKS[i + 1];
 
   return (
-    <ReadingView
-      book={book}
+    <Reader
+      key={`${meta.name} ${chapter}`}
+      meta={meta}
       chapter={chapter}
-      verses={verses.map((v) => ({
-        book: v.book,
-        chapter: v.chapter,
-        verse: v.verse,
-        text: v.text,
-        paragraphBreakBefore: v.paragraphBreakBefore,
-      }))}
-      events={events}
-      variantVerses={Array.from(variantVerses)}
-      totalChapters={meta.chapters}
-      prev={prev}
-      next={next}
+      text={await loadChapter(meta.name, chapter)}
+      variants={VARIANTS.filter((v) => v.book === meta.name && v.chapter === chapter)}
+      prev={chapter > 1 ? { book: meta.name, chapter: chapter - 1 } : before ? { book: before.name, chapter: before.chapters } : null}
+      next={chapter < meta.chapters ? { book: meta.name, chapter: chapter + 1 } : after ? { book: after.name, chapter: 1 } : null}
     />
   );
 }

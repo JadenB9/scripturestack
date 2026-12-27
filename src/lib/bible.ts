@@ -10,7 +10,7 @@ import { DEFAULT_TRANSLATION, type TranslationId } from "./translations";
  * each API route needs so they are packed with its function.
  */
 
-const DATA = join(process.cwd(), "data");
+const DATA = join(/* turbopackIgnore: true */ process.cwd(), "data");
 const cache = new Map<string, Promise<unknown>>();
 const MAX_FILES = 100;
 

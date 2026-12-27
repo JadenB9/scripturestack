@@ -1,124 +1,115 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
-import { LEXICON_BY_STRONGS, LEXICON } from "@/lib/data/lexicon";
-import { db } from "@/db/client";
-import { verses } from "@/db/schema";
-import { sql } from "drizzle-orm";
+import { lookupStrongs, occurrences, parseStrongs } from "@/lib/lexicon";
+import { readHref, refLabel } from "@/lib/reference";
 
-type PageProps = { params: Promise<{ strongsNumber: string }> };
+type Props = { params: Promise<{ strongsNumber: string }> };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { strongsNumber } = await params;
-  const entry = LEXICON_BY_STRONGS.get(strongsNumber.toUpperCase());
+const SIZE = 60;
+
+// Made on the first visit and kept until the next deploy.
+export const generateStaticParams = () => [];
+
+const entryFor = async (props: Props) => {
+  const id = parseStrongs((await props.params).strongsNumber);
+  return id ? lookupStrongs(id) : null;
+};
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const e = await entryFor(props);
+  if (!e) return { title: "Word not found" };
   return {
-    title: entry ? `${entry.lemma} · ${entry.transliteration} · ScriptureStack` : "Lexicon · ScriptureStack",
+    title: `${e.lemma} (${e.strongs})`,
+    description: `${e.language} ${e.transliteration}: ${e.definition}`,
+    alternates: { canonical: `/lexicon/${e.strongs}` },
   };
 }
 
-async function findVerses(surface: string[], limit = 40): Promise<Array<{ book: string; chapter: number; verse: number; text: string }>> {
-  if (surface.length === 0) return [];
-  // Build a regex-ish OR match — we use ILIKE on each surface and union the results.
-  try {
-    const clauses = surface.map((w) => `text ILIKE ${"'%"}${w.replace(/'/g, "''")}${"%'"}`).join(" OR ");
-    const rows = await db.execute<{
-      book: string;
-      chapter: number;
-      verse: number;
-      text: string;
-    }>(sql`
-      select book, chapter, verse, text
-      from ${verses}
-      where ${sql.raw(clauses)}
-      order by id
-      limit ${limit}
-    `);
-    return rows;
-  } catch {
-    return [];
-  }
+/** Links the G1234 and H1234 inside an entry. */
+function linked(text: string) {
+  return text.split(/\b([GH]\d{1,4})\b/).map((part, i) =>
+    i % 2 ? (
+      <Link key={i} href={`/lexicon/${part}`} className="link">
+        {part}
+      </Link>
+    ) : (
+      part
+    )
+  );
 }
 
-export default async function LexiconPage({ params }: PageProps) {
-  const { strongsNumber } = await params;
-  const entry = LEXICON_BY_STRONGS.get(strongsNumber.toUpperCase());
-  if (!entry) notFound();
-
-  const matches = await findVerses(entry.surface, 40);
+export default async function LexiconPage(props: Props) {
+  const e = await entryFor(props);
+  if (!e) notFound();
+  const { total, verses } = await occurrences(e.strongs, 0, SIZE);
+  const hebrew = e.language === "Hebrew";
+  const most = e.renderings[0]?.times ?? 1;
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-[880px] mx-auto px-6 md:px-10 pt-14 pb-24">
-        <Link href="/read/Genesis/1" className="text-[12px]" style={{ color: "var(--color-ink-muted)" }}>
-          ← back to reading
-        </Link>
-
-        <header className="mt-6 mb-10 pb-8 border-b" style={{ borderColor: "var(--color-border)" }}>
-          <div className="flex items-baseline gap-4 mb-3">
-            <span
-              className={entry.language === "Hebrew" ? "font-hebrew" : "font-greek"}
-              style={{ fontSize: 48, color: "var(--color-ink)" }}
-            >
-              {entry.lemma}
-            </span>
-            <span className="badge badge-muted">{entry.strongs}</span>
-          </div>
-          <div className="text-[14px] italic mb-4" style={{ color: "var(--color-ink-muted)" }}>
-            {entry.transliteration} · {entry.language} · {entry.partOfSpeech}
-          </div>
-          <p className="font-serif text-[18px] leading-[1.6] mb-4" style={{ color: "var(--color-ink)" }}>
-            {entry.shortDefinition}
-          </p>
-          <p className="text-[14px] leading-[1.7]" style={{ color: "var(--color-ink-muted)" }}>
-            {entry.longDefinition}
-          </p>
-        </header>
-
-        <section>
-          <div className="flex items-baseline justify-between mb-4">
-            <h2 className="t-h2">Verses using this word</h2>
-            <span className="t-meta">{matches.length} found</span>
-          </div>
-          {matches.length === 0 && (
-            <p className="text-[13px]" style={{ color: "var(--color-ink-faint)" }}>
-              No verses found in the current index. The database is still seeding; check back later.
-            </p>
+    <div className="page">
+      <header className="mb-8 border-b pb-6">
+        <h1 className="flex flex-wrap items-baseline gap-x-5 text-[2.8rem]">
+          <span lang={hebrew ? "he" : "el"} className={hebrew ? "hebrew" : ""}>
+            {e.lemma}
+          </span>
+          <span className="text-[1.6rem] italic">{e.transliteration}</span>
+        </h1>
+        <p className="dim mt-2">
+          {e.language}, Strong’s number {e.strongs}
+          {e.pronunciation && `, said “${e.pronunciation}”`}. Used {e.count.toLocaleString("en-US")} {e.count === 1 ? "time" : "times"}.
+        </p>
+      </header>
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[17rem_1fr]">
+        <div className="grid content-start gap-7">
+          <section>
+            <h2 className="h2 mb-2">Meaning</h2>
+            <p>{linked(e.definition) || "Strong’s gives no definition."}</p>
+            {e.derivation && <p className="small dim mt-2">{linked(e.derivation)}</p>}
+          </section>
+          {e.renderings.length > 0 && (
+            <section>
+              <h2 className="h2 mb-2">In the BSB</h2>
+              <ul>
+                {e.renderings.map((r) => (
+                  <li key={r.english} className="mb-1.5 grid grid-cols-[1fr_2.5rem] items-baseline gap-2">
+                    <span>
+                      {r.english}
+                      <span className="block h-[3px] bg-[var(--ink)]" style={{ width: `${Math.max(2, (r.times / most) * 100)}%` }} />
+                    </span>
+                    <span className="num dim text-right">{r.times}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          <div className="divide-y" style={{ borderColor: "var(--color-border)" }}>
-            {matches.map((m) => (
-              <article key={`${m.book}-${m.chapter}-${m.verse}`} className="py-4 border-b" style={{ borderColor: "var(--color-border)" }}>
-                <Link
-                  href={`/read/${encodeURIComponent(m.book)}/${m.chapter}#v${m.verse}`}
-                  className="font-serif text-[13px] mb-1 block"
-                  style={{ color: "var(--color-gold)" }}
-                >
-                  {m.book} {m.chapter}:{m.verse}
+          {e.kjv && (
+            <section>
+              <h2 className="h2 mb-2">In the KJV</h2>
+              <p className="small dim">{e.kjv}</p>
+            </section>
+          )}
+        </div>
+        <section>
+          <h2 className="h2 mb-3">{total > SIZE ? `The first ${SIZE} of ${total.toLocaleString("en-US")} verses` : total === 1 ? "The verse" : `${total} verses`}</h2>
+          <ul>
+            {verses.map((v) => (
+              <li key={`${v.book}${v.chapter}:${v.verse}`} className="border-t py-2.5 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-4">
+                <Link href={readHref(v)} className="link">
+                  {refLabel(v)}
                 </Link>
-                <p className="verse-text" style={{ fontSize: 15 }}>{m.text}</p>
-              </article>
+                <p className="serif text-[1.08rem] leading-normal">{v.text}</p>
+              </li>
             ))}
-          </div>
-        </section>
-
-        <section className="mt-14 pt-8 border-t" style={{ borderColor: "var(--color-border)" }}>
-          <div className="t-label mb-4">More in the lexicon</div>
-          <div className="flex flex-wrap gap-2">
-            {LEXICON.filter((e) => e.strongs !== entry.strongs)
-              .slice(0, 16)
-              .map((e) => (
-                <Link
-                  key={e.strongs}
-                  href={`/lexicon/${e.strongs}`}
-                  className="px-3 py-1.5 border text-[12px] rounded"
-                  style={{ borderColor: "var(--color-border)", color: "var(--color-ink-muted)" }}
-                >
-                  <span className={e.language === "Hebrew" ? "font-hebrew" : "font-greek"}>{e.lemma}</span>
-                  <span className="ml-2" style={{ color: "var(--color-ink-faint)" }}>{e.transliteration}</span>
-                </Link>
-              ))}
-          </div>
+          </ul>
         </section>
       </div>
+      <p className="small faint mt-10">
+        Definitions from Strong’s <i>Concordance</i> of 1890, prepared by Open Scriptures (CC BY-SA).{" "}
+        <Link href="/sources" className="link">
+          Sources
+        </Link>
+      </p>
     </div>
   );
 }
