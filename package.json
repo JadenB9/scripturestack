@@ -10,7 +10,7 @@
     "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "next": "16.3.8",
+    "next": "16.5.3",
     "onnxruntime-web": "^1.31.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
