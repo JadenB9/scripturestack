@@ -31,9 +31,36 @@ const PARA = /^(p|m|pmo|pi\d?|mi|nb|pc|q\d?|qr|qc|li\d?|lf|ili\d?|b)$/;
 const HEAD = /^(s\d?|r|mr|d|sp|qa|ms\d?)$/;
 // The reader only needs a handful of shapes.
 const KIND = {
-  p: "p", m: "m", pmo: "m", mi: "m", nb: "m", pc: "c", qc: "c", pi: "i", pi1: "i",
-  q: "q", q1: "q", q2: "r", q3: "r", qr: "e", li: "l", li1: "l", li2: "k", lf: "l", ili: "l", ili1: "l",
-  s: "H", s1: "H", s2: "h", r: "x", mr: "x", d: "d", sp: "h", qa: "h", ms: "M", ms1: "M",
+  p: "p",
+  m: "m",
+  pmo: "m",
+  mi: "m",
+  nb: "m",
+  pc: "c",
+  qc: "c",
+  pi: "i",
+  pi1: "i",
+  q: "q",
+  q1: "q",
+  q2: "r",
+  q3: "r",
+  qr: "e",
+  li: "l",
+  li1: "l",
+  li2: "k",
+  lf: "l",
+  ili: "l",
+  ili1: "l",
+  s: "H",
+  s1: "H",
+  s2: "h",
+  r: "x",
+  mr: "x",
+  d: "d",
+  sp: "h",
+  qa: "h",
+  ms: "M",
+  ms1: "M",
 };
 
 export function parseUsfm(src, { keepAdded, bsb = false }) {
@@ -91,7 +118,10 @@ export function parseUsfm(src, { keepAdded, bsb = false }) {
       // The regex may have eaten a space that belongs to the text.
       const ate = /\s$/.test(m[0]);
       if (tag === "f") {
-        const t = note.t.replace(/\s+/g, " ").replace(/^ ?[+-] /, "").trim();
+        const t = note.t
+          .replace(/\s+/g, " ")
+          .replace(/^ ?[+-] /, "")
+          .trim();
         note = null;
         ch.n.push([verse, t]);
         block.push(["f", ch.n.length - 1]);
@@ -140,7 +170,10 @@ export function parseUsfm(src, { keepAdded, bsb = false }) {
       if (num) re.lastIndex += num[0].length;
     }
   }
-  for (const c of chapters) c.b = settle(c.b).map((b) => tidy(b, bsb)).filter((b) => b.length > 1);
+  for (const c of chapters)
+    c.b = settle(c.b)
+      .map((b) => tidy(b, bsb))
+      .filter((b) => b.length > 1);
   return chapters;
 }
 
@@ -255,7 +288,10 @@ function fixChapterEnds(chapters, lastVerses) {
 // Spacing slips in the BSB's USFM, corrected against bsb.txt.
 const BSB_TYPOS = {
   NUM: [["sons:This", "sons: This"]],
-  JER: [["evenif", "even if"], ["LORD,which", "LORD, which"]],
+  JER: [
+    ["evenif", "even if"],
+    ["LORD,which", "LORD, which"],
+  ],
   MRK: [["men\u2019 ...", "men\u2019..."]],
   JHN: [["Jews.\u2019 \u201D", "Jews.\u2019\u201D"]],
 };

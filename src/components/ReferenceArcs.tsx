@@ -55,9 +55,13 @@ export function ReferenceArcs() {
     history.replaceState(history.state, "", window.location.pathname + (q.size ? `?${q}` : ""));
   };
 
-  const study = useJson<VerseStudy>(verse ? `/api/verse/${encodeURIComponent(verse.book)}/${verse.chapter}/${verse.verse}` : null);
+  const study = useJson<VerseStudy>(
+    verse ? `/api/verse/${encodeURIComponent(verse.book)}/${verse.chapter}/${verse.verse}` : null,
+  );
   const links = useJson<{ pairs: Pair[] }>(
-    book === null ? null : `/api/references/${encodeURIComponent(BOOKS[book].name)}${other === null ? "" : `?with=${encodeURIComponent(BOOKS[other].name)}`}`
+    book === null
+      ? null
+      : `/api/references/${encodeURIComponent(BOOKS[book].name)}${other === null ? "" : `?with=${encodeURIComponent(BOOKS[other].name)}`}`,
   );
 
   const arcs = useMemo(
@@ -69,14 +73,20 @@ export function ReferenceArcs() {
           return n >= least && (!side || kind === side);
         })
         .reverse(),
-    [book, side, least]
+    [book, side, least],
   );
   const partners = useMemo(
-    () => (book === null ? [] : counts.filter(([a, b]) => a === book || b === book).map(([a, b, n]) => [a === book ? b : a, n] as const)),
-    [book]
+    () =>
+      book === null
+        ? []
+        : counts.filter(([a, b]) => a === book || b === book).map(([a, b, n]) => [a === book ? b : a, n] as const),
+    [book],
   );
   const home = verse ? BOOKS.findIndex((b) => b.name === verse.book) : -1;
-  const targets = verse && study.data ? [...new Set(study.data.references.map((r) => BOOKS.findIndex((b) => b.name === r.book)))] : [];
+  const targets =
+    verse && study.data
+      ? [...new Set(study.data.references.map((r) => BOOKS.findIndex((b) => b.name === r.book)))]
+      : [];
 
   const lookUp = (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,7 +101,13 @@ export function ReferenceArcs() {
         <form onSubmit={lookUp} className="flex items-end">
           <label className="small">
             <span className="block">Verse</span>
-            <input value={typed} onChange={(e) => (setTyped(e.target.value), setWrong(false))} placeholder="Romans 8:28" aria-invalid={wrong} className="mt-1 h-10 w-44" />
+            <input
+              value={typed}
+              onChange={(e) => (setTyped(e.target.value), setWrong(false))}
+              placeholder="Romans 8:28"
+              aria-invalid={wrong}
+              className="mt-1 h-10 w-44"
+            />
           </label>
           <button className="btn -ml-px h-10">Look up</button>
         </form>
@@ -118,7 +134,15 @@ export function ReferenceArcs() {
               <span className="block">
                 At least <span className="num">{least}</span> references
               </span>
-              <input type="range" min={10} max={1000} step={10} value={least} onChange={(e) => setLeast(Number(e.target.value))} className="mt-1 block h-10 w-44" />
+              <input
+                type="range"
+                min={10}
+                max={1000}
+                step={10}
+                value={least}
+                onChange={(e) => setLeast(Number(e.target.value))}
+                className="mt-1 block h-10 w-44"
+              />
             </label>
           </>
         )}
@@ -144,7 +168,15 @@ export function ReferenceArcs() {
                   d={arc(a, b)}
                   stroke={a < NT !== b < NT ? "var(--red)" : "var(--ink)"}
                   strokeWidth={0.4 + 7 * Math.sqrt(n / MOST)}
-                  opacity={other !== null ? (a === other || b === other ? 0.9 : 0.06) : book === null ? 0.1 + 0.4 * Math.sqrt(n / MOST) : 0.15 + 0.6 * Math.sqrt(n / MOST)}
+                  opacity={
+                    other !== null
+                      ? a === other || b === other
+                        ? 0.9
+                        : 0.06
+                      : book === null
+                        ? 0.1 + 0.4 * Math.sqrt(n / MOST)
+                        : 0.15 + 0.6 * Math.sqrt(n / MOST)
+                  }
                 />
               ))}
             {verse &&
@@ -153,7 +185,7 @@ export function ReferenceArcs() {
                   <circle key={t} cx={x(t)} cy={BASE - 9} r="8" stroke="var(--red)" strokeWidth="2" />
                 ) : (
                   <path key={t} d={arc(home, t)} stroke="var(--red)" strokeWidth="2" />
-                )
+                ),
               )}
           </g>
           {BOOKS.map((b, i) => {
@@ -170,11 +202,18 @@ export function ReferenceArcs() {
                 fill={on ? "var(--red)" : "var(--ink)"}
                 opacity={near ? 1 : 0.4}
                 onClick={() => show({ book: i === book ? null : i })}
-                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), show({ book: i === book ? null : i }))}
+                onKeyDown={(e) =>
+                  (e.key === "Enter" || e.key === " ") && (e.preventDefault(), show({ book: i === book ? null : i }))
+                }
               >
                 <rect x={x(i) - STEP / 2} y={BASE} width={STEP} height={H - BASE} fill="transparent" />
                 <rect x={x(i) - STEP / 2 + 1} y={BASE + 1} width={STEP - 2} height="6" fill={GENRE_COLORS[b.genre]} />
-                <text transform={`translate(${x(i) + 4} ${BASE + 14}) rotate(90)`} className="serif" fontSize="13.5" fontWeight={on ? 700 : 400}>
+                <text
+                  transform={`translate(${x(i) + 4} ${BASE + 14}) rotate(90)`}
+                  className="serif"
+                  fontSize="13.5"
+                  fontWeight={on ? 700 : 400}
+                >
                   {b.name}
                 </text>
               </g>
@@ -191,7 +230,11 @@ export function ReferenceArcs() {
             <ol>
               {partners.slice(0, 12).map(([p, n]) => (
                 <li key={p}>
-                  <button aria-pressed={p === other} className="leader w-full text-left hover:text-[var(--red)] aria-pressed:text-[var(--red)]" onClick={() => show({ book, other: p === other ? null : p })}>
+                  <button
+                    aria-pressed={p === other}
+                    className="leader w-full text-left hover:text-[var(--red)] aria-pressed:text-[var(--red)]"
+                    onClick={() => show({ book, other: p === other ? null : p })}
+                  >
                     <span>{BOOKS[p].name}</span>
                     <span className="num">{n.toLocaleString("en-US")}</span>
                   </button>
@@ -200,9 +243,17 @@ export function ReferenceArcs() {
             </ol>
           </div>
           <div>
-            <h2 className="h2 mb-3">{other === null ? "The strongest links to other books" : `From ${BOOKS[book].name} to ${BOOKS[other].name}`}</h2>
+            <h2 className="h2 mb-3">
+              {other === null
+                ? "The strongest links to other books"
+                : `From ${BOOKS[book].name} to ${BOOKS[other].name}`}
+            </h2>
             <Status {...links} />
-            {links.data && !links.data.pairs.length && <p className="dim">Only the ten best references of each verse are kept here, and none of them join these two.</p>}
+            {links.data && !links.data.pairs.length && (
+              <p className="dim">
+                Only the ten best references of each verse are kept here, and none of them join these two.
+              </p>
+            )}
             <ul>
               {links.data?.pairs.map((p) => (
                 <li key={`${refLabel(p.from)}${p.to.label}`} className="border-t py-3">

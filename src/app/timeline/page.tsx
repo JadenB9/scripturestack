@@ -12,8 +12,8 @@ export default function TimelinePage() {
       <header className="page-head">
         <h1>Timeline</h1>
         <p>
-          Years are the traditional ones. Before David most are approximate, and those before Abraham are Archbishop Ussher’s, added up from
-          the ages in Genesis.
+          Years are the traditional ones. Before David most are approximate, and those before Abraham are Archbishop
+          Ussher’s, added up from the ages in Genesis.
         </p>
       </header>
       <Chronicle />

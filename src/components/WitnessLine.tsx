@@ -23,8 +23,14 @@ const Codex = ({ columns }: { columns: number }) => (
       Array.from({ length: columns }, (_, c) => {
         const w = 28 / columns;
         const left = side < 0 ? -34 + c * w : 6 + c * w;
-        return <path key={`${side}${c}`} d={[-16, -10, -4, 2, 8, 14].map((y) => `M${left} ${y}h${w - 2.5}`).join("")} stroke="var(--ink-3)" />;
-      })
+        return (
+          <path
+            key={`${side}${c}`}
+            d={[-16, -10, -4, 2, 8, 14].map((y) => `M${left} ${y}h${w - 2.5}`).join("")}
+            stroke="var(--ink-3)"
+          />
+        );
+      }),
     )}
   </g>
 );
@@ -66,7 +72,13 @@ export function WitnessLine() {
             <g transform={`translate(${x(m.at)} ${m.y})`} fill="none" stroke="var(--ink)" strokeLinejoin="round">
               {m.art}
             </g>
-            <text x={x(m.at)} y="15" textAnchor="middle" className="serif fill-[var(--ink)] group-hover:fill-[var(--red)]" fontSize="15">
+            <text
+              x={x(m.at)}
+              y="15"
+              textAnchor="middle"
+              className="serif fill-[var(--ink)] group-hover:fill-[var(--red)]"
+              fontSize="15"
+            >
               {m.name}
             </text>
           </a>

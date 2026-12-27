@@ -30,7 +30,11 @@ for (const typed of LIST.split(";").map((s) => s.trim())) {
   if (at.book === "Psalms" && at.verse === 1) {
     // "A Psalm of David." belongs to verse 1 in the BSB.
     const [kind, , title] = (await loadChapter(at.book, at.chapter)).b.find(([k]) => /^[mpq]/.test(k))!;
-    if (kind === "m" && typeof title === "string") text = text.replace(title.trim(), "").replace(/^\s*A song\.\s*/i, "").trim();
+    if (kind === "m" && typeof title === "string")
+      text = text
+        .replace(title.trim(), "")
+        .replace(/^\s*A song\.\s*/i, "")
+        .trim();
   }
   text = text.replace(/[,;:\u2014]$/, "");
   // Quotation marks that open or close outside the passage look like mistakes.

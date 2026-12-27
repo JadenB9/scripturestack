@@ -3,7 +3,8 @@ import { Compare } from "@/components/Compare";
 
 export const metadata: Metadata = {
   title: "Compare translations",
-  description: "The Berean Standard, King James, American Standard, World English and Young's Literal side by side, with the words that differ marked.",
+  description:
+    "The Berean Standard, King James, American Standard, World English and Young's Literal side by side, with the words that differ marked.",
 };
 
 export default function ComparePage() {

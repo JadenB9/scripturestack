@@ -13,7 +13,21 @@ import { tokenize } from "../src/lib/tokenize";
 
 const WORDS = 400;
 const AUTHORS: Record<string, string[]> = {
-  paul: ["Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon"],
+  paul: [
+    "Romans",
+    "1 Corinthians",
+    "2 Corinthians",
+    "Galatians",
+    "Ephesians",
+    "Philippians",
+    "Colossians",
+    "1 Thessalonians",
+    "2 Thessalonians",
+    "1 Timothy",
+    "2 Timothy",
+    "Titus",
+    "Philemon",
+  ],
   john: ["John", "1 John", "2 John", "3 John", "Revelation"],
   luke: ["Luke", "Acts"],
   peter: ["1 Peter", "2 Peter"],
@@ -34,16 +48,22 @@ for (const [author, books] of Object.entries(AUTHORS)) {
   }
 }
 const textOf = (author: string, without = -1) =>
-  chapters.filter((c, i) => c.author === author && i !== without).map((c) => c.text).join(" ");
+  chapters
+    .filter((c, i) => c.author === author && i !== without)
+    .map((c) => c.text)
+    .join(" ");
 
 const counts = new Map<string, number>();
 for (const w of tokenize(chapters.map((c) => c.text).join(" "))) counts.set(w, (counts.get(w) ?? 0) + 1);
-const words = [...counts].sort((a, b) => b[1] - a[1]).slice(0, WORDS).map(([w]) => w);
+const words = [...counts]
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, WORDS)
+  .map(([w]) => w);
 
 const perChapter = chapters.map((c) => frequencies(c.text, words));
 const mean = words.map((_, i) => perChapter.reduce((s, f) => s + f[i], 0) / perChapter.length);
 const spread = words.map((_, i) =>
-  Math.sqrt(perChapter.reduce((s, f) => s + (f[i] - mean[i]) ** 2, 0) / perChapter.length)
+  Math.sqrt(perChapter.reduce((s, f) => s + (f[i] - mean[i]) ** 2, 0) / perChapter.length),
 );
 const profile = (text: string) => zScores(frequencies(text, words), mean, spread);
 
@@ -63,11 +83,11 @@ const metrics = Object.fromEntries(
   Object.keys(AUTHORS).map((a) => [
     a,
     Object.fromEntries(Object.entries(measure(textOf(a))).map(([k, v]) => [k, round(v, 2)])),
-  ])
+  ]),
 );
 writeFileSync(
   "src/lib/data/author-metrics.json",
-  JSON.stringify({ test: { right, of: chapters.length }, authors: metrics }, null, 1)
+  JSON.stringify({ test: { right, of: chapters.length }, authors: metrics }, null, 1),
 );
 writeFileSync(
   "src/lib/data/author-words.json",
@@ -76,6 +96,6 @@ writeFileSync(
     mean: mean.map((n) => round(n, 6)),
     spread: spread.map((n) => round(n, 6)),
     authors: Object.fromEntries(Object.keys(AUTHORS).map((a) => [a, profile(textOf(a)).map((n) => round(n, 3))])),
-  })
+  }),
 );
 process.exit(0);

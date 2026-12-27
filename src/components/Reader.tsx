@@ -68,11 +68,13 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
   const aaRef = useRef<HTMLDivElement>(null);
 
   const other = useJson<{ blocks: Chapter["b"]; notes: Chapter["n"] }>(
-    ready && translation !== "BSB" ? `/api/read/${encodeURIComponent(book)}/${chapter}?translation=${translation}&layout=1` : null
+    ready && translation !== "BSB"
+      ? `/api/read/${encodeURIComponent(book)}/${chapter}?translation=${translation}&layout=1`
+      : null,
   );
   const shown = useMemo<Chapter | null>(
     () => (translation === "BSB" ? text : other.data ? { b: other.data.blocks, n: other.data.notes } : null),
-    [translation, text, other.data]
+    [translation, text, other.data],
   );
   const verses = useMemo(() => plainVerses(shown ?? text), [shown, text]);
   const headings = useMemo(() => outline(shown ?? text), [shown, text]);
@@ -80,9 +82,9 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
   const highlights = useMemo(
     () =>
       new Map(
-        [...annotations].sort((a, b) => a.updatedAt - b.updatedAt).map((a) => [a.verse, a.color as string] as const)
+        [...annotations].sort((a, b) => a.updatedAt - b.updatedAt).map((a) => [a.verse, a.color as string] as const),
       ),
-    [annotations]
+    [annotations],
   );
   const noted = useMemo(() => new Set(annotations.filter((a) => !isHighlight(a)).map((a) => a.verse)), [annotations]);
 
@@ -144,13 +146,18 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
       const at = FONT_SIZES.indexOf(settings.size) + d;
       if (FONT_SIZES[at]) change({ size: FONT_SIZES[at] });
     },
-    [settings.size, change]
+    [settings.size, change],
   );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || document.querySelector("dialog[open]")) return;
+      if (
+        /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ||
+        el.isContentEditable ||
+        document.querySelector("dialog[open]")
+      )
+        return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "Escape") {
         if (footnote) setFootnote(null);
@@ -244,16 +251,31 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <TranslationSelect value={translation} onChange={setTranslation} className="h-10 max-sm:hidden" />
             <div ref={aaRef} className="relative">
-              <button className="btn serif !px-2.5" aria-expanded={aaOpen} aria-label="Reading settings" onClick={() => setAaOpen(!aaOpen)}>
+              <button
+                className="btn serif !px-2.5"
+                aria-expanded={aaOpen}
+                aria-label="Reading settings"
+                onClick={() => setAaOpen(!aaOpen)}
+              >
                 Aa
               </button>
               {aaOpen && (
                 <div className="menu right-0 top-[calc(100%+0.4rem)] w-72 p-4 max-sm:-right-[5.25rem]">
-                  <TranslationSelect value={translation} onChange={setTranslation} long className="mb-3 h-10 w-full sm:hidden" />
+                  <TranslationSelect
+                    value={translation}
+                    onChange={setTranslation}
+                    long
+                    className="mb-3 h-10 w-full sm:hidden"
+                  />
                   <div className="mb-2 flex items-center justify-between">
                     <span>Text size</span>
                     <span className="flex">
-                      <button className="btn serif" onClick={() => resize(-1)} disabled={settings.size === FONT_SIZES[0]} aria-label="Smaller text">
+                      <button
+                        className="btn serif"
+                        onClick={() => resize(-1)}
+                        disabled={settings.size === FONT_SIZES[0]}
+                        aria-label="Smaller text"
+                      >
                         A
                       </button>
                       <button
@@ -273,7 +295,9 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
                   <button className="link mt-2 min-h-[40px]" onClick={() => window.print()}>
                     Print this chapter
                   </button>
-                  <p className="small faint mt-1 max-sm:hidden">Keys: ← and → change the chapter, + and − the text size, Esc closes the panel.</p>
+                  <p className="small faint mt-1 max-sm:hidden">
+                    Keys: ← and → change the chapter, + and − the text size, Esc closes the panel.
+                  </p>
                 </div>
               )}
             </div>
@@ -286,7 +310,10 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
 
       <div className="mx-auto flex max-w-[1240px]">
         {headings.length > 1 && (
-          <nav aria-label="In this chapter" className="no-print sticky top-[53px] hidden max-h-[calc(100dvh-53px)] w-[230px] shrink-0 self-start overflow-y-auto py-12 pl-5 pr-2 xl:block">
+          <nav
+            aria-label="In this chapter"
+            className="no-print sticky top-[53px] hidden max-h-[calc(100dvh-53px)] w-[230px] shrink-0 self-start overflow-y-auto py-12 pl-5 pr-2 xl:block"
+          >
             <ul className="small">
               {headings.map((h) => (
                 <li key={h.verse}>
@@ -313,7 +340,13 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
                 <h1 className="text-[2.6rem]">{book}</h1>
                 <p className="dim mt-1">{meta.theme}</p>
                 <p className="small faint mt-1">
-                  {meta.author === "Unknown" ? "Writer unknown" : `By tradition ${meta.author.replace(" (tradition)", "")}`}, {meta.dateWritten === "Unknown" || meta.dateWritten === "Uncertain" ? "date uncertain" : meta.dateWritten}
+                  {meta.author === "Unknown"
+                    ? "Writer unknown"
+                    : `By tradition ${meta.author.replace(" (tradition)", "")}`}
+                  ,{" "}
+                  {meta.dateWritten === "Unknown" || meta.dateWritten === "Uncertain"
+                    ? "date uncertain"
+                    : meta.dateWritten}
                 </p>
               </header>
             ) : (
@@ -364,7 +397,10 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
               <p className="faint">Loading the {translationName(translation)}</p>
             )}
             {settings.notes && shown && <Footnotes notes={shown.n} />}
-            <nav aria-label="Chapters" className="no-print serif mt-10 flex justify-between gap-6 border-t border-[var(--ink)] pt-3 text-[1.2rem]">
+            <nav
+              aria-label="Chapters"
+              className="no-print serif mt-10 flex justify-between gap-6 border-t border-[var(--ink)] pt-3 text-[1.2rem]"
+            >
               {prev ? (
                 <Link href={href(prev)} className="link py-2">
                   {title(prev)}
@@ -400,7 +436,10 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
           data-footnote
           role="note"
           className="no-print small fixed z-30 max-w-[17rem] border border-[var(--ink)] bg-[var(--paper)] px-3 py-2"
-          style={{ left: Math.max(8, Math.min(footnote.x - 20, window.innerWidth - 290)), top: Math.min(footnote.y + 6, window.innerHeight - 110) }}
+          style={{
+            left: Math.max(8, Math.min(footnote.x - 20, window.innerWidth - 290)),
+            top: Math.min(footnote.y + 6, window.innerHeight - 110),
+          }}
         >
           {shown.n[footnote.index][1]}
         </p>
@@ -421,7 +460,12 @@ function TranslationSelect({
   className: string;
 }) {
   return (
-    <select aria-label="Translation" value={value} onChange={(e) => onChange(e.target.value as TranslationId)} className={className}>
+    <select
+      aria-label="Translation"
+      value={value}
+      onChange={(e) => onChange(e.target.value as TranslationId)}
+      className={className}
+    >
       {TRANSLATIONS.map((t) => (
         <option key={t.id} value={t.id} title={t.name}>
           {long ? t.name : t.id}
@@ -433,7 +477,12 @@ function TranslationSelect({
 
 function Step({ to, label, sign }: { to: Place | null; label: string; sign: string }) {
   return to ? (
-    <Link href={href(to)} aria-label={`${label}, ${title(to)}`} title={title(to)} className="grid h-10 w-9 shrink-0 place-items-center text-[1.4rem] hover:text-[var(--red)]">
+    <Link
+      href={href(to)}
+      aria-label={`${label}, ${title(to)}`}
+      title={title(to)}
+      className="grid h-10 w-9 shrink-0 place-items-center text-[1.4rem] hover:text-[var(--red)]"
+    >
       {sign}
     </Link>
   ) : (

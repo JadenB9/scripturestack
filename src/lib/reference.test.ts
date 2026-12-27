@@ -21,7 +21,8 @@ test("reads references the way people type them", () => {
 });
 
 test("refuses what isn't one", () => {
-  for (const t of ["", "john", "john 99", "love your enemies", "12", "genesis 0", "john 3-4"]) assert.equal(parseReference(t), null, t);
+  for (const t of ["", "john", "john 99", "love your enemies", "12", "genesis 0", "john 3-4"])
+    assert.equal(parseReference(t), null, t);
 });
 
 test("links go to the verse", () => {

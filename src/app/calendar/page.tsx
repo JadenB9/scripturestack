@@ -11,7 +11,10 @@ export default function CalendarPage() {
     <div className="page">
       <header className="page-head">
         <h1>The Hebrew year</h1>
-        <p>Months follow the moon, and a day starts at sundown. The feasts in the Bible are tied to this calendar and to the farming year.</p>
+        <p>
+          Months follow the moon, and a day starts at sundown. The feasts in the Bible are tied to this calendar and to
+          the farming year.
+        </p>
       </header>
       <HebrewYear />
     </div>

@@ -29,7 +29,8 @@ export const MANUSCRIPTS: Manuscript[] = [
     dateRange: "c. AD 330 to 360",
     description:
       "A Greek Bible written by several scribes in the middle of the fourth century, and corrected by many hands after them. It is the oldest manuscript with the whole New Testament.",
-    locationToday: "British Library, London, with leaves in Leipzig, at Saint Catherine's Monastery and in Saint Petersburg",
+    locationToday:
+      "British Library, London, with leaves in Leipzig, at Saint Catherine's Monastery and in Saint Petersburg",
     digitizationUrl: "https://codexsinaiticus.org",
     language: "Greek",
     contains: "The whole New Testament and about half of the Old",
@@ -241,7 +242,12 @@ export const VARIANTS: TextualVariant[] = [
         label: "With the verses",
         text: "Then an angel from heaven appeared to Him and strengthened Him.",
         quotedFrom: { translation: "BSB", ref: "Luke 22:43" },
-        witnesses: ["Codex Sinaiticus as first written", "Codex Bezae", "Most later manuscripts", "Justin Martyr and Irenaeus"],
+        witnesses: [
+          "Codex Sinaiticus as first written",
+          "Codex Bezae",
+          "Most later manuscripts",
+          "Justin Martyr and Irenaeus",
+        ],
       },
       {
         label: "Without them",

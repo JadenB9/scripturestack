@@ -43,7 +43,15 @@ export default function HomePage() {
           <form action="/analytics/semantic" className="mt-9">
             <label htmlFor="q">Search the Bible by meaning</label>
             <div className="mt-1.5 flex">
-              <input id="q" name="q" type="search" required maxLength={300} placeholder="how to deal with worry" className="min-w-0 flex-1" />
+              <input
+                id="q"
+                name="q"
+                type="search"
+                required
+                maxLength={300}
+                placeholder="how to deal with worry"
+                className="min-w-0 flex-1"
+              />
               <button className="btn btn-main">Search</button>
             </div>
           </form>

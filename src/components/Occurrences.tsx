@@ -16,7 +16,9 @@ export function Occurrences({ strongs, total, first }: { strongs: string; total:
   const more = async () => {
     setState("loading");
     try {
-      const next = await getJson<{ verses: Verse[] }>(`/api/lexicon/${strongs}?page=${Math.round(verses.length / first.length)}`);
+      const next = await getJson<{ verses: Verse[] }>(
+        `/api/lexicon/${strongs}?page=${Math.round(verses.length / first.length)}`,
+      );
       setVerses([...verses, ...next.verses]);
       setState("");
     } catch {
@@ -26,10 +28,19 @@ export function Occurrences({ strongs, total, first }: { strongs: string; total:
 
   return (
     <section>
-      <h2 className="h2 mb-3">{left > 0 ? `The first ${verses.length} of ${total.toLocaleString("en-US")} verses` : total === 1 ? "The verse" : `${total.toLocaleString("en-US")} verses`}</h2>
+      <h2 className="h2 mb-3">
+        {left > 0
+          ? `The first ${verses.length} of ${total.toLocaleString("en-US")} verses`
+          : total === 1
+            ? "The verse"
+            : `${total.toLocaleString("en-US")} verses`}
+      </h2>
       <ul>
         {verses.map((v) => (
-          <li key={`${v.book}${v.chapter}:${v.verse}`} className="border-t py-2.5 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-4">
+          <li
+            key={`${v.book}${v.chapter}:${v.verse}`}
+            className="border-t py-2.5 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-4"
+          >
             <Link href={readHref(v)} className="link justify-self-start self-start" prefetch={false}>
               {refLabel(v)}
             </Link>

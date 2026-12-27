@@ -23,7 +23,11 @@ export function ChapterPicker({ book, chapter }: { book: string; chapter: number
   }, [open]);
 
   return (
-    <div ref={ref} className="min-w-0 sm:relative" onKeyDown={(e) => e.key === "Escape" && open && (e.stopPropagation(), setOpen(false))}>
+    <div
+      ref={ref}
+      className="min-w-0 sm:relative"
+      onKeyDown={(e) => e.key === "Escape" && open && (e.stopPropagation(), setOpen(false))}
+    >
       <button
         className="plain-btn serif max-w-full truncate !px-1 text-[1.15rem] sm:!px-3 sm:text-[1.25rem]"
         aria-expanded={open}

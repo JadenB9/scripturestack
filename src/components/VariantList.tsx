@@ -19,7 +19,10 @@ export function VariantList({ variants }: { variants: TextualVariant[] }) {
   const [book, setBook] = useState("");
   const [query, setQuery] = useState("");
 
-  const witnesses = useMemo(() => [...new Set(variants.flatMap((v) => v.readings.flatMap((r) => r.witnesses)))].sort(), [variants]);
+  const witnesses = useMemo(
+    () => [...new Set(variants.flatMap((v) => v.readings.flatMap((r) => r.witnesses)))].sort(),
+    [variants],
+  );
   const books = useMemo(() => [...new Set(variants.map((v) => v.book))], [variants]);
   const q = query.trim().toLowerCase();
   const shown = variants.filter(
@@ -27,15 +30,30 @@ export function VariantList({ variants }: { variants: TextualVariant[] }) {
       (!weight || v.significance === weight) &&
       (!book || v.book === book) &&
       (!witness || v.readings.some((r) => r.witnesses.includes(witness))) &&
-      (!q || `${v.passage} ${v.note} ${v.readings.map((r) => r.text).join(" ")}`.toLowerCase().includes(q))
+      (!q || `${v.passage} ${v.note} ${v.readings.map((r) => r.text).join(" ")}`.toLowerCase().includes(q)),
   );
 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-end gap-3">
-        <Pick label="How much differs" value={weight} onChange={setWeight} options={[["", "All"], ...(Object.entries(WEIGHT) as Array<[VariantSignificance, string]>)]} />
-        <Pick label="Manuscript" value={witness} onChange={setWitness} options={[["", "All"], ...witnesses.map((w) => [w, w] as const)]} />
-        <Pick label="Book" value={book} onChange={setBook} options={[["", "All"], ...books.map((b) => [b, b] as const)]} />
+        <Pick
+          label="How much differs"
+          value={weight}
+          onChange={setWeight}
+          options={[["", "All"], ...(Object.entries(WEIGHT) as Array<[VariantSignificance, string]>)]}
+        />
+        <Pick
+          label="Manuscript"
+          value={witness}
+          onChange={setWitness}
+          options={[["", "All"], ...witnesses.map((w) => [w, w] as const)]}
+        />
+        <Pick
+          label="Book"
+          value={book}
+          onChange={setBook}
+          options={[["", "All"], ...books.map((b) => [b, b] as const)]}
+        />
         <SearchField value={query} onChange={setQuery} />
       </div>
       {!shown.length && (

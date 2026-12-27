@@ -61,7 +61,11 @@ export function Header() {
             </Link>
           ))}
           <div className="relative">
-            <button className="px-2.5 py-2 hover:text-[var(--red)]" aria-expanded={open === "more"} onClick={() => setOpen(open === "more" ? null : "more")}>
+            <button
+              className="px-2.5 py-2 hover:text-[var(--red)]"
+              aria-expanded={open === "more"}
+              onClick={() => setOpen(open === "more" ? null : "more")}
+            >
               More
               <Caret />
             </button>
@@ -106,7 +110,13 @@ export function Header() {
 export function Mark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 26 26" aria-hidden="true">
-      <path d="M4 6.5c-1.6 0-2.5 1-2.5 2.6v8c0 1.6.9 2.6 2.5 2.6h20.2M4 6.5h20.2M4 6.5V9M24.2 9H5C3.9 9 3.2 9.7 3.2 10.7v4.9c0 1 .7 1.7 1.8 1.7h19.2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M4 6.5c-1.6 0-2.5 1-2.5 2.6v8c0 1.6.9 2.6 2.5 2.6h20.2M4 6.5h20.2M4 6.5V9M24.2 9H5C3.9 9 3.2 9.7 3.2 10.7v4.9c0 1 .7 1.7 1.8 1.7h19.2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
       <path d="M7 11.6h16M7 14.6h16" stroke="currentColor" strokeWidth="1" />
       <path d="M17 17.3h3.2V24l-1.6-1.5L17 24z" fill="var(--red)" />
     </svg>

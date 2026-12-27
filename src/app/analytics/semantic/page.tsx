@@ -11,7 +11,9 @@ export default function SearchPage() {
     <div className="page !max-w-[1180px]">
       <header className="page-head !mb-6">
         <h1>Search the Bible</h1>
-        <p>Describe what you’re looking for in your own words. The verses that come closest in meaning are listed first.</p>
+        <p>
+          Describe what you’re looking for in your own words. The verses that come closest in meaning are listed first.
+        </p>
       </header>
       <Search />
     </div>

@@ -36,7 +36,7 @@ export function ProphecyList({ prophecies }: { prophecies: Prophecy[] }) {
           (!status || p.status === status) &&
           (!category || p.category === category) &&
           (!book || p.otReference.book === book) &&
-          (!q || `${p.title} ${p.otText} ${p.ntText ?? ""} ${p.notes}`.toLowerCase().includes(q))
+          (!q || `${p.title} ${p.otText} ${p.ntText ?? ""} ${p.notes}`.toLowerCase().includes(q)),
       )
       .sort(ORDER[order]);
   }, [prophecies, status, category, book, query, order]);
@@ -44,10 +44,34 @@ export function ProphecyList({ prophecies }: { prophecies: Prophecy[] }) {
   return (
     <>
       <div className="mb-5 flex flex-wrap items-end gap-3">
-        <Pick label="Fulfillment" value={status} onChange={setStatus} options={[["", "All"], ...(Object.entries(STATUS) as Array<[ProphecyStatus, string]>)]} />
-        <Pick label="About" value={category} onChange={setCategory} options={[["", "All"], ...CATEGORIES.map((c) => [c, c === "End Times" ? "The end times" : c] as const)]} />
-        <Pick label="Book" value={book} onChange={setBook} options={[["", "All"], ...books.map((b) => [b, b] as const)]} />
-        <Pick label="Order" value={order} onChange={setOrder} options={[["canonical", "As in the Bible"], ["category", "By subject"], ["status", "By fulfillment"]]} />
+        <Pick
+          label="Fulfillment"
+          value={status}
+          onChange={setStatus}
+          options={[["", "All"], ...(Object.entries(STATUS) as Array<[ProphecyStatus, string]>)]}
+        />
+        <Pick
+          label="About"
+          value={category}
+          onChange={setCategory}
+          options={[["", "All"], ...CATEGORIES.map((c) => [c, c === "End Times" ? "The end times" : c] as const)]}
+        />
+        <Pick
+          label="Book"
+          value={book}
+          onChange={setBook}
+          options={[["", "All"], ...books.map((b) => [b, b] as const)]}
+        />
+        <Pick
+          label="Order"
+          value={order}
+          onChange={setOrder}
+          options={[
+            ["canonical", "As in the Bible"],
+            ["category", "By subject"],
+            ["status", "By fulfillment"],
+          ]}
+        />
         <SearchField value={query} onChange={setQuery} />
       </div>
       {shown.length < prophecies.length && (
@@ -68,7 +92,13 @@ export function ProphecyList({ prophecies }: { prophecies: Prophecy[] }) {
           </h2>
           <div className="spread">
             <Page at={p.otReference} text={p.otText} />
-            {p.ntFulfillment && p.ntText ? <Page at={p.ntFulfillment} text={p.ntText} /> : <p className="dim">{p.status === "future" ? "Not yet, by this reading." : "No single passage; see the note."}</p>}
+            {p.ntFulfillment && p.ntText ? (
+              <Page at={p.ntFulfillment} text={p.ntText} />
+            ) : (
+              <p className="dim">
+                {p.status === "future" ? "Not yet, by this reading." : "No single passage; see the note."}
+              </p>
+            )}
           </div>
           <p className="dim mt-3 max-w-[44rem]">{p.notes}</p>
         </article>

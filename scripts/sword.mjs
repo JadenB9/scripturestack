@@ -11,7 +11,10 @@ export function readModule(dir, driver, counts) {
   const wide = driver === "zCom4";
   const step = wide ? 12 : 10;
   const out = {};
-  for (const [part, from, to] of [["ot", 0, OT], ["nt", OT, 66]]) {
+  for (const [part, from, to] of [
+    ["ot", 0, OT],
+    ["nt", OT, 66],
+  ]) {
     const bzs = readFileSync(join(dir, `${part}.bzs`));
     if (!bzs.length) continue;
     const bzv = readFileSync(join(dir, `${part}.bzv`));
@@ -31,7 +34,12 @@ export function readModule(dir, driver, counts) {
       const len = wide ? bzv.readUInt32LE(p + 8) : bzv.readUInt16LE(p + 8);
       if (!len) return null;
       const b = bzv.readUInt32LE(p);
-      return { key: `${b}:${start}`, text: block(b).subarray(start, start + len).toString("utf8") };
+      return {
+        key: `${b}:${start}`,
+        text: block(b)
+          .subarray(start, start + len)
+          .toString("utf8"),
+      };
     };
     let i = 2; // module heading, testament heading
     for (let b = from; b < to; b++) {

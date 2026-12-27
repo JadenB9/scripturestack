@@ -8,10 +8,7 @@ import { DEFAULT_TRANSLATION, parseTranslation, TRANSLATION_IDS } from "@/lib/tr
  * The verses of a chapter as plain text. With layout=1 the answer also has the
  * paragraphs, poetry lines and footnotes the reading page is set from.
  */
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ book: string; chapter: string }> }
-) {
+export async function GET(req: Request, { params }: { params: Promise<{ book: string; chapter: string }> }) {
   const { book: bookParam, chapter: chapterParam } = await params;
   const at = resolveChapter(bookParam, chapterParam);
   if (!at) return badRequest("unknown book or chapter", 404);

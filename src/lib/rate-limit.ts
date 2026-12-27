@@ -22,12 +22,7 @@ export type RateLimitResult = {
   retryAfter: number;
 };
 
-export function rateLimit(
-  key: string,
-  limit: number,
-  windowMs: number,
-  now = Date.now()
-): RateLimitResult {
+export function rateLimit(key: string, limit: number, windowMs: number, now = Date.now()): RateLimitResult {
   let w = buckets.get(key);
   if (!w || w.resetAt <= now) {
     if (buckets.size >= MAX_KEYS) sweep(now);
@@ -71,7 +66,7 @@ export function tooManyRequests(r: RateLimitResult): Response {
     {
       status: 429,
       headers: { "Retry-After": String(r.retryAfter), "Cache-Control": "no-store" },
-    }
+    },
   );
 }
 

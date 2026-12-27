@@ -9,7 +9,13 @@ import { useShell } from "./AppShell";
 
 type Item = { label: string; about?: string; href: string; keywords: string };
 
-const PAGES: Item[] = [{ label: "Home", href: "/", keywords: "start" }, ...READING, ...PLACES_AND_TIMES, ...STUDY, SOURCES];
+const PAGES: Item[] = [
+  { label: "Home", href: "/", keywords: "start" },
+  ...READING,
+  ...PLACES_AND_TIMES,
+  ...STUDY,
+  SOURCES,
+];
 const BOOK_ITEMS: Item[] = BOOKS.map((b) => ({
   label: b.name,
   about: `${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}`,
@@ -24,7 +30,10 @@ function find(q: string): Item[] {
   const scored = [...PAGES, ...BOOK_ITEMS]
     .map((item) => {
       const label = item.label.toLowerCase();
-      const score = (label.startsWith(needle) ? 10 : 0) + (label.includes(needle) ? 5 : 0) + (item.keywords.toLowerCase().includes(needle) ? 2 : 0);
+      const score =
+        (label.startsWith(needle) ? 10 : 0) +
+        (label.includes(needle) ? 5 : 0) +
+        (item.keywords.toLowerCase().includes(needle) ? 2 : 0);
       return { item, score };
     })
     .filter((x) => x.score > 0)
@@ -33,7 +42,11 @@ function find(q: string): Item[] {
   return [
     ...(at ? [{ label: refLabel(at), about: "Open", href: readHref(at), keywords: "" }] : []),
     ...scored.slice(0, 30),
-    { label: `Search the Bible for “${q.trim()}”`, href: `/analytics/semantic?q=${encodeURIComponent(q.trim())}`, keywords: "" },
+    {
+      label: `Search the Bible for “${q.trim()}”`,
+      href: `/analytics/semantic?q=${encodeURIComponent(q.trim())}`,
+      keywords: "",
+    },
   ];
 }
 

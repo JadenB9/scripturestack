@@ -84,9 +84,19 @@ export function WritingStyles() {
                   return (
                     <td key={key}>
                       <span className={`num ${v === most ? "font-semibold" : ""}`}>{v.toFixed(1)}</span>
-                      <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="mt-1 block h-2 w-full max-w-[7rem]" aria-hidden="true">
+                      <svg
+                        viewBox="0 0 100 8"
+                        preserveAspectRatio="none"
+                        className="mt-1 block h-2 w-full max-w-[7rem]"
+                        aria-hidden="true"
+                      >
                         <path d="M0 4H100" stroke="var(--rule-2)" vectorEffect="non-scaling-stroke" />
-                        <path d={`M${Math.min(98.5, (v / most) * 98.5)} 0V8`} stroke="currentColor" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+                        <path
+                          d={`M${Math.min(98.5, (v / most) * 98.5)} 0V8`}
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          vectorEffect="non-scaling-stroke"
+                        />
                       </svg>
                     </td>
                   );
@@ -116,7 +126,8 @@ export function WritingStyles() {
       <section className="mt-14">
         <h2 className="h2">Who does it sound like?</h2>
         <p className="dim mt-1 max-w-[62ch]">
-          Paste a passage in English to see which of the seven uses small words like “and”, “for” and “but” most like it. It isn’t kept anywhere.
+          Paste a passage in English to see which of the seven uses small words like “and”, “for” and “but” most like
+          it. It isn’t kept anywhere.
         </p>
         <div className="mt-5 grid gap-x-12 gap-y-6 md:grid-cols-2">
           <form
@@ -154,7 +165,9 @@ export function WritingStyles() {
             {answer && (
               <>
                 <h3 className="serif text-[1.5rem] leading-tight">
-                  {answer.ranked[0].similarity < 0.2 ? `Not much like any of them, ${answer.ranked[0].name} the closest` : `Most like ${answer.ranked[0].name}`}
+                  {answer.ranked[0].similarity < 0.2
+                    ? `Not much like any of them, ${answer.ranked[0].name} the closest`
+                    : `Most like ${answer.ranked[0].name}`}
                 </h3>
                 <table className="mt-3 w-full">
                   <tbody>
@@ -164,8 +177,18 @@ export function WritingStyles() {
                           {r.name}
                         </th>
                         <td>
-                          <svg viewBox="-100 0 200 10" preserveAspectRatio="none" className="block h-3 w-full" aria-hidden="true">
-                            <rect x={Math.min(0, r.similarity * 100)} width={Math.abs(r.similarity * 100)} height="10" fill="currentColor" />
+                          <svg
+                            viewBox="-100 0 200 10"
+                            preserveAspectRatio="none"
+                            className="block h-3 w-full"
+                            aria-hidden="true"
+                          >
+                            <rect
+                              x={Math.min(0, r.similarity * 100)}
+                              width={Math.abs(r.similarity * 100)}
+                              height="10"
+                              fill="currentColor"
+                            />
                             <path d="M0 0V10" stroke="var(--ink)" vectorEffect="non-scaling-stroke" />
                           </svg>
                         </td>
@@ -174,12 +197,15 @@ export function WritingStyles() {
                     ))}
                   </tbody>
                 </table>
-                <p className="small dim mt-2">1 is the same mix of small words, 0 is no likeness, and below 0 is the opposite.</p>
+                <p className="small dim mt-2">
+                  1 is the same mix of small words, 0 is no likeness, and below 0 is the opposite.
+                </p>
               </>
             )}
             <p className={`small dim max-w-[56ch] ${answer ? "mt-4" : ""}`}>
-              How far to trust it: given a chapter it had not seen, it named the right writer {STYLE_TEST.right} times out of {STYLE_TEST.of}. It always names
-              someone, even for a text none of the seven wrote, and a translation smooths over a good part of their style.
+              How far to trust it: given a chapter it had not seen, it named the right writer {STYLE_TEST.right} times
+              out of {STYLE_TEST.of}. It always names someone, even for a text none of the seven wrote, and a
+              translation smooths over a good part of their style.
             </p>
           </div>
         </div>

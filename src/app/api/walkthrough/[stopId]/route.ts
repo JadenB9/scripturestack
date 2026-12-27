@@ -17,8 +17,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ stopId:
   const to = verseEnd ?? (verseStart ? from + 4 : 10);
   return cachedJson({
     stop,
-    verses: verses
-      .filter((v) => v.verse >= from && v.verse <= to)
-      .map((v) => ({ book, chapter, ...v })),
+    verses: verses.filter((v) => v.verse >= from && v.verse <= to).map((v) => ({ book, chapter, ...v })),
   });
 }

@@ -29,11 +29,14 @@ export function Chronicle() {
           e.epochId === epoch.id &&
           !(covenants && e.id === "davidic-covenant") &&
           (!mainOnly || e.importance > 1) &&
-          (!q || `${e.name} ${e.description} ${refLabel(e.passage)}`.toLowerCase().includes(q))
+          (!q || `${e.name} ${e.description} ${refLabel(e.passage)}`.toLowerCase().includes(q)),
       ).map((event) => ({ year: event.year, event }));
       if (covenants) {
         for (const c of COVENANTS) {
-          if (epochOf(c) === epoch && (!q || `${c.name} ${c.parties} ${c.promise} ${c.sign}`.toLowerCase().includes(q))) {
+          if (
+            epochOf(c) === epoch &&
+            (!q || `${c.name} ${c.parties} ${c.promise} ${c.sign}`.toLowerCase().includes(q))
+          ) {
             rows.push({ year: c.year, covenant: c });
           }
         }
@@ -65,14 +68,23 @@ export function Chronicle() {
         </p>
       )}
       {periods.map(({ epoch, rows }) => (
-        <section key={epoch.id} id={epoch.id} className="grid scroll-mt-4 gap-x-10 border-t border-[var(--ink)] pb-12 pt-4 md:grid-cols-[14rem_1fr]">
+        <section
+          key={epoch.id}
+          id={epoch.id}
+          className="grid scroll-mt-4 gap-x-10 border-t border-[var(--ink)] pb-12 pt-4 md:grid-cols-[14rem_1fr]"
+        >
           <div className="mb-4 self-start md:sticky md:top-4">
             <h2 className="text-[1.55rem]">{epoch === EPOCHS[0] ? "Creation to the patriarchs" : epoch.name}</h2>
             <p className="num dim">{yearSpan(epoch === EPOCHS[0] ? FIRST : epoch.startYear, epoch.endYear)}</p>
-            <p className="small dim mt-2">{epoch === EPOCHS[0] ? "The first chapters of Genesis, then " : ""}{epoch.description}</p>
+            <p className="small dim mt-2">
+              {epoch === EPOCHS[0] ? "The first chapters of Genesis, then " : ""}
+              {epoch.description}
+            </p>
           </div>
           <ol>
-            {rows.map((r) => (r.event ? <Event key={r.event.id} e={r.event} /> : <CovenantRow key={r.covenant!.id} c={r.covenant!} />))}
+            {rows.map((r) =>
+              r.event ? <Event key={r.event.id} e={r.event} /> : <CovenantRow key={r.covenant!.id} c={r.covenant!} />,
+            )}
           </ol>
         </section>
       ))}
@@ -109,14 +121,19 @@ const STATUS = {
 
 function CovenantRow({ c }: { c: Covenant }) {
   return (
-    <li id={`covenant-${c.id}`} className="grid grid-cols-[4.75rem_1fr] gap-x-4 border-b bg-[var(--raised)] py-3 last:border-0">
+    <li
+      id={`covenant-${c.id}`}
+      className="grid grid-cols-[4.75rem_1fr] gap-x-4 border-b bg-[var(--raised)] py-3 last:border-0"
+    >
       <span className="num dim pl-2 pt-0.5">{yearLabel(c.year)}</span>
       <div className="grid grid-cols-[1fr_auto] gap-x-4 pr-3">
         <div>
           <h3 className="text-[1.2rem]">{c.name}</h3>
           <p className="mt-0.5">{c.promise}</p>
           <p className="small dim mt-1">
-            {c.parties}. Sign: {c.sign.toLowerCase().replace("lord's supper", "Lord's Supper").replace("sabbath", "Sabbath")}. {STATUS[c.status]}
+            {c.parties}. Sign:{" "}
+            {c.sign.toLowerCase().replace("lord's supper", "Lord's Supper").replace("sabbath", "Sabbath")}.{" "}
+            {STATUS[c.status]}
           </p>
           <Link href={readHref(c.passage)} className="link inline-block py-1.5">
             {refLabel(c.passage)}
@@ -131,7 +148,17 @@ function CovenantRow({ c }: { c: Covenant }) {
 /** The sign of each covenant. */
 function CovenantDrawing({ id }: { id: string }) {
   return (
-    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="64"
+      height="64"
+      viewBox="0 0 64 64"
+      fill="none"
+      stroke="var(--ink)"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       {id === "noahic" && (
         <>
           <path d="M6 50a26 26 0 0 1 52 0" stroke="var(--red)" strokeWidth="4" />
@@ -143,7 +170,17 @@ function CovenantDrawing({ id }: { id: string }) {
       {id === "abrahamic" && (
         <>
           <path d="M4 56h56M10 56c4-9 12-13 22-13s18 4 22 13" />
-          {[[12, 14], [24, 8], [36, 16], [49, 10], [18, 27], [31, 30], [45, 25], [55, 32], [8, 36]].map(([x, y], i) => (
+          {[
+            [12, 14],
+            [24, 8],
+            [36, 16],
+            [49, 10],
+            [18, 27],
+            [31, 30],
+            [45, 25],
+            [55, 32],
+            [8, 36],
+          ].map(([x, y], i) => (
             <path key={i} d={`M${x - 3} ${y}h6M${x} ${y - 3}v6`} />
           ))}
         </>
@@ -151,7 +188,10 @@ function CovenantDrawing({ id }: { id: string }) {
       {id === "mosaic" && (
         <>
           <path d="M8 56V20a11 11 0 0 1 22 0v36zM34 56V20a11 11 0 0 1 22 0v36z" />
-          <path d="M14 26h10M14 32h10M14 38h10M14 44h10M14 50h7M40 26h10M40 32h10M40 38h10M40 44h10M40 50h7" stroke="var(--ink-3)" />
+          <path
+            d="M14 26h10M14 32h10M14 38h10M14 44h10M14 50h7M40 26h10M40 32h10M40 38h10M40 44h10M40 50h7"
+            stroke="var(--ink-3)"
+          />
         </>
       )}
       {id === "davidic" && (
@@ -180,8 +220,21 @@ function Scale({ covenants }: { covenants: boolean }) {
           const left = i === 0 ? x(FIRST) : x(e.startYear);
           const width = x(e.endYear) - left;
           return (
-            <a key={e.id} href={`#${e.id}`} className="group" aria-label={`${e.name}, ${yearSpan(e.startYear, e.endYear)}`}>
-              <rect x={left} y="40" width={width} height="34" fill={i % 2 ? "var(--paper)" : "var(--raised)"} stroke="var(--rule-2)" className="group-hover:fill-[var(--red-wash)]" />
+            <a
+              key={e.id}
+              href={`#${e.id}`}
+              className="group"
+              aria-label={`${e.name}, ${yearSpan(e.startYear, e.endYear)}`}
+            >
+              <rect
+                x={left}
+                y="40"
+                width={width}
+                height="34"
+                fill={i % 2 ? "var(--paper)" : "var(--raised)"}
+                stroke="var(--rule-2)"
+                className="group-hover:fill-[var(--red-wash)]"
+              />
               {width > 70 && (
                 <text x={left + width / 2} y="62" textAnchor="middle" className="serif fill-[var(--ink)]" fontSize="14">
                   {i === 0 ? "Creation to the patriarchs" : e.id === "intertestamental" ? "Between" : e.name}
@@ -192,7 +245,12 @@ function Scale({ covenants }: { covenants: boolean }) {
           );
         })}
         {TIMELINE_EVENTS.map((e) => (
-          <path key={e.id} d={`M${x(e.year)} 40v${-5 - e.importance * 5}`} stroke="var(--ink)" strokeWidth={e.importance === 3 ? 2 : 1} />
+          <path
+            key={e.id}
+            d={`M${x(e.year)} 40v${-5 - e.importance * 5}`}
+            stroke="var(--ink)"
+            strokeWidth={e.importance === 3 ? 2 : 1}
+          />
         ))}
         {[
           ["Creation", -4004, "start"],

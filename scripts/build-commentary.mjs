@@ -21,8 +21,8 @@ import { readModule } from "./sword.mjs";
 const root = process.argv[2];
 const counts = BOOK_CODES.map((code) =>
   JSON.parse(readFileSync(`data/text/KJV/${code}.json`, "utf8")).map((c) =>
-    Math.max(...c.b.flat().filter((x) => typeof x === "number"))
-  )
+    Math.max(...c.b.flat().filter((x) => typeof x === "number")),
+  ),
 );
 
 const ENTITIES = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&apos;": "'" };
@@ -36,7 +36,12 @@ function paragraphs(osis) {
     .replace(/&(amp|lt|gt|quot|apos);/g, (e) => ENTITIES[e])
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .split("\n")
-    .map((p) => p.replace(/\s+/g, " ").replace(/ ([,.;:?!])/g, "$1").trim())
+    .map((p) =>
+      p
+        .replace(/\s+/g, " ")
+        .replace(/ ([,.;:?!])/g, "$1")
+        .trim(),
+    )
     .filter(Boolean);
 }
 
@@ -62,16 +67,18 @@ const module = (name, driver) =>
   const books = {};
   for (const [code, book] of Object.entries(module("MHCC", "zCom"))) {
     books[code] = book.chapters.map((c, i) =>
-      c.notes.flatMap((n) => {
-        const parts = n.text.split(/<hi type="bold">\s*Verses?\s+([\d, -]+?)\s*<\/hi>/);
-        const out = [];
-        if (parts.length === 1) return [[n.from, n.to, paragraphs(n.text)]];
-        for (let k = 1; k < parts.length; k += 2) {
-          const [from, to = from] = parts[k].split(/[-,]/).map((x) => Number(x.trim()));
-          out.push([from, Math.min(to, counts[BOOK_CODES.indexOf(code)][i]), paragraphs(parts[k + 1])]);
-        }
-        return out;
-      }).filter((n) => n[2].length)
+      c.notes
+        .flatMap((n) => {
+          const parts = n.text.split(/<hi type="bold">\s*Verses?\s+([\d, -]+?)\s*<\/hi>/);
+          const out = [];
+          if (parts.length === 1) return [[n.from, n.to, paragraphs(n.text)]];
+          for (let k = 1; k < parts.length; k += 2) {
+            const [from, to = from] = parts[k].split(/[-,]/).map((x) => Number(x.trim()));
+            out.push([from, Math.min(to, counts[BOOK_CODES.indexOf(code)][i]), paragraphs(parts[k + 1])]);
+          }
+          return out;
+        })
+        .filter((n) => n[2].length),
     );
   }
   save("henry", books);
@@ -81,7 +88,7 @@ const module = (name, driver) =>
   const books = {};
   for (const [code, book] of Object.entries(module("JFB", "zCom4"))) {
     books[code] = book.chapters.map((c) =>
-      c.notes.map((n) => [n.from, n.to, paragraphs(n.text)]).filter((n) => n[2].length)
+      c.notes.map((n) => [n.from, n.to, paragraphs(n.text)]).filter((n) => n[2].length),
     );
   }
   save("jfb", books);
@@ -98,9 +105,14 @@ const module = (name, driver) =>
     for (const s of sections) {
       const name = s.slice(0, s.indexOf("</title>"));
       if (!/^\s*EXPOSITION/i.test(name)) continue;
-      const parts = s.slice(s.indexOf("</title>") + 8).split(/<hi type="bold">\s*Ver(?:ses?|s)?\.?\s+([\d, -]+?)\s*\.?\s*<\/hi>/i);
+      const parts = s
+        .slice(s.indexOf("</title>") + 8)
+        .split(/<hi type="bold">\s*Ver(?:ses?|s)?\.?\s+([\d, -]+?)\s*\.?\s*<\/hi>/i);
       for (let k = 1; k < parts.length; k += 2) {
-        const [from, to = from] = parts[k].split(/[-,]/).filter((x) => x.trim()).map((x) => Number(x.trim()));
+        const [from, to = from] = parts[k]
+          .split(/[-,]/)
+          .filter((x) => x.trim())
+          .map((x) => Number(x.trim()));
         const text = paragraphs(parts[k + 1]);
         if (!text.length) continue;
         const key = `${from}-${to}`;
@@ -110,6 +122,9 @@ const module = (name, driver) =>
     }
     return [...byVerse.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   });
-  console.log("psalms without an exposition:", psalms.flatMap((p, i) => (p.length ? [] : [i + 1])).join(", ") || "none");
+  console.log(
+    "psalms without an exposition:",
+    psalms.flatMap((p, i) => (p.length ? [] : [i + 1])).join(", ") || "none",
+  );
   save("spurgeon", { PSA: psalms });
 }

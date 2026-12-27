@@ -26,7 +26,14 @@ type Props = {
 };
 
 type View = { x: number; y: number; k: number };
-type Base = { land: Path2D; lakes: Path2D; rivers: Path2D; streams: Path2D; borders: Path2D; cities: Array<[string, number, number, number]> };
+type Base = {
+  land: Path2D;
+  lakes: Path2D;
+  rivers: Path2D;
+  streams: Path2D;
+  borders: Path2D;
+  cities: Array<[string, number, number, number]>;
+};
 type Box = [left: number, top: number, right: number, bottom: number];
 
 const MAX_ZOOM = 3;
@@ -107,7 +114,10 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
     }
     const ctx = el.getContext("2d")!;
     const style = getComputedStyle(el);
-    const c = Object.fromEntries(COLORS.map((name) => [name, style.getPropertyValue(`--${name}`).trim()])) as Record<(typeof COLORS)[number], string>;
+    const c = Object.fromEntries(COLORS.map((name) => [name, style.getPropertyValue(`--${name}`).trim()])) as Record<
+      (typeof COLORS)[number],
+      string
+    >;
     const serif = style.getPropertyValue("font-family");
     const { x, y, k } = view.current;
     const dark = theme === "dark";
@@ -127,7 +137,11 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
       ctx.globalAlpha = 1;
     };
     // Lines that follow the shore, as engravers drew water
-    for (const [width, alpha] of [[15, 0.35], [9.5, 0.55], [5, 0.8]]) {
+    for (const [width, alpha] of [
+      [15, 0.35],
+      [9.5, 0.55],
+      [5, 0.8],
+    ]) {
       stroke(b.land, c["sea-line"], width + 1.3, alpha);
       stroke(b.land, c.sea, width);
     }
@@ -227,7 +241,11 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
 
     hits.current = [];
     if (layers.labels) {
-      const order = [...points].sort((a, b) => Number(b.p.id === selected) - Number(a.p.id === selected) || Number(onRoute.has(b.p.id)) - Number(onRoute.has(a.p.id)));
+      const order = [...points].sort(
+        (a, b) =>
+          Number(b.p.id === selected) - Number(a.p.id === selected) ||
+          Number(onRoute.has(b.p.id)) - Number(onRoute.has(a.p.id)),
+      );
       for (const { p, at } of order) {
         if (at[0] < -80 || at[1] < -20 || at[0] > w + 80 || at[1] > h + 20) continue;
         const strong = p.id === selected;
@@ -240,11 +258,14 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
           [at[0] - tw / 2, at[1] - gap - 7],
           [at[0] - tw / 2, at[1] + gap + 8],
         ];
-        const own = taken.findIndex((t) => Math.abs((t[0] + t[2]) / 2 - at[0]) < 0.1 && Math.abs((t[1] + t[3]) / 2 - at[1]) < 0.1);
-        const spot = spots.find(([sx, sy]) => {
-          const box: Box = [sx - 2, sy - 9, sx + tw + 2, sy + 9];
-          return sx > 2 && sx + tw < w - 2 && !taken.some((t, i) => i !== own && overlaps(box, t));
-        }) ?? (strong ? spots[0] : null);
+        const own = taken.findIndex(
+          (t) => Math.abs((t[0] + t[2]) / 2 - at[0]) < 0.1 && Math.abs((t[1] + t[3]) / 2 - at[1]) < 0.1,
+        );
+        const spot =
+          spots.find(([sx, sy]) => {
+            const box: Box = [sx - 2, sy - 9, sx + tw + 2, sy + 9];
+            return sx > 2 && sx + tw < w - 2 && !taken.some((t, i) => i !== own && overlaps(box, t));
+          }) ?? (strong ? spots[0] : null);
         if (!spot) continue;
         ctx.textAlign = "left";
         write(p.name, spot[0], spot[1], strong ? c.red : c.ink, 3.5);
@@ -323,7 +344,7 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
       view.current = clamp(next);
       latest.current();
     },
-    [clamp]
+    [clamp],
   );
 
   const flyTo = useCallback(
@@ -349,7 +370,7 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
       };
       flight.current = requestAnimationFrame(step);
     },
-    [clamp]
+    [clamp],
   );
 
   const fit = useCallback((f: Focus): View => {
@@ -380,7 +401,7 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
           hills.current = r;
           latest.current();
         },
-        () => {} // The map is fine without its hills.
+        () => {}, // The map is fine without its hills.
       );
     });
     return () => {
@@ -408,7 +429,7 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
       if (smooth) flyTo(next);
       else move(next);
     },
-    [clamp, flyTo, move]
+    [clamp, flyTo, move],
   );
   useImperativeHandle(ref, () => ({ zoomBy: (f) => zoomAt(f, undefined, undefined, true) }), [zoomAt]);
 
@@ -418,7 +439,11 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const r = el.getBoundingClientRect();
-      zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015) * (e.ctrlKey ? 4 : 1)), e.clientX - r.left, e.clientY - r.top);
+      zoomAt(
+        Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0015) * (e.ctrlKey ? 4 : 1)),
+        e.clientX - r.left,
+        e.clientY - r.top,
+      );
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
@@ -446,7 +471,11 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
       if (before > 1) zoomAt(after / before, (now.x + o.x) / 2, (now.y + o.y) / 2);
     }
     const share = others.length ? 0.5 : 1;
-    move({ ...view.current, x: view.current.x - ((now.x - was.x) * share) / v.k, y: view.current.y - ((now.y - was.y) * share) / v.k });
+    move({
+      ...view.current,
+      x: view.current.x - ((now.x - was.x) * share) / v.k,
+      y: view.current.y - ((now.y - was.y) * share) / v.k,
+    });
   };
   const lift = (e: React.PointerEvent) => fingers.current.delete(e.pointerId);
 
@@ -494,7 +523,11 @@ export function BibleMap({ places, selected, onSelect, route, focus, layers, lab
         }
       }}
     >
-      <canvas ref={canvas} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" aria-hidden="true" />
+      <canvas
+        ref={canvas}
+        className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing"
+        aria-hidden="true"
+      />
       {!ready && <p className="dim absolute inset-0 grid place-items-center">Loading the map</p>}
       {onSelect &&
         places.map((p) => (

@@ -95,5 +95,8 @@ for (const code of BOOK_CODES) {
   }
 }
 const most = Math.log1p(votes.reduce((a, b) => Math.max(a, b), 0));
-writeFileSync(`${DIR}/known.u8`, Uint8Array.from(votes, (n) => Math.round((255 * Math.log1p(n)) / most)));
+writeFileSync(
+  `${DIR}/known.u8`,
+  Uint8Array.from(votes, (n) => Math.round((255 * Math.log1p(n)) / most)),
+);
 process.exit(0);

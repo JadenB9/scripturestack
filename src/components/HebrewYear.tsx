@@ -30,7 +30,10 @@ const FARMING: Array<[from: number, months: number, what: string]> = [
 
 const at = (degrees: number, radius: number) => {
   const a = ((degrees - 90) * Math.PI) / 180;
-  return [Math.round((C + radius * Math.cos(a)) * 100) / 100, Math.round((C + radius * Math.sin(a)) * 100) / 100] as const;
+  return [
+    Math.round((C + radius * Math.cos(a)) * 100) / 100,
+    Math.round((C + radius * Math.sin(a)) * 100) / 100,
+  ] as const;
 };
 const dayAngle = (month: number, day: number) => (month - 1 + (day - 0.5) / 30) * MONTH;
 
@@ -67,17 +70,22 @@ export function HebrewYear() {
   const picked = HEBREW_MONTHS[month - 1];
   const feasts = useMemo(
     () =>
-      HEBREW_MONTHS.flatMap((m) => m.feasts.map((feast) => ({ feast, month: m, date: now && nextDate(feast, m.index, now) }))).sort(
-        (a, b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity)
-      ),
-    [now]
+      HEBREW_MONTHS.flatMap((m) =>
+        m.feasts.map((feast) => ({ feast, month: m, date: now && nextDate(feast, m.index, now) })),
+      ).sort((a, b) => (a.date?.getTime() ?? Infinity) - (b.date?.getTime() ?? Infinity)),
+    [now],
   );
 
   return (
     <>
       <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[1fr_24rem]">
         <figure>
-          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto block w-full max-w-[560px]" role="group" aria-label="The Hebrew year as a wheel. Nisan, the first month, starts at the top.">
+          <svg
+            viewBox={`0 0 ${SIZE} ${SIZE}`}
+            className="mx-auto block w-full max-w-[560px]"
+            role="group"
+            aria-label="The Hebrew year as a wheel. Nisan, the first month, starts at the top."
+          >
             <defs>
               {HEBREW_MONTHS.map((m) => (
                 <path key={m.index} id={`m${m.index}`} d={textArc((m.index - 1) * MONTH, m.index * MONTH, 229)} />
@@ -128,7 +136,7 @@ export function HebrewYear() {
               m.feasts.map((f) => {
                 const [x, y] = at(dayAngle(m.index, f.starts ?? 17), f.id === "firstfruits" ? 172 : 190);
                 return <Mark key={f.id} type={f.type} x={x} y={y} />;
-              })
+              }),
             )}
             {today && (
               <path
@@ -167,8 +175,8 @@ export function HebrewYear() {
               ))}
             </ul>
             <p className="mt-2 max-w-[34rem]">
-              The inner ring follows the Gezer calendar, a list of the year’s farm work cut into limestone in the tenth century BC. How its
-              months line up with these is approximate.
+              The inner ring follows the Gezer calendar, a list of the year’s farm work cut into limestone in the tenth
+              century BC. How its months line up with these is approximate.
             </p>
           </figcaption>
         </figure>
@@ -206,11 +214,16 @@ export function HebrewYear() {
             {feasts.map(({ feast, month: m, date }) => (
               <tr key={feast.id}>
                 <td>
-                  <button className="link text-left" onClick={() => (setMonth(m.index), window.scrollTo({ top: 0 }))}>
+                  <button
+                    className="link text-left max-sm:min-h-[40px]"
+                    onClick={() => (setMonth(m.index), window.scrollTo({ top: 0 }))}
+                  >
                     {feast.name}
                   </button>
                 </td>
-                <td className="num">{date ? long(date) : now ? <span className="dim">Within Passover week</span> : ""}</td>
+                <td className="num">
+                  {date ? long(date) : now ? <span className="dim">Within Passover week</span> : ""}
+                </td>
                 <td className="dim max-sm:hidden">{feast.dayRange}</td>
                 <td className="dim max-md:hidden">{feast.leviticalReference}</td>
               </tr>
@@ -227,7 +240,8 @@ export function HebrewYear() {
   );
 }
 
-const long = (d: Date) => d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+const long = (d: Date) =>
+  d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 
 function FeastEntry({ feast, date }: { feast: Feast; date: Date | null }) {
   const quoted = feast.fulfillment && parseReference(feast.fulfillment.ref);
@@ -277,20 +291,28 @@ function Jubilee() {
     <section className="mt-14 max-w-[46rem]">
       <h2 className="h2 mb-2">The fifty years</h2>
       <p className="mb-4">
-        Every seventh year the land was to lie fallow. After seven times seven came the Jubilee, when land went back to the families that had
-        sold it and Israelite servants went free (
+        Every seventh year the land was to lie fallow. After seven times seven came the Jubilee, when land went back to
+        the families that had sold it and Israelite servants went free (
         <Link href="/read/Leviticus/25" className="link">
           Leviticus 25
         </Link>
         ).
       </p>
-      <ol className="num grid grid-cols-7 gap-px border border-[var(--rule-2)] bg-[var(--rule-2)] sm:max-w-[26rem]" aria-label="A Jubilee cycle">
+      <ol
+        className="num grid grid-cols-7 gap-px border border-[var(--rule-2)] bg-[var(--rule-2)] sm:max-w-[26rem]"
+        aria-label="A Jubilee cycle"
+      >
         {Array.from({ length: 49 }, (_, i) => i + 1).map((y) => (
-          <li key={y} className={`grid h-8 place-items-center ${y % 7 ? "bg-[var(--paper)] dim" : "bg-[var(--ink)] text-[var(--paper)]"}`}>
+          <li
+            key={y}
+            className={`grid h-8 place-items-center ${y % 7 ? "bg-[var(--paper)] dim" : "bg-[var(--ink)] text-[var(--paper)]"}`}
+          >
             {y}
           </li>
         ))}
-        <li className="col-span-7 grid h-9 place-items-center bg-[var(--red-fill)] text-[var(--on-red)]">50, the Jubilee</li>
+        <li className="col-span-7 grid h-9 place-items-center bg-[var(--red-fill)] text-[var(--on-red)]">
+          50, the Jubilee
+        </li>
       </ol>
       <p className="small dim mt-2">Black: the years of rest.</p>
     </section>

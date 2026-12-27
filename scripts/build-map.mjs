@@ -13,7 +13,8 @@ import sharp from "sharp";
 import { BOUNDS, HEIGHT, project, WIDTH } from "../src/lib/map/projection.mjs";
 
 const [dir, tif] = process.argv.slice(2);
-const read = (name) => JSON.parse(readFileSync(join(dir, `${name}.geojson`), "utf8")).features.filter((f) => f.geometry);
+const read = (name) =>
+  JSON.parse(readFileSync(join(dir, `${name}.geojson`), "utf8")).features.filter((f) => f.geometry);
 mkdirSync("src/lib/map", { recursive: true });
 
 /** Drops points that move the line by less than `tolerance` (Douglas-Peucker). */
@@ -115,7 +116,7 @@ const lines = (features, tolerance) =>
 // Canals and reservoirs are modern; the rivers they sit on are drawn through.
 const MODERN_WATER = /canal|channel|reservoir|razazah|tharthar|nasser|habbaniyah|assad|ataturk|keban/i;
 const lakes = read("ne_10m_lakes").filter(
-  (f) => f.properties.featurecla !== "Reservoir" && !MODERN_WATER.test(f.properties.name ?? "")
+  (f) => f.properties.featurecla !== "Reservoir" && !MODERN_WATER.test(f.properties.name ?? ""),
 );
 const rivers = read("ne_10m_rivers_lake_centerlines").filter((f) => !MODERN_WATER.test(f.properties.name ?? ""));
 const great = /^(Nile|Rosetta|Damietta|Tigris|Dicle|Euphrates|Firat|Al Furat|Shatt al Arab|Jordan|Danube|Murat)/;
@@ -123,11 +124,24 @@ const great = /^(Nile|Rosetta|Damietta|Tigris|Dicle|Euphrates|Firat|Al Furat|Sha
 const base = {
   land: areas(read("ne_10m_land"), 2),
   lakes: areas(lakes, 1),
-  rivers: lines(rivers.filter((f) => great.test(f.properties.name ?? "")), 1.5),
-  streams: lines(rivers.filter((f) => !great.test(f.properties.name ?? "") && f.properties.scalerank < 9), 2.5),
-  borders: lines(read("ne_10m_admin_0_boundary_lines_land").filter((f) => !/overlay/i.test(f.properties.FEATURECLA)), 3),
+  rivers: lines(
+    rivers.filter((f) => great.test(f.properties.name ?? "")),
+    1.5,
+  ),
+  streams: lines(
+    rivers.filter((f) => !great.test(f.properties.name ?? "") && f.properties.scalerank < 9),
+    2.5,
+  ),
+  borders: lines(
+    read("ne_10m_admin_0_boundary_lines_land").filter((f) => !/overlay/i.test(f.properties.FEATURECLA)),
+    3,
+  ),
   cities: read("ne_10m_populated_places_simple")
-    .map((f) => ({ name: f.properties.name, rank: f.properties.scalerank, at: project(f.geometry.coordinates).map(Math.round) }))
+    .map((f) => ({
+      name: f.properties.name,
+      rank: f.properties.scalerank,
+      at: project(f.geometry.coordinates).map(Math.round),
+    }))
     .filter((c) => near(c.at) && c.rank <= 7)
     .sort((a, b) => a.rank - b.rank)
     .map((c) => [c.name, ...c.at, c.rank]),

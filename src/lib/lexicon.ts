@@ -7,8 +7,14 @@ import { BOOKS } from "./data/books";
  */
 
 type Stored = [
-  lemma: string, transliteration: string, pronunciation: string, definition: string,
-  derivation: string, kjv: string, count: number, renderings: Array<[english: string, times: number]>,
+  lemma: string,
+  transliteration: string,
+  pronunciation: string,
+  definition: string,
+  derivation: string,
+  kjv: string,
+  count: number,
+  renderings: Array<[english: string, times: number]>,
 ];
 
 export type LexiconEntry = {
@@ -68,7 +74,10 @@ export async function lookupEnglish(english: string, limit = 12): Promise<Lexico
       if (times) found.push({ entry: toEntry(letter + id, e), times });
     }
   }
-  return found.sort((a, b) => b.times - a.times).slice(0, limit).map((f) => f.entry);
+  return found
+    .sort((a, b) => b.times - a.times)
+    .slice(0, limit)
+    .map((f) => f.entry);
 }
 
 const PAGE = 60;

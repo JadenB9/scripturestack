@@ -26,7 +26,7 @@ export function useJson<T>(url: string | null) {
     let current = true;
     getJson<T>(url).then(
       (data) => current && setState({ url, data }),
-      () => current && setState({ url, failed: true })
+      () => current && setState({ url, failed: true }),
     );
     return () => {
       current = false;

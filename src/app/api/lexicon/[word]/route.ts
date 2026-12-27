@@ -20,9 +20,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ word: st
     return cachedJson(await occurrences(strongs, Number(page)));
   }
 
-  const matches = strongs
-    ? [await lookupStrongs(strongs)].filter((e) => e !== null)
-    : await lookupEnglish(word);
+  const matches = strongs ? [await lookupStrongs(strongs)].filter((e) => e !== null) : await lookupEnglish(word);
   if (!matches.length) return badRequest("no entry for that word", 404);
   return cachedJson({ entry: matches[0], matches });
 }

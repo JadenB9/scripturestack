@@ -12,8 +12,8 @@ export default function NotesPage() {
       <header className="page-head">
         <h1>Your notes</h1>
         <p>
-          Everything you have highlighted or written is kept in this browser only. Clearing the browser’s data deletes it, so export a
-          copy now and then.
+          Everything you have highlighted or written is kept in this browser only. Clearing the browser’s data deletes
+          it, so export a copy now and then.
         </p>
       </header>
       <NotesLibrary />

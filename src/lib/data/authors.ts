@@ -19,20 +19,36 @@ const PROFILES: Array<Omit<AuthorProfile, "metrics">> = [
   {
     id: "paul",
     name: "Paul",
-    books: ["Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon"],
+    books: [
+      "Romans",
+      "1 Corinthians",
+      "2 Corinthians",
+      "Galatians",
+      "Ephesians",
+      "Philippians",
+      "Colossians",
+      "1 Thessalonians",
+      "2 Thessalonians",
+      "1 Timothy",
+      "2 Timothy",
+      "Titus",
+      "Philemon",
+    ],
     signature: "Writes about faith (pistis, 142 times) and law (nomos, 121 times) more than the other six together.",
   },
   {
     id: "john",
     name: "John",
     books: ["John", "1 John", "2 John", "3 John", "Revelation"],
-    signature: "A small vocabulary for the length: about 1,550 different words in 28,000. World, light, love and believe keep coming back.",
+    signature:
+      "A small vocabulary for the length: about 1,550 different words in 28,000. World, light, love and believe keep coming back.",
   },
   {
     id: "luke",
     name: "Luke",
     books: ["Luke", "Acts"],
-    signature: "The largest vocabulary of the seven, about 3,050 different words. Both books open with a dedication to Theophilus.",
+    signature:
+      "The largest vocabulary of the seven, about 3,050 different words. Both books open with a dedication to Theophilus.",
   },
   {
     id: "peter",

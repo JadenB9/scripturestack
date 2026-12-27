@@ -43,7 +43,7 @@ export function resolveChapter(book: string, chapter: string | number) {
 export async function loadChapter(
   book: string,
   chapter: number,
-  translation: TranslationId = DEFAULT_TRANSLATION
+  translation: TranslationId = DEFAULT_TRANSLATION,
 ): Promise<Chapter> {
   const chapters = await readData<Chapter[]>(`text/${translation}/${bookCode(book)}.json`);
   return chapters[chapter - 1];
@@ -52,7 +52,7 @@ export async function loadChapter(
 export async function loadVerses(
   book: string,
   chapter: number,
-  translation: TranslationId = DEFAULT_TRANSLATION
+  translation: TranslationId = DEFAULT_TRANSLATION,
 ): Promise<PlainVerse[]> {
   return plainVerses(await loadChapter(book, chapter, translation));
 }
@@ -65,7 +65,7 @@ let whole: Promise<VerseRow[]> | undefined;
 export function allVerses(): Promise<VerseRow[]> {
   whole ??= (async () => {
     const files = await Promise.all(
-      BOOKS.map((b) => readFile(join(DATA, `text/${DEFAULT_TRANSLATION}/${bookCode(b.name)}.json`), "utf8"))
+      BOOKS.map((b) => readFile(join(DATA, `text/${DEFAULT_TRANSLATION}/${bookCode(b.name)}.json`), "utf8")),
     );
     const rows: VerseRow[] = [];
     files.forEach((raw, i) => {

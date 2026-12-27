@@ -18,9 +18,9 @@ export type Metrics = {
 
 const COMMANDS =
   /\b(do not|let us|let him|let them|let no|keep|remember|hear|behold|come|go|believe|follow|love|pray|watch|stand|seek|repent|consider|think|rejoice|submit|resist|endure|abstain|flee|receive|give|take|put on|put off|trust|hope|wait|cry|fear|honor)\b/g;
-const SCRIPTURE =
-  /\b(it is written|the prophets?|says the lord|moses|isaiah|jeremiah|psalms?|the law|scriptures?)\b/g;
-const PASSIVE = /\b(is|are|was|were|be|been|being)\s+(\w+ed|written|called|said|given|made|born|known|seen|chosen|sent|taken)\b/g;
+const SCRIPTURE = /\b(it is written|the prophets?|says the lord|moses|isaiah|jeremiah|psalms?|the law|scriptures?)\b/g;
+const PASSIVE =
+  /\b(is|are|was|were|be|been|being)\s+(\w+ed|written|called|said|given|made|born|known|seen|chosen|sent|taken)\b/g;
 
 const per1000 = (hits: RegExpMatchArray | null, words: number) => ((hits?.length ?? 0) / words) * 1000;
 

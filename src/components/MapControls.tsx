@@ -18,7 +18,11 @@ export function useMapLayers() {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-      setLayers({ labels: saved.labels !== false, modernNames: saved.modernNames !== false, borders: saved.borders !== false });
+      setLayers({
+        labels: saved.labels !== false,
+        modernNames: saved.modernNames !== false,
+        borders: saved.borders !== false,
+      });
     } catch {
       // Keep everything on.
     }
@@ -64,7 +68,11 @@ export function MapControls({
             <div className="menu right-0 top-[calc(100%+0.25rem)] w-60 px-4 py-2">
               {LAYERS.map(([key, label, hint]) => (
                 <label key={key} className="flex min-h-[42px] cursor-pointer items-center gap-3">
-                  <input type="checkbox" checked={layers[key]} onChange={(e) => onChange({ [key]: e.target.checked })} />
+                  <input
+                    type="checkbox"
+                    checked={layers[key]}
+                    onChange={(e) => onChange({ [key]: e.target.checked })}
+                  />
                   <span>
                     {label}
                     {hint && <span className="small faint block">{hint}</span>}
@@ -75,10 +83,18 @@ export function MapControls({
           )}
         </div>
         <div className="flex">
-          <button className="btn w-10 !px-0 text-[1.2rem]" aria-label="Zoom out" onClick={() => map.current?.zoomBy(1 / 1.6)}>
+          <button
+            className="btn w-10 !px-0 text-[1.2rem]"
+            aria-label="Zoom out"
+            onClick={() => map.current?.zoomBy(1 / 1.6)}
+          >
             −
           </button>
-          <button className="btn -ml-px w-10 !px-0 text-[1.2rem]" aria-label="Zoom in" onClick={() => map.current?.zoomBy(1.6)}>
+          <button
+            className="btn -ml-px w-10 !px-0 text-[1.2rem]"
+            aria-label="Zoom in"
+            onClick={() => map.current?.zoomBy(1.6)}
+          >
             +
           </button>
         </div>

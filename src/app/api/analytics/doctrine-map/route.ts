@@ -18,7 +18,7 @@ const KEYWORDS = new Map(DOCTRINES.flatMap((d) => d.keywords.map((k) => [k.toLow
 
 export async function GET() {
   const books = new Map(
-    NT.map((name) => [name, { words: 0, subjects: new Map<string, { count: number; sample: Sample[] }>() }])
+    NT.map((name) => [name, { words: 0, subjects: new Map<string, { count: number; sample: Sample[] }>() }]),
   );
   for (const { book, chapter, verse, text } of await versesOf(NT)) {
     const b = books.get(book)!;

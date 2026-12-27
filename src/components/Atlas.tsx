@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { type Journey, JOURNEYS, type Location, LOCATION_BY_ID, LOCATIONS, type Period, PERIOD_DATES } from "@/lib/data/locations";
+import {
+  type Journey,
+  JOURNEYS,
+  type Location,
+  LOCATION_BY_ID,
+  LOCATIONS,
+  type Period,
+  PERIOD_DATES,
+} from "@/lib/data/locations";
 import { TIMELINE_EVENTS } from "@/lib/data/timeline";
 import { parseReference, readHref, refLabel } from "@/lib/reference";
 import { yearLabel, yearSpan } from "@/lib/year";
@@ -27,7 +35,12 @@ const PERIOD_NAME: Record<Period, string> = {
 };
 const PERIODS = Object.keys(PERIOD_NAME) as Period[];
 const EVENTS = TIMELINE_EVENTS.filter((e) => e.locationId).sort((a, b) => a.year - b.year);
-const LAND: Focus = { points: [[34.2, 30.9], [36, 33.4]] };
+const LAND: Focus = {
+  points: [
+    [34.2, 30.9],
+    [36, 33.4],
+  ],
+};
 
 const around = (places: Location[]): Focus => (places.length ? { points: places.map((p) => [p.lon, p.lat]) } : LAND);
 const near = (place: Location): Focus => ({ points: [[place.lon, place.lat]], zoom: 0.55 });
@@ -96,17 +109,21 @@ export function Atlas() {
   const shown = useMemo(
     // Places that matter in more periods come first, so they win when names would overlap.
     () =>
-      (journey ? [...new Set(route)] : LOCATIONS.filter((l) => !period || l.periods.includes(period) || l === place)).sort(
-        (a, b) => b.periods.length - a.periods.length
-      ),
-    [journey, route, period, place]
+      (journey
+        ? [...new Set(route)]
+        : LOCATIONS.filter((l) => !period || l.periods.includes(period) || l === place)
+      ).sort((a, b) => b.periods.length - a.periods.length),
+    [journey, route, period, place],
   );
 
   const q = query.trim().toLowerCase();
-  const places = LOCATIONS.filter((l) => (!period || l.periods.includes(period)) && (!q || `${l.name} ${l.modernName ?? ""}`.toLowerCase().includes(q))).sort((a, b) =>
-    a.name.localeCompare(b.name)
+  const places = LOCATIONS.filter(
+    (l) =>
+      (!period || l.periods.includes(period)) && (!q || `${l.name} ${l.modernName ?? ""}`.toLowerCase().includes(q)),
+  ).sort((a, b) => a.name.localeCompare(b.name));
+  const journeys = JOURNEYS.filter(
+    (j) => (!period || j.period === period) && (!q || `${j.name} ${j.description}`.toLowerCase().includes(q)),
   );
-  const journeys = JOURNEYS.filter((j) => (!period || j.period === period) && (!q || `${j.name} ${j.description}`.toLowerCase().includes(q)));
   const events = EVENTS.filter((e) => {
     const at = LOCATION_BY_ID.get(e.locationId!)!;
     const inPeriod = !period || (e.year >= PERIOD_DATES[period].from && e.year <= PERIOD_DATES[period].to);
@@ -130,26 +147,45 @@ export function Atlas() {
         <MapControls map={map} layers={layers} onChange={setLayers} />
       </div>
 
-      <div ref={panel} className="overflow-y-auto border-[var(--ink)] px-5 pb-10 pt-5 lg:w-[23.5rem] lg:shrink-0 lg:border-r">
+      <div
+        ref={panel}
+        className="overflow-y-auto border-[var(--ink)] px-5 pb-10 pt-5 lg:w-[23.5rem] lg:shrink-0 lg:border-r"
+      >
         {place || journey ? (
           <>
             <button className="link mb-3 min-h-[40px]" onClick={back}>
-              {place && journey ? journey.name : tab === "places" ? "All places" : tab === "journeys" ? "All journeys" : "All events"}
+              {place && journey
+                ? journey.name
+                : tab === "places"
+                  ? "All places"
+                  : tab === "journeys"
+                    ? "All journeys"
+                    : "All events"}
             </button>
-            {place ? <PlaceEntry place={place} onJourney={showJourney} current={journey} /> : <JourneyEntry journey={journey!} onPlace={showPlace} />}
+            {place ? (
+              <PlaceEntry place={place} onJourney={showJourney} current={journey} />
+            ) : (
+              <JourneyEntry journey={journey!} onPlace={showPlace} />
+            )}
           </>
         ) : (
           <>
             <h1 className="text-[1.9rem]">Atlas</h1>
             <div className="mt-3 flex flex-wrap items-end gap-3">
-              <Pick label="Period" value={period} onChange={choosePeriod} options={[["", "All"], ...PERIODS.map((p) => [p, PERIOD_NAME[p]] as const)]} />
+              <Pick
+                label="Period"
+                value={period}
+                onChange={choosePeriod}
+                options={[["", "All"], ...PERIODS.map((p) => [p, PERIOD_NAME[p]] as const)]}
+              />
               <div className="min-w-0 flex-1 [&_input]:!w-full">
                 <SearchField value={query} onChange={setQuery} />
               </div>
             </div>
             {period && (
               <p className="small dim mt-3">
-                {PERIOD_DATES[period].label.replace("–", " to ")}. {PERIOD_DATES[period].description} {PERIOD_DATES[period].books}.
+                {PERIOD_DATES[period].label.replace("–", " to ")}. {PERIOD_DATES[period].description}{" "}
+                {PERIOD_DATES[period].books}.
               </p>
             )}
             <div role="tablist" aria-label="Lists" className="choices mt-3 border-b">
@@ -159,25 +195,38 @@ export function Atlas() {
                 </button>
               ))}
             </div>
-            <ul role="tabpanel">
-              {tab === "places" &&
-                places.map((l) => (
-                  <Row key={l.id} title={l.name} note={l.modernName} onClick={() => showPlace(l)} />
-                ))}
-              {tab === "journeys" && journeys.map((j) => <Row key={j.id} title={j.name} note={j.dateLabel.replace("–", " to ")} onClick={() => showJourney(j)} />)}
-              {tab === "events" &&
-                events.map((e) => (
-                  <Row key={e.id} title={e.name} note={`${yearLabel(e.year)}, ${LOCATION_BY_ID.get(e.locationId!)!.name}`} onClick={() => showPlace(LOCATION_BY_ID.get(e.locationId!)!)} />
-                ))}
-              {!count[tab] && (
-                <li className="py-4">
-                  Nothing here{q ? ` for “${query}”` : " from this period"}.{" "}
-                  <button className="link" onClick={() => (setQuery(""), choosePeriod(""))}>
-                    Show all
-                  </button>
-                </li>
-              )}
-            </ul>
+            <div role="tabpanel">
+              <ul>
+                {tab === "places" &&
+                  places.map((l) => <Row key={l.id} title={l.name} note={l.modernName} onClick={() => showPlace(l)} />)}
+                {tab === "journeys" &&
+                  journeys.map((j) => (
+                    <Row
+                      key={j.id}
+                      title={j.name}
+                      note={j.dateLabel.replace("–", " to ")}
+                      onClick={() => showJourney(j)}
+                    />
+                  ))}
+                {tab === "events" &&
+                  events.map((e) => (
+                    <Row
+                      key={e.id}
+                      title={e.name}
+                      note={`${yearLabel(e.year)}, ${LOCATION_BY_ID.get(e.locationId!)!.name}`}
+                      onClick={() => showPlace(LOCATION_BY_ID.get(e.locationId!)!)}
+                    />
+                  ))}
+                {!count[tab] && (
+                  <li className="py-4">
+                    Nothing here{q ? ` for “${query}”` : " from this period"}.{" "}
+                    <button className="link" onClick={() => (setQuery(""), choosePeriod(""))}>
+                      Show all
+                    </button>
+                  </li>
+                )}
+              </ul>
+            </div>
           </>
         )}
       </div>
@@ -196,7 +245,15 @@ function Row({ title, note, onClick }: { title: string; note?: string; onClick: 
   );
 }
 
-function PlaceEntry({ place, onJourney, current }: { place: Location; onJourney: (j: Journey) => void; current: Journey | null }) {
+function PlaceEntry({
+  place,
+  onJourney,
+  current,
+}: {
+  place: Location;
+  onJourney: (j: Journey) => void;
+  current: Journey | null;
+}) {
   const events = EVENTS.filter((e) => e.locationId === place.id);
   const journeys = JOURNEYS.filter((j) => j !== current && j.routeLocationIds.includes(place.id));
   return (
@@ -205,7 +262,17 @@ function PlaceEntry({ place, onJourney, current }: { place: Location; onJourney:
       {place.modernName && <p className="dim">Today {place.modernName.replace(" (traditional)", ", by tradition")}</p>}
       <p className="mt-3">{place.description}</p>
       <p className="small dim mt-2">
-        In the Bible: {place.dateRange.from === place.dateRange.to ? yearLabel(place.dateRange.from) : yearSpan(place.dateRange.from, place.dateRange.to)}, {place.periods.map((p) => PERIOD_NAME[p].toLowerCase().replace("new testament", "New Testament").replace("exodus", "the Exodus")).join(", ")}.
+        In the Bible:{" "}
+        {place.dateRange.from === place.dateRange.to
+          ? yearLabel(place.dateRange.from)
+          : yearSpan(place.dateRange.from, place.dateRange.to)}
+        ,{" "}
+        {place.periods
+          .map((p) =>
+            PERIOD_NAME[p].toLowerCase().replace("new testament", "New Testament").replace("exodus", "the Exodus"),
+          )
+          .join(", ")}
+        .
       </p>
       <h2 className="mt-6 text-[1.2rem]">Passages</h2>
       <ul>

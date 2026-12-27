@@ -5,7 +5,14 @@ import { BOOKS } from "./data/books";
 /** book, chapter, verse, last chapter and verse (0 when it is one verse), votes */
 export type StoredRef = [number, number, number, number, number, number];
 
-export type CrossReference = { book: string; chapter: number; verse: number; label: string; text: string; votes: number };
+export type CrossReference = {
+  book: string;
+  chapter: number;
+  verse: number;
+  label: string;
+  text: string;
+  votes: number;
+};
 export type Pair = { from: { book: string; chapter: number; verse: number }; to: CrossReference };
 
 const load = (book: string) => readData<Array<Record<string, StoredRef[]>>>(`xrefs/${bookCode(book)}.json`);
@@ -34,7 +41,8 @@ export async function strongest(book: string, other: string | null, limit = 20):
   (await load(book)).forEach((verses, c) => {
     for (const [verse, refs] of Object.entries(verses)) {
       for (const ref of refs) {
-        if (target >= 0 ? ref[0] === target : ref[0] !== self) found.push({ chapter: c + 1, verse: Number(verse), ref });
+        if (target >= 0 ? ref[0] === target : ref[0] !== self)
+          found.push({ chapter: c + 1, verse: Number(verse), ref });
       }
     }
   });
@@ -46,5 +54,9 @@ export async function strongest(book: string, other: string | null, limit = 20):
     used.set(key, (used.get(key) ?? 0) + 1);
     return used.get(key)! <= 2;
   });
-  return Promise.all(picked.slice(0, limit).map(async (f) => ({ from: { book, chapter: f.chapter, verse: f.verse }, to: await open(f.ref) })));
+  return Promise.all(
+    picked
+      .slice(0, limit)
+      .map(async (f) => ({ from: { book, chapter: f.chapter, verse: f.verse }, to: await open(f.ref) })),
+  );
 }

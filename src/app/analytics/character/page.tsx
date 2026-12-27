@@ -3,7 +3,8 @@ import { BookProfile } from "@/components/BookProfile";
 
 export const metadata: Metadata = {
   title: "Book profiles",
-  description: "Any book of the Bible chapter by chapter: warm and dark words, and how much is story, speech or poetry.",
+  description:
+    "Any book of the Bible chapter by chapter: warm and dark words, and how much is story, speech or poetry.",
 };
 
 export default function CharacterPage() {

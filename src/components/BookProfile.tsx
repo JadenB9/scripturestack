@@ -41,17 +41,30 @@ export function BookProfile() {
   const width = Math.ceil(count * step);
   // Warm words go up from the middle and dark words down, as so many in a verse.
   const mid = H / 2;
-  const most = Math.max(...[data, second].flatMap((p) => p?.chapters.map((c) => Math.max(c.warm, c.dark) / c.verseCount) ?? []), 0.1);
+  const most = Math.max(
+    ...[data, second].flatMap((p) => p?.chapters.map((c) => Math.max(c.warm, c.dark) / c.verseCount) ?? []),
+    0.1,
+  );
   const tall = (n: number, c: Chapter) => (n / c.verseCount / most) * mid;
   const outline = (p: Profile, side: "warm" | "dark") =>
-    p.chapters.map((c, i) => `${i ? "L" : "M"}${i * step} ${side === "warm" ? mid - tall(c.warm, c) : mid + tall(c.dark, c)}h${step - gap}`).join("");
+    p.chapters
+      .map(
+        (c, i) =>
+          `${i ? "L" : "M"}${i * step} ${side === "warm" ? mid - tall(c.warm, c) : mid + tall(c.dark, c)}h${step - gap}`,
+      )
+      .join("");
   const chapter = data?.chapters[at] ?? data?.chapters[0];
   const every = count > 60 ? 10 : count > 24 ? 5 : 1;
 
   return (
     <>
       <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
-        <Pick label="Book" value={book} onChange={(b) => (setBook(b), setAt(0))} options={BOOKS.map((b) => [b.name, b.name] as const)} />
+        <Pick
+          label="Book"
+          value={book}
+          onChange={(b) => (setBook(b), setAt(0))}
+          options={BOOKS.map((b) => [b.name, b.name] as const)}
+        />
         {view === "tone" && (
           <Pick
             label="Compare with"
@@ -106,13 +119,28 @@ export function BookProfile() {
                     <rect x={x} width={step} height={H} fill={c === chapter ? "var(--rule)" : "transparent"} />
                     {view === "tone" ? (
                       <>
-                        <rect x={x} width={step - gap} y={mid - tall(c.warm, c)} height={tall(c.warm, c)} fill="var(--red)" />
+                        <rect
+                          x={x}
+                          width={step - gap}
+                          y={mid - tall(c.warm, c)}
+                          height={tall(c.warm, c)}
+                          fill="var(--red)"
+                        />
                         <rect x={x} width={step - gap} y={mid} height={tall(c.dark, c)} fill="var(--ink)" />
                       </>
                     ) : (
                       KINDS.map(([kind, , fill], k) => {
                         const before = KINDS.slice(0, k).reduce((sum, [b]) => sum + c.contentType[b], 0);
-                        return <rect key={kind} x={x} width={step - gap} y={H - ((before + c.contentType[kind]) / 100) * H} height={(c.contentType[kind] / 100) * H} fill={fill} />;
+                        return (
+                          <rect
+                            key={kind}
+                            x={x}
+                            width={step - gap}
+                            y={H - ((before + c.contentType[kind]) / 100) * H}
+                            height={(c.contentType[kind] / 100) * H}
+                            fill={fill}
+                          />
+                        );
                       })
                     )}
                   </g>
@@ -132,7 +160,14 @@ export function BookProfile() {
               {Array.from({ length: count }, (_, i) => i + 1)
                 .filter((c) => c === 1 || c % every === 0)
                 .map((c) => (
-                  <text key={c} x={step >= 14 || (c > 1 && c < count) ? (c - 1) * step + (step - gap) / 2 : c === 1 ? 0 : width} y={H + 18} textAnchor={step >= 14 || (c > 1 && c < count) ? "middle" : c === 1 ? "start" : "end"} fontSize="12.5" fill="var(--ink-2)">
+                  <text
+                    key={c}
+                    x={step >= 14 || (c > 1 && c < count) ? (c - 1) * step + (step - gap) / 2 : c === 1 ? 0 : width}
+                    y={H + 18}
+                    textAnchor={step >= 14 || (c > 1 && c < count) ? "middle" : c === 1 ? "start" : "end"}
+                    fontSize="12.5"
+                    fill="var(--ink-2)"
+                  >
                     {c}
                   </text>
                 ))}

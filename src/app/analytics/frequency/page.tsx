@@ -11,7 +11,9 @@ export default function FrequencyPage() {
     <div className="page !max-w-[1180px]">
       <header className="page-head !mb-5">
         <h1>Word counts</h1>
-        <p>The words a book uses most, leaving out the ones every book is full of. Counted in the Berean Standard Bible.</p>
+        <p>
+          The words a book uses most, leaving out the ones every book is full of. Counted in the Berean Standard Bible.
+        </p>
       </header>
       <WordCounts />
     </div>

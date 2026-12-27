@@ -15,7 +15,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const at = resolveChapter(p.book, p.chapter);
   if (!at) return { title: "Chapter not found" };
   const name = `${at.book === "Psalms" ? "Psalm" : at.book} ${at.chapter}`;
-  const opening = (await loadVerses(at.book, at.chapter)).slice(0, 2).map((v) => v.text).join(" ");
+  const opening = (await loadVerses(at.book, at.chapter))
+    .slice(0, 2)
+    .map((v) => v.text)
+    .join(" ");
   const description = opening.length > 155 ? `${opening.slice(0, 152).replace(/\s+\S*$/, "")}…` : opening;
   const url = `/read/${encodeURIComponent(at.book)}/${at.chapter}`;
   return { title: name, description, alternates: { canonical: url }, openGraph: { title: name, description, url } };
@@ -37,8 +40,20 @@ export default async function ReadPage({ params }: Props) {
       chapter={chapter}
       text={await loadChapter(meta.name, chapter)}
       variants={VARIANTS.filter((v) => v.book === meta.name && v.chapter === chapter)}
-      prev={chapter > 1 ? { book: meta.name, chapter: chapter - 1 } : before ? { book: before.name, chapter: before.chapters } : null}
-      next={chapter < meta.chapters ? { book: meta.name, chapter: chapter + 1 } : after ? { book: after.name, chapter: 1 } : null}
+      prev={
+        chapter > 1
+          ? { book: meta.name, chapter: chapter - 1 }
+          : before
+            ? { book: before.name, chapter: before.chapters }
+            : null
+      }
+      next={
+        chapter < meta.chapters
+          ? { book: meta.name, chapter: chapter + 1 }
+          : after
+            ? { book: after.name, chapter: 1 }
+            : null
+      }
     />
   );
 }

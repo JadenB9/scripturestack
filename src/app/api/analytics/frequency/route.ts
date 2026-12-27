@@ -29,7 +29,7 @@ export async function GET(req: Request) {
   const to = bound("to");
 
   const rows = (await versesOf([meta.name])).filter(
-    (r) => (from === null || r.chapter >= from) && (to === null || r.chapter <= to)
+    (r) => (from === null || r.chapter >= from) && (to === null || r.chapter <= to),
   );
 
   const words = new Map<string, { count: number; sample: Sample[] }>();

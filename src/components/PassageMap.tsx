@@ -22,7 +22,12 @@ const NAMES: Record<Genre, string> = {
 };
 const EDGE = 1060;
 
-const refOf = ([b, chapter, from, to]: MapPoint) => ({ book: BOOKS[b].name, chapter, verse: from, end: to > from ? to : undefined });
+const refOf = ([b, chapter, from, to]: MapPoint) => ({
+  book: BOOKS[b].name,
+  chapter,
+  verse: from,
+  end: to > from ? to : undefined,
+});
 
 /** Every headed passage as a dot, near the passages that say something alike. */
 export function PassageMap({ found, active }: { found: Spot[]; active: Spot | null }) {
@@ -41,9 +46,10 @@ export function PassageMap({ found, active }: { found: Spot[]; active: Spot | nu
           .map((p) => `M${p[5]} ${p[6]}h0`)
           .join(""),
       })),
-    [points]
+    [points],
   );
-  const at = (s: Spot) => points?.find((p) => BOOKS[p[0]].name === s.book && p[1] === s.chapter && s.verse >= p[2] && s.verse <= p[3]);
+  const at = (s: Spot) =>
+    points?.find((p) => BOOKS[p[0]].name === s.book && p[1] === s.chapter && s.verse >= p[2] && s.verse <= p[3]);
   const matches = useMemo(() => [...new Set(found.map(at).filter((p) => p !== undefined))], [found, points]); // eslint-disable-line react-hooks/exhaustive-deps
   const now = active && at(active);
   const shown = near ?? picked;
@@ -81,7 +87,15 @@ export function PassageMap({ found, active }: { found: Spot[]; active: Spot | nu
           ))}
         </g>
         {matches.map((p) => (
-          <circle key={`${p[0]}-${p[1]}-${p[2]}`} cx={p[5]} cy={p[6]} r={p === now ? 34 : 20} fill="var(--red)" stroke="var(--paper)" strokeWidth="6" />
+          <circle
+            key={`${p[0]}-${p[1]}-${p[2]}`}
+            cx={p[5]}
+            cy={p[6]}
+            r={p === now ? 34 : 20}
+            fill="var(--red)"
+            stroke="var(--paper)"
+            strokeWidth="6"
+          />
         ))}
         {shown && <circle cx={shown[5]} cy={shown[6]} r="26" fill="none" stroke="var(--ink)" strokeWidth="7" />}
       </svg>
@@ -101,7 +115,9 @@ export function PassageMap({ found, active }: { found: Spot[]; active: Spot | nu
             </Link>
           </>
         ) : (
-          <span className="dim">Each dot is a passage, and passages about the same thing sit close together. Pick a dot to see which it is.</span>
+          <span className="dim">
+            Each dot is a passage, and passages about the same thing sit close together. Pick a dot to see which it is.
+          </span>
         )}
       </figcaption>
       <ul className="small dim mt-1 flex flex-wrap gap-x-4 gap-y-1">

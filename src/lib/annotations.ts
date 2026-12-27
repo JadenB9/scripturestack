@@ -4,13 +4,7 @@
  * A highlight is an annotation without text.
  */
 
-export type AnnotationType =
-  | "observation"
-  | "interpretation"
-  | "application"
-  | "question"
-  | "cross-ref"
-  | "note";
+export type AnnotationType = "observation" | "interpretation" | "application" | "question" | "cross-ref" | "note";
 
 export type AnnotationColor = "yellow" | "blue" | "green" | "purple" | "red";
 
@@ -91,9 +85,7 @@ export function listForVerse(book: string, chapter: number, verse: number): Anno
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function createAnnotation(
-  input: Omit<Annotation, "id" | "deviceId" | "createdAt" | "updatedAt">
-): Annotation {
+export function createAnnotation(input: Omit<Annotation, "id" | "deviceId" | "createdAt" | "updatedAt">): Annotation {
   const now = Date.now();
   const ann: Annotation = {
     ...input,
@@ -139,7 +131,7 @@ export function exportAsText(): string {
     .map(
       (a) =>
         `[${a.book} ${a.chapter}:${a.verse}] ${a.text ? `${label(a)}: ${a.text}` : "Highlight"}` +
-        (a.tags.length ? ` [${a.tags.join(", ")}]` : "")
+        (a.tags.length ? ` [${a.tags.join(", ")}]` : ""),
     )
     .join("\n");
 }

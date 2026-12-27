@@ -29,10 +29,7 @@ export async function POST(req: Request) {
   const rawMetrics = measure(text);
   // 1 is the highest of the seven writers on that measure.
   const normalizedMetrics = Object.fromEntries(
-    RADAR_AXES.map(({ key }) => [
-      key,
-      Math.min(1, rawMetrics[key] / Math.max(...AUTHORS.map((a) => a.metrics[key]))),
-    ])
+    RADAR_AXES.map(({ key }) => [key, Math.min(1, rawMetrics[key] / Math.max(...AUTHORS.map((a) => a.metrics[key])))]),
   ) as Metrics;
 
   const mine = zScores(frequencies(text, profiles.words), profiles.mean, profiles.spread);
@@ -45,6 +42,6 @@ export async function POST(req: Request) {
 
   return NextResponse.json(
     { rawMetrics, normalizedMetrics, ranked, topMatch: ranked[0] },
-    { headers: { "Cache-Control": "no-store" } }
+    { headers: { "Cache-Control": "no-store" } },
   );
 }

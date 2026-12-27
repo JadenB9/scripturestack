@@ -3,7 +3,8 @@ import { Fragment, memo, type ReactNode } from "react";
 import { BOOKS } from "@/lib/data/books";
 import { isHeading, isNoteRef, type Block, type Chapter, type Inline } from "@/lib/scripture-text";
 
-const noteLetter = (i: number) => (i >= 26 ? String.fromCharCode(96 + Math.floor(i / 26)) : "") + String.fromCharCode(97 + (i % 26));
+const noteLetter = (i: number) =>
+  (i >= 26 ? String.fromCharCode(96 + Math.floor(i / 26)) : "") + String.fromCharCode(97 + (i % 26));
 
 const PARAGRAPH: Record<string, string> = {
   p: "",
@@ -29,7 +30,7 @@ function withDivineName(text: string): ReactNode {
       </Fragment>
     ) : (
       p
-    )
+    ),
   );
 }
 
@@ -104,7 +105,13 @@ function ScriptureTextBase({ chapter, number, byVerse, from = 0, to = 0, highlig
   const opening = blocks.findIndex(([kind]) => !isHeading(kind));
   // The chapter number drops into the first paragraph. In front of poetry it
   // would break the lines, so there it stands above them.
-  const openingLength = opening < 0 ? 0 : blocks[opening].reduce((n: number, x) => n + (typeof x === "string" ? x.length : Array.isArray(x) ? String(x[1]).length : 0), 0);
+  const openingLength =
+    opening < 0
+      ? 0
+      : blocks[opening].reduce(
+          (n: number, x) => n + (typeof x === "string" ? x.length : Array.isArray(x) ? String(x[1]).length : 0),
+          0,
+        );
   const drops = !byVerse && openingLength > 140 && /^[pm]/.test(blocks[opening][0]);
   let verse = 0;
 
@@ -122,7 +129,7 @@ function ScriptureTextBase({ chapter, number, byVerse, from = 0, to = 0, highlig
       out.push(
         <span key={key} data-v={verse} className={classes.filter(Boolean).join(" ")}>
           {run}
-        </span>
+        </span>,
       );
       run = [];
     };
@@ -140,21 +147,27 @@ function ScriptureTextBase({ chapter, number, byVerse, from = 0, to = 0, highlig
             className={isOpening && drops && i === 0 ? "drop num" : "vn num"}
           >
             {isOpening && drops && i === 0 ? number : item}
-          </a>
+          </a>,
         );
         if (noted?.has(item)) run.push(<NoteMark key={`n${i}`} verse={item} />);
         if (variants?.includes(item)) {
           run.push(
-            <button key={`x${i}`} data-variant={item} className="fn" aria-label={`Manuscripts differ at verse ${item}`} title="Manuscripts differ here">
+            <button
+              key={`x${i}`}
+              data-variant={item}
+              className="fn"
+              aria-label={`Manuscripts differ at verse ${item}`}
+              title="Manuscripts differ here"
+            >
               †
-            </button>
+            </button>,
           );
         }
       } else if (isNoteRef(item)) {
         run.push(
           <button key={i} data-note={item[1]} className="fn" aria-label={`Footnote ${noteLetter(item[1])}`}>
             {noteLetter(item[1])}
-          </button>
+          </button>,
         );
       } else run.push(styled(item as string | [string, string], i));
     });
@@ -166,17 +179,41 @@ function ScriptureTextBase({ chapter, number, byVerse, from = 0, to = 0, highlig
     <>
       {blocks.map(([rawKind, ...items], i) => {
         const kind = rawKind.replace("+", "");
-        const text = () => items.map((x) => (typeof x === "string" ? x : Array.isArray(x) && x[0] !== "f" ? x[1] : "")).join("");
-        if (kind === "M") return <h2 key={i} className="major">{text()}</h2>;
+        const text = () =>
+          items.map((x) => (typeof x === "string" ? x : Array.isArray(x) && x[0] !== "f" ? x[1] : "")).join("");
+        if (kind === "M")
+          return (
+            <h2 key={i} className="major">
+              {text()}
+            </h2>
+          );
         if (kind === "H") return <h2 key={i}>{withDivineName(text())}</h2>;
         if (kind === "h") return <h3 key={i}>{withDivineName(text())}</h3>;
-        if (kind === "x") return <div key={i} className="parallels">{parallels(text())}</div>;
-        if (kind === "d") return <div key={i} className="title">{withDivineName(text())}</div>;
+        if (kind === "x")
+          return (
+            <div key={i} className="parallels">
+              {parallels(text())}
+            </div>
+          );
+        if (kind === "d")
+          return (
+            <div key={i} className="title">
+              {withDivineName(text())}
+            </div>
+          );
         const gap = rawKind.endsWith("+");
         return (
           <Fragment key={i}>
-            {i === opening && !drops && !byVerse && <span className="drop above num" aria-hidden="true">{number}</span>}
-            <p className={[PARAGRAPH[kind] ?? "", gap ? "gap" : "", i === opening ? "first" : ""].filter(Boolean).join(" ")}>
+            {i === opening && !drops && !byVerse && (
+              <span className="drop above num" aria-hidden="true">
+                {number}
+              </span>
+            )}
+            <p
+              className={[PARAGRAPH[kind] ?? "", gap ? "gap" : "", i === opening ? "first" : ""]
+                .filter(Boolean)
+                .join(" ")}
+            >
               {inline(items, i === opening)}
             </p>
           </Fragment>
@@ -188,7 +225,12 @@ function ScriptureTextBase({ chapter, number, byVerse, from = 0, to = 0, highlig
 
 function NoteMark({ verse }: { verse: number }) {
   return (
-    <button data-open-notes={verse} className="fn !text-[var(--ink)]" aria-label={`Your note on verse ${verse}`} title="Your note">
+    <button
+      data-open-notes={verse}
+      className="fn !text-[var(--ink)]"
+      aria-label={`Your note on verse ${verse}`}
+      title="Your note"
+    >
       <svg width="0.95em" height="0.95em" viewBox="0 0 10 10" className="inline" aria-hidden="true">
         <path d="M1 9l.8-2.6L7 1.2 8.8 3 3.6 8.2z" fill="none" stroke="currentColor" />
       </svg>

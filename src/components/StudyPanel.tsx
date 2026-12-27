@@ -3,13 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { VerseStudy } from "@/app/api/verse/[book]/[chapter]/[verse]/route";
-import {
-  ANN_TYPES,
-  type Annotation,
-  deleteAnnotation,
-  isHighlight,
-  toggleHighlight,
-} from "@/lib/annotations";
+import { ANN_TYPES, type Annotation, deleteAnnotation, isHighlight, toggleHighlight } from "@/lib/annotations";
 import type { CommentaryEntry } from "@/lib/commentary";
 import type { TextualVariant } from "@/lib/data/manuscripts";
 import { readHref } from "@/lib/reference";
@@ -47,7 +41,12 @@ export function StudyPanel(props: Props) {
   const { book, chapter, verses, range, setRange, tab, setTab, variants, onClose } = props;
   const name = book === "Psalms" ? "Psalm" : book;
   const label = `${name} ${chapter}${range ? `:${range.from}${range.to > range.from ? `–${range.to}` : ""}` : ""}`;
-  const here = variants.filter((v) => !range || variantVerse(v, verses) === range.from || (v.verseStart <= range.to && (v.verseEnd ?? v.verseStart) >= range.from));
+  const here = variants.filter(
+    (v) =>
+      !range ||
+      variantVerse(v, verses) === range.from ||
+      (v.verseStart <= range.to && (v.verseEnd ?? v.verseStart) >= range.from),
+  );
   const tabs = here.length ? [...TABS, ["variants", "Variants"] as [StudyTab, string]] : TABS;
   const shown = tabs.some(([t]) => t === tab) ? tab : "notes";
   const at = range ? verses.findIndex((v) => v.verse === range.from) : -1;
@@ -65,10 +64,20 @@ export function StudyPanel(props: Props) {
         <h2 className="mr-auto text-[1.35rem]">{label}</h2>
         {range && (
           <>
-            <button className="plain-btn w-9 px-0" onClick={() => step(-1)} disabled={at <= 0} aria-label="Verse before">
+            <button
+              className="plain-btn w-9 px-0"
+              onClick={() => step(-1)}
+              disabled={at <= 0}
+              aria-label="Verse before"
+            >
               ‹
             </button>
-            <button className="plain-btn w-9 px-0" onClick={() => step(1)} disabled={at >= verses.length - 1} aria-label="Verse after">
+            <button
+              className="plain-btn w-9 px-0"
+              onClick={() => step(1)}
+              disabled={at >= verses.length - 1}
+              aria-label="Verse after"
+            >
               ›
             </button>
           </>
@@ -78,7 +87,11 @@ export function StudyPanel(props: Props) {
         </button>
       </div>
       {range && <VerseActions {...props} range={range} label={label} />}
-      <div role="tablist" aria-label="Study" className="choices small !gap-x-3.5 overflow-x-auto border-b px-4 max-lg:flex-nowrap">
+      <div
+        role="tablist"
+        aria-label="Study"
+        className="choices small !gap-x-3.5 overflow-x-auto border-b px-4 max-lg:flex-nowrap"
+      >
         {tabs.map(([id, text]) => (
           <button key={id} role="tab" aria-selected={shown === id} onClick={() => setTab(id)}>
             {text}
@@ -109,11 +122,23 @@ export function variantVerse(v: TextualVariant, verses: Array<{ verse: number }>
   return verses.reduce((best, x) => (x.verse <= v.verseStart ? x.verse : best), verses[0]?.verse ?? 1);
 }
 
-function VerseActions({ book, chapter, verses, translation, range, setRange, annotations, label }: Props & { range: Range; label: string }) {
+function VerseActions({
+  book,
+  chapter,
+  verses,
+  translation,
+  range,
+  setRange,
+  annotations,
+  label,
+}: Props & { range: Range; label: string }) {
   const [said, setSaid] = useState("");
   useEffect(() => setSaid(""), [range.from, range.to]);
 
-  const text = verses.filter((v) => v.verse >= range.from && v.verse <= range.to).map((v) => v.text).join(" ");
+  const text = verses
+    .filter((v) => v.verse >= range.from && v.verse <= range.to)
+    .map((v) => v.text)
+    .join(" ");
   const url = () =>
     `${location.origin}/read/${encodeURIComponent(book)}/${chapter}${translation === "BSB" ? "" : `?v=${translation}`}#v${range.from}${range.to > range.from ? `-${range.to}` : ""}`;
   const copy = async (what: string, done: string) => {
@@ -136,7 +161,12 @@ function VerseActions({ book, chapter, verses, translation, range, setRange, ann
           Copy link
         </button>
         {typeof navigator !== "undefined" && "share" in navigator && (
-          <button className="plain-btn link" onClick={() => navigator.share({ title: label, text: `${text}\n${label} (${translation})`, url: url() }).catch(() => {})}>
+          <button
+            className="plain-btn link"
+            onClick={() =>
+              navigator.share({ title: label, text: `${text}\n${label} (${translation})`, url: url() }).catch(() => {})
+            }
+          >
             Share
           </button>
         )}
@@ -159,7 +189,8 @@ function VerseActions({ book, chapter, verses, translation, range, setRange, ann
             for (const v of verses) {
               if (v.verse < range.from || v.verse > range.to) continue;
               const mark = annotations.find((a) => isHighlight(a) && a.verse === v.verse);
-              if (clear ? mark?.color === color : mark?.color !== color) toggleHighlight({ book, chapter, verse: v.verse }, color);
+              if (clear ? mark?.color === color : mark?.color !== color)
+                toggleHighlight({ book, chapter, verse: v.verse }, color);
             }
           }}
         />
@@ -201,7 +232,7 @@ function Notes({ book, chapter, range, setRange, annotations }: Props) {
               </button>
             </p>
           </article>
-        )
+        ),
       )}
       {range ? (
         writing === "new" ? (
@@ -213,8 +244,13 @@ function Notes({ book, chapter, range, setRange, annotations }: Props) {
         )
       ) : (
         <p className="dim">
-          {notes.length ? "Click a verse to add another." : "Click a verse in the text to colour it or write a note on it."} Notes stay in
-          this browser. <Link href="/annotations" className="link">See them all</Link>
+          {notes.length
+            ? "Click a verse to add another."
+            : "Click a verse in the text to colour it or write a note on it."}{" "}
+          Notes stay in this browser.{" "}
+          <Link href="/annotations" className="link">
+            See them all
+          </Link>
         </p>
       )}
     </div>
@@ -266,7 +302,9 @@ function Words(props: Props) {
   const hebrew = data.words.some((w) => w.strongs.startsWith("H"));
   return (
     <>
-      <p className="small dim mb-3">In the order of the {hebrew ? "Hebrew" : "Greek"}, with how the BSB translates each word.</p>
+      <p className="small dim mb-3">
+        In the order of the {hebrew ? "Hebrew" : "Greek"}, with how the BSB translates each word.
+      </p>
       <table className="table">
         <tbody>
           {data.words.map((w, i) => (
@@ -299,7 +337,9 @@ function Words(props: Props) {
 }
 
 function Commentary({ book, chapter, range }: Props) {
-  const { data, failed, retry } = useJson<{ entries: CommentaryEntry[] }>(`/api/commentary?book=${encodeURIComponent(book)}&chapter=${chapter}`);
+  const { data, failed, retry } = useJson<{ entries: CommentaryEntry[] }>(
+    `/api/commentary?book=${encodeURIComponent(book)}&chapter=${chapter}`,
+  );
   const [author, setAuthor] = useState<string>("henry");
   if (!data) return <Loading failed={failed} retry={retry} />;
   const entry = data.entries.find((e) => e.id === author) ?? data.entries[0];
@@ -324,7 +364,9 @@ function Commentary({ book, chapter, range }: Props) {
         <div className="serif text-[1.05rem] leading-[1.55]">
           {notes.map((n, i) => (
             <section key={i} className="prose mb-6">
-              <h3 className="text-[1.05rem] font-bold">{n.from === n.to ? `Verse ${n.from}` : `Verses ${n.from}–${n.to}`}</h3>
+              <h3 className="text-[1.05rem] font-bold">
+                {n.from === n.to ? `Verse ${n.from}` : `Verses ${n.from}–${n.to}`}
+              </h3>
               {n.paragraphs.map((p, j) => (
                 <p key={j}>{p}</p>
               ))}
@@ -352,7 +394,12 @@ function Translations({ book, chapter, range, translation, verses }: Props) {
     return (
       <ul className="grid gap-5">
         {TRANSLATIONS.map((t) => (
-          <OneTranslation key={t.id} id={t.id} base={t.id === translation ? null : verses} {...{ book, chapter, range }} />
+          <OneTranslation
+            key={t.id}
+            id={t.id}
+            base={t.id === translation ? null : verses}
+            {...{ book, chapter, range }}
+          />
         ))}
         <li className="small faint">Words that differ from the {translation} are underlined.</li>
       </ul>
@@ -396,13 +443,15 @@ function OneTranslation({
   range: Range | null;
 }) {
   const { data, failed, retry } = useJson<{ verses: Array<{ verse: number; text: string }> }>(
-    `/api/read/${encodeURIComponent(book)}/${chapter}?translation=${id}`
+    `/api/read/${encodeURIComponent(book)}/${chapter}?translation=${id}`,
   );
   const verses = data?.verses.filter((v) => !range || (v.verse >= range.from && v.verse <= range.to));
   const from = new Map(base?.map((v) => [v.verse, v.text]));
   return (
     <li>
-      <h3 className="small mb-1 font-[family-name:var(--sans)] font-semibold">{TRANSLATIONS.find((t) => t.id === id)!.name}</h3>
+      <h3 className="small mb-1 font-[family-name:var(--sans)] font-semibold">
+        {TRANSLATIONS.find((t) => t.id === id)!.name}
+      </h3>
       {!verses ? (
         <Loading failed={failed} retry={retry} />
       ) : (

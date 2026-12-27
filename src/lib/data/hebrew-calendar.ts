@@ -43,9 +43,14 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         dayRange: "14 Nisan",
         starts: 14,
         leviticalReference: "Leviticus 23:5",
-        significance: "Remembers the night the LORD passed over the houses of Israel in Egypt. A lamb was killed at twilight and eaten that night.",
+        significance:
+          "Remembers the night the LORD passed over the houses of Israel in Egypt. A lamb was killed at twilight and eaten that night.",
         fulfillment: { quote: "For Christ, our Passover lamb, has been sacrificed.", ref: "1 Corinthians 5:7" },
-        passages: [{ book: "Exodus", chapter: 12 }, { book: "Leviticus", chapter: 23, verseStart: 5 }, { book: "Luke", chapter: 22, verseStart: 7 }],
+        passages: [
+          { book: "Exodus", chapter: 12 },
+          { book: "Leviticus", chapter: 23, verseStart: 5 },
+          { book: "Luke", chapter: 22, verseStart: 7 },
+        ],
       },
       {
         id: "unleavened",
@@ -56,7 +61,11 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         starts: 15,
         leviticalReference: "Leviticus 23:6–8",
         significance: "Seven days without yeast, because Israel left Egypt too fast for the bread to rise.",
-        fulfillment: { quote: "Therefore let us keep the feast, not with the old bread, leavened with malice and wickedness, but with the unleavened bread of sincerity and of truth.", ref: "1 Corinthians 5:8" },
+        fulfillment: {
+          quote:
+            "Therefore let us keep the feast, not with the old bread, leavened with malice and wickedness, but with the unleavened bread of sincerity and of truth.",
+          ref: "1 Corinthians 5:8",
+        },
         passages: [{ book: "Leviticus", chapter: 23, verseStart: 6, verseEnd: 8 }],
       },
       {
@@ -66,8 +75,12 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         type: "feast",
         dayRange: "The day after the Sabbath of Passover week",
         leviticalReference: "Leviticus 23:9–14",
-        significance: "The first sheaf of the barley harvest is waved before the LORD. Nobody eats the new grain before that.",
-        fulfillment: { quote: "But Christ has indeed been raised from the dead, the firstfruits of those who have fallen asleep.", ref: "1 Corinthians 15:20" },
+        significance:
+          "The first sheaf of the barley harvest is waved before the LORD. Nobody eats the new grain before that.",
+        fulfillment: {
+          quote: "But Christ has indeed been raised from the dead, the firstfruits of those who have fallen asleep.",
+          ref: "1 Corinthians 15:20",
+        },
         passages: [{ book: "Leviticus", chapter: 23, verseStart: 9, verseEnd: 14 }],
       },
     ],
@@ -106,8 +119,15 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         starts: 6,
         leviticalReference: "Leviticus 23:15–22",
         significance: "The wheat harvest. Later tradition also remembers the giving of the Law at Sinai on this day.",
-        fulfillment: { quote: "And they were all filled with the Holy Spirit and began to speak in other tongues as the Spirit enabled them.", ref: "Acts 2:4" },
-        passages: [{ book: "Leviticus", chapter: 23, verseStart: 15, verseEnd: 22 }, { book: "Acts", chapter: 2 }],
+        fulfillment: {
+          quote:
+            "And they were all filled with the Holy Spirit and began to speak in other tongues as the Spirit enabled them.",
+          ref: "Acts 2:4",
+        },
+        passages: [
+          { book: "Leviticus", chapter: 23, verseStart: 15, verseEnd: 22 },
+          { book: "Acts", chapter: 2 },
+        ],
       },
     ],
   },
@@ -125,8 +145,12 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         dayRange: "17 Tammuz",
         starts: 17,
         leviticalReference: "Zechariah 8:19",
-        significance: "Mourns the breach of Jerusalem's walls. Jeremiah puts the Babylonian breach on the ninth of the month; the fast is kept on the seventeenth, the traditional date of the Roman one.",
-        passages: [{ book: "Zechariah", chapter: 8, verseStart: 19 }, { book: "Jeremiah", chapter: 52, verseStart: 6 }],
+        significance:
+          "Mourns the breach of Jerusalem's walls. Jeremiah puts the Babylonian breach on the ninth of the month; the fast is kept on the seventeenth, the traditional date of the Roman one.",
+        passages: [
+          { book: "Zechariah", chapter: 8, verseStart: 19 },
+          { book: "Jeremiah", chapter: 52, verseStart: 6 },
+        ],
       },
     ],
   },
@@ -145,7 +169,10 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         starts: 9,
         leviticalReference: "Zechariah 8:19",
         significance: "Mourns both temples, which by tradition were destroyed on this date. Lamentations is read.",
-        passages: [{ book: "Jeremiah", chapter: 52, verseStart: 12 }, { book: "Zechariah", chapter: 7, verseStart: 3 }],
+        passages: [
+          { book: "Jeremiah", chapter: 52, verseStart: 12 },
+          { book: "Zechariah", chapter: 7, verseStart: 3 },
+        ],
       },
     ],
   },
@@ -165,7 +192,10 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         starts: 1,
         leviticalReference: "Leviticus 23:23–25",
         significance: "A day of rest announced with trumpet blasts. It later became the Jewish New Year.",
-        passages: [{ book: "Leviticus", chapter: 23, verseStart: 23, verseEnd: 25 }, { book: "Numbers", chapter: 29, verseStart: 1, verseEnd: 6 }],
+        passages: [
+          { book: "Leviticus", chapter: 23, verseStart: 23, verseEnd: 25 },
+          { book: "Numbers", chapter: 29, verseStart: 1, verseEnd: 6 },
+        ],
       },
       {
         id: "fast-gedaliah",
@@ -176,7 +206,10 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         starts: 3,
         leviticalReference: "Zechariah 8:19",
         significance: "Mourns Gedaliah, the governor murdered soon after Jerusalem fell.",
-        passages: [{ book: "2 Kings", chapter: 25, verseStart: 25 }, { book: "Jeremiah", chapter: 41, verseStart: 1 }],
+        passages: [
+          { book: "2 Kings", chapter: 25, verseStart: 25 },
+          { book: "Jeremiah", chapter: 41, verseStart: 1 },
+        ],
       },
       {
         id: "day-of-atonement",
@@ -186,9 +219,17 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         dayRange: "10 Tishri",
         starts: 10,
         leviticalReference: "Leviticus 16; 23:26–32",
-        significance: "The one day of the year when the high priest went into the Most Holy Place, with blood for his own sins and the people's.",
-        fulfillment: { quote: "He did not enter by the blood of goats and calves, but He entered the Most Holy Place once for all by His own blood, thus securing eternal redemption.", ref: "Hebrews 9:12" },
-        passages: [{ book: "Leviticus", chapter: 16 }, { book: "Hebrews", chapter: 9, verseStart: 11, verseEnd: 14 }],
+        significance:
+          "The one day of the year when the high priest went into the Most Holy Place, with blood for his own sins and the people's.",
+        fulfillment: {
+          quote:
+            "He did not enter by the blood of goats and calves, but He entered the Most Holy Place once for all by His own blood, thus securing eternal redemption.",
+          ref: "Hebrews 9:12",
+        },
+        passages: [
+          { book: "Leviticus", chapter: 16 },
+          { book: "Hebrews", chapter: 9, verseStart: 11, verseEnd: 14 },
+        ],
       },
       {
         id: "tabernacles",
@@ -198,9 +239,13 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         dayRange: "15–21 Tishri, with a closing day on the 22nd",
         starts: 15,
         leviticalReference: "Leviticus 23:33–43",
-        significance: "A week in shelters made of branches, to remember the years in the wilderness, at the end of the harvest.",
+        significance:
+          "A week in shelters made of branches, to remember the years in the wilderness, at the end of the harvest.",
         fulfillment: { quote: "The Word became flesh and made His dwelling among us.", ref: "John 1:14" },
-        passages: [{ book: "Leviticus", chapter: 23, verseStart: 33, verseEnd: 43 }, { book: "John", chapter: 7 }],
+        passages: [
+          { book: "Leviticus", chapter: 23, verseStart: 33, verseEnd: 43 },
+          { book: "John", chapter: 7 },
+        ],
       },
     ],
   },
@@ -219,8 +264,12 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         dayRange: "Eight days from 25 Kislev",
         starts: 25,
         leviticalReference: "1 Maccabees 4:36–59",
-        significance: "Remembers the cleansing of the temple in 164 BC, after Antiochus IV had defiled it. It is later than the Hebrew Bible, but John mentions it.",
-        fulfillment: { quote: "At that time the Feast of Dedication took place in Jerusalem. It was winter,", ref: "John 10:22" },
+        significance:
+          "Remembers the cleansing of the temple in 164 BC, after Antiochus IV had defiled it. It is later than the Hebrew Bible, but John mentions it.",
+        fulfillment: {
+          quote: "At that time the Feast of Dedication took place in Jerusalem. It was winter,",
+          ref: "John 10:22",
+        },
         passages: [{ book: "John", chapter: 10, verseStart: 22 }],
       },
     ],
@@ -259,7 +308,8 @@ export const HEBREW_MONTHS: HebrewMonth[] = [
         dayRange: "14 Adar, and 15 Adar in walled cities",
         starts: 14,
         leviticalReference: "Esther 9:20–32",
-        significance: "Celebrates how Esther and Mordecai stopped Haman's plan to kill the Jews of Persia. In leap years it falls in the second Adar.",
+        significance:
+          "Celebrates how Esther and Mordecai stopped Haman's plan to kill the Jews of Persia. In leap years it falls in the second Adar.",
         passages: [{ book: "Esther", chapter: 9, verseStart: 20, verseEnd: 32 }],
       },
     ],

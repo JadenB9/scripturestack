@@ -10,8 +10,18 @@ import { Marked } from "./Marked";
 import { PassageMap, type Spot } from "./PassageMap";
 import { Pick } from "./Pick";
 
-const EXAMPLES = ["love your enemies", "strength when I am tired", "how to treat foreigners", "the valley of dry bones", "money is the root of evil"];
-const SMALL = new Set("the and for are was were not you your with that this from but his her him she they them who how what when where why have has had can will shall should does did about into".split(" "));
+const EXAMPLES = [
+  "love your enemies",
+  "strength when I am tired",
+  "how to treat foreigners",
+  "the valley of dry bones",
+  "money is the root of evil",
+];
+const SMALL = new Set(
+  "the and for are was were not you your with that this from but his her him she they them who how what when where why have has had can will shall should does did about into".split(
+    " ",
+  ),
+);
 const FIRST = 15;
 
 type Answer = SearchResult & { queryTerms: string[] };
@@ -35,7 +45,8 @@ export function Search() {
   };
   const submit = (text: string) => {
     run(text);
-    if (text.trim() && text.trim() !== query) history.pushState(history.state, "", `?q=${encodeURIComponent(text.trim())}`);
+    if (text.trim() && text.trim() !== query)
+      history.pushState(history.state, "", `?q=${encodeURIComponent(text.trim())}`);
   };
 
   useEffect(() => {
@@ -119,7 +130,9 @@ export function Search() {
           {data && (
             <>
               {data.mode === "words" && (
-                <p className="mb-4">Searching by meaning isn’t working right now, so these are verses that use your words.</p>
+                <p className="mb-4">
+                  Searching by meaning isn’t working right now, so these are verses that use your words.
+                </p>
               )}
               {data.results.length > 0 && (
                 <div className="mb-4">
@@ -148,7 +161,9 @@ export function Search() {
                           onMouseLeave={() => setActive(null)}
                         >
                           <span className="serif text-[1.15rem]">{p.title}</span>
-                          <span className="num whitespace-nowrap">{refLabel({ ...p, verse: p.from, end: p.to > p.from ? p.to : undefined })}</span>
+                          <span className="num whitespace-nowrap">
+                            {refLabel({ ...p, verse: p.from, end: p.to > p.from ? p.to : undefined })}
+                          </span>
                         </Link>
                       </li>
                     ))}
@@ -159,7 +174,12 @@ export function Search() {
               {!verses.length && <p className="mt-2">Nothing found. Try other words, or say it as a sentence.</p>}
               <ol>
                 {shown.map((r) => (
-                  <li key={r.id} className="border-b py-3.5" onMouseEnter={() => setActive(r)} onMouseLeave={() => setActive(null)}>
+                  <li
+                    key={r.id}
+                    className="border-b py-3.5"
+                    onMouseEnter={() => setActive(r)}
+                    onMouseLeave={() => setActive(null)}
+                  >
                     <Link href={readHref(r)} className="link">
                       {refLabel(r)}
                     </Link>

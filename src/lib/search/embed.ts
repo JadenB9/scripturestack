@@ -43,7 +43,7 @@ export async function loadEmbedder(dataDir: string, threads = 1): Promise<Embedd
       row.forEach((id, c) => {
         input[r * width + c] = BigInt(id);
         mask[r * width + c] = 1n;
-      })
+      }),
     );
     const dims = [texts.length, width];
     const out = await session.run({

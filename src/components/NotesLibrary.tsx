@@ -63,7 +63,10 @@ export function NotesLibrary() {
 
   const all = useMemo(() => items ?? [], [items]);
   const tags = useMemo(() => [...new Set(all.flatMap((a) => a.tags))].sort(), [all]);
-  const books = useMemo(() => [...new Set(all.map((a) => a.book))].sort((a, b) => (PLACE.get(a) ?? 99) - (PLACE.get(b) ?? 99)), [all]);
+  const books = useMemo(
+    () => [...new Set(all.map((a) => a.book))].sort((a, b) => (PLACE.get(a) ?? 99) - (PLACE.get(b) ?? 99)),
+    [all],
+  );
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = all.filter(
@@ -71,9 +74,13 @@ export function NotesLibrary() {
         (!kind || kindOf(a) === kind) &&
         (!tag || a.tags.includes(tag)) &&
         (!book || a.book === book) &&
-        (!q || `${a.text} ${refLabel(a)} ${a.tags.join(" ")}`.toLowerCase().includes(q))
+        (!q || `${a.text} ${refLabel(a)} ${a.tags.join(" ")}`.toLowerCase().includes(q)),
     );
-    return list.sort(order === "canonical" ? byPlace : (a, b) => (order === "newest" ? b.updatedAt - a.updatedAt : a.updatedAt - b.updatedAt));
+    return list.sort(
+      order === "canonical"
+        ? byPlace
+        : (a, b) => (order === "newest" ? b.updatedAt - a.updatedAt : a.updatedAt - b.updatedAt),
+    );
   }, [all, kind, tag, book, query, order]);
 
   const bring = async (f: File) => {
@@ -130,15 +137,41 @@ export function NotesLibrary() {
   return (
     <>
       <p className="mb-6">
-        {count(all.length - highlights, "note")} and {count(highlights, "highlight")} in {count(books.length, "book")}, {week} from the last
-        seven days.
+        {count(all.length - highlights, "note")} and {count(highlights, "highlight")} in {count(books.length, "book")},{" "}
+        {week} from the last seven days.
       </p>
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <SearchField value={query} onChange={setQuery} />
-        <Pick label="Kind" value={kind} onChange={setKind} options={[["", "All"], ["highlight", "Highlight"], ...ANN_TYPES.map((t) => [t.value, t.label] as const)]} />
-        <Pick label="Book" value={book} onChange={setBook} options={[["", "All"], ...books.map((b) => [b, b] as const)]} />
-        {tags.length > 0 && <Pick label="Tag" value={tag} onChange={setTag} options={[["", "All"], ...tags.map((t) => [t, t] as const)]} />}
-        <Pick label="Order" value={order} onChange={setOrder} options={[["newest", "Newest first"], ["oldest", "Oldest first"], ["canonical", "As in the Bible"]]} />
+        <Pick
+          label="Kind"
+          value={kind}
+          onChange={setKind}
+          options={[["", "All"], ["highlight", "Highlight"], ...ANN_TYPES.map((t) => [t.value, t.label] as const)]}
+        />
+        <Pick
+          label="Book"
+          value={book}
+          onChange={setBook}
+          options={[["", "All"], ...books.map((b) => [b, b] as const)]}
+        />
+        {tags.length > 0 && (
+          <Pick
+            label="Tag"
+            value={tag}
+            onChange={setTag}
+            options={[["", "All"], ...tags.map((t) => [t, t] as const)]}
+          />
+        )}
+        <Pick
+          label="Order"
+          value={order}
+          onChange={setOrder}
+          options={[
+            ["newest", "Newest first"],
+            ["oldest", "Oldest first"],
+            ["canonical", "As in the Bible"],
+          ]}
+        />
       </div>
       <div className="mb-6 flex flex-wrap items-center gap-x-5 border-b pb-3">
         <span>
@@ -187,7 +220,11 @@ export function NotesLibrary() {
                   <p className="small faint mt-1 flex flex-wrap items-center gap-x-3">
                     <span>{kindLabel(kindOf(a))}</span>
                     <time dateTime={new Date(a.updatedAt).toISOString()}>
-                      {new Date(a.updatedAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}
+                      {new Date(a.updatedAt).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
                     </time>
                     {a.tags.map((t) => (
                       <button key={t} className="link min-h-[32px]" onClick={() => setTag(t)}>
@@ -197,7 +234,12 @@ export function NotesLibrary() {
                     <button className="link min-h-[32px]" onClick={() => setEditing(a.id)}>
                       {isHighlight(a) ? "Add a note" : "Edit"}
                     </button>
-                    <button className="link min-h-[32px]" onClick={() => confirm(`Delete this ${isHighlight(a) ? "highlight" : "note"}?`) && deleteAnnotation(a.id)}>
+                    <button
+                      className="link min-h-[32px]"
+                      onClick={() =>
+                        confirm(`Delete this ${isHighlight(a) ? "highlight" : "note"}?`) && deleteAnnotation(a.id)
+                      }
+                    >
                       Delete
                     </button>
                   </p>
@@ -220,7 +262,7 @@ const count = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
 function VerseText({ at }: { at: Annotation }) {
   const { data } = useJson<{ verses: Array<{ verse: number; text: string }> }>(
-    `/api/read/${encodeURIComponent(at.book)}/${at.chapter}?translation=BSB`
+    `/api/read/${encodeURIComponent(at.book)}/${at.chapter}?translation=BSB`,
   );
   const text = data?.verses.find((v) => v.verse === at.verse)?.text;
   return (
@@ -235,14 +277,26 @@ function VerseText({ at }: { at: Annotation }) {
 /** A page with a pointing hand in the margin, as readers used to draw. */
 function MarginSketch() {
   return (
-    <svg width="230" height="120" viewBox="0 0 230 120" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="230"
+      height="120"
+      viewBox="0 0 230 120"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M96 4h130v112H96z" stroke="var(--rule-2)" />
       <g stroke="var(--rule-2)" strokeWidth="3">
         <path d="M110 20h100M110 32h94M110 44h102M110 80h98M110 92h102M110 104h60" />
       </g>
       <path d="M108 51h104v21H108z" fill="var(--hl-yellow)" stroke="none" />
       <path d="M110 57h100M110 68h84" strokeWidth="3" />
-      <path d="M84 60c-2-3-6-3-9-3H51c-2-4-7-7-12-8M75 57c3 0 9 1 9 3s-6 3-9 3H58M58 63c5 0 6 6 1 6 5 1 4 6-1 6 4 1 3 6-2 6-7 0-13-1-18-4M39 49c-4 6-5 22-1 28" strokeWidth="1.5" />
+      <path
+        d="M84 60c-2-3-6-3-9-3H51c-2-4-7-7-12-8M75 57c3 0 9 1 9 3s-6 3-9 3H58M58 63c5 0 6 6 1 6 5 1 4 6-1 6 4 1 3 6-2 6-7 0-13-1-18-4M39 49c-4 6-5 22-1 28"
+        strokeWidth="1.5"
+      />
       <path d="M36 46c-6 7-6 26 0 34l-14 5c-6-10-7-33-1-45z" fill="var(--red-fill)" stroke="none" />
     </svg>
   );

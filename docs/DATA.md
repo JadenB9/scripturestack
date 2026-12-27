@@ -16,7 +16,7 @@ are only needed to change it. Each one says at the top which downloads it wants.
 | `src/lib/map/base.json`, `relief.webp` | `build-map.mjs` | [Natural Earth](https://www.naturalearthdata.com), public domain |
 | `src/lib/data/author-*.json` | `build-style.ts` | Counted from the BSB |
 | `src/lib/data/daily-verses.json` | `build-daily.ts` | A list of verses for the front page, text from the BSB |
-| `src/fonts`, `data/og` | download, cut down to Latin, Greek and Hebrew as needed | Gentium Book Plus (served as "Stack Serif", because the licence reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
+| `src/fonts`, `data/og` | download, cut down to Latin and Greek | Gentium Book Plus (served as "Stack Serif", because the licence reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
 
 The other files in `src/lib/data` (places, journeys, events, prophecies,
 manuscripts, feasts) are written by hand. `quotes.test.ts` checks that every Bible

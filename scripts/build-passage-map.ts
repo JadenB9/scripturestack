@@ -63,7 +63,8 @@ for (let a = 0; a < n; a++) {
   }
 }
 for (let a = 0; a < n; a++) {
-  for (let b = a + 1; b < n; b++) p[a * n + b] = p[b * n + a] = Math.max((p[a * n + b] + p[b * n + a]) / (2 * n), 1e-12);
+  for (let b = a + 1; b < n; b++)
+    p[a * n + b] = p[b * n + a] = Math.max((p[a * n + b] + p[b * n + a]) / (2 * n), 1e-12);
 }
 
 let seed = 66;

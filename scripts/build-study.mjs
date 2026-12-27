@@ -18,7 +18,9 @@ const root = process.argv[2];
 // The tables gloss whole phrases ("of the word", "and His love"). The dictionary
 // counts the word itself, so the small words in front are left out there.
 const SMALL = new Set(
-  "a an the and or but so then of in on at to with from for by as into upon over against who whom which that this these those my your his her its our their him me us them you i he she it we they am is are was were be been being will would shall should may might can could have has had do does did let according if when not no there O".split(" ")
+  "a an the and or but so then of in on at to with from for by as into upon over against who whom which that this these those my your his her its our their him me us them you i he she it we they am is are was were be been being will would shall should may might can could have has had do does did let according if when not no there O".split(
+    " ",
+  ),
 );
 function heart(gloss) {
   const words = gloss.split(" ");
@@ -77,7 +79,13 @@ for (const line of readFileSync(join(root, "bsb-official/bsb_tables.tsv"), "utf8
     u.count++;
     const id = at.book * 1e6 + at.chapter * 1e3 + at.verse;
     if (u.verses[u.verses.length - 1] !== id) u.verses.push(id);
-    const g = heart(gloss.replace(/\[[^\]]*\]/g, "").replace(/[^\p{L}\p{N}'’ -]/gu, "").replace(/\s+/g, " ").trim());
+    const g = heart(
+      gloss
+        .replace(/\[[^\]]*\]/g, "")
+        .replace(/[^\p{L}\p{N}'’ -]/gu, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
     if (g) {
       // "Love" at the start of a sentence is the same rendering as "love"
       const key = g.toLowerCase();
@@ -109,7 +117,10 @@ console.log(`${rows} words, ${(total / 1e6).toFixed(1)}M characters`);
 // --- dictionary --------------------------------------------------------------
 
 mkdirSync("data/lexicon", { recursive: true });
-for (const [letter, file] of [["H", "strongs-hebrew-dictionary.js"], ["G", "strongs-greek-dictionary.js"]]) {
+for (const [letter, file] of [
+  ["H", "strongs-hebrew-dictionary.js"],
+  ["G", "strongs-greek-dictionary.js"],
+]) {
   const src = readFileSync(join(root, "strongs", file), "utf8");
   const raw = JSON.parse(src.slice(src.indexOf("{", src.indexOf("var ")), src.lastIndexOf("}") + 1));
   const clean = (s) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -118,11 +129,20 @@ for (const [letter, file] of [["H", "strongs-hebrew-dictionary.js"], ["G", "stro
   for (const [id, e] of Object.entries(raw)) {
     const u = uses.get(id);
     const glosses = u
-      ? [...u.glosses.values()].sort((a, b) => b.n - a.n).slice(0, 12).map((g) => [g.as, g.n])
+      ? [...u.glosses.values()]
+          .sort((a, b) => b.n - a.n)
+          .slice(0, 12)
+          .map((g) => [g.as, g.n])
       : [];
     entries[id.slice(1)] = [
-      e.lemma, clean(e.xlit ?? e.translit), clean(e.pron), clean(e.strongs_def), clean(e.derivation),
-      clean(e.kjv_def), u?.count ?? 0, glosses,
+      e.lemma,
+      clean(e.xlit ?? e.translit),
+      clean(e.pron),
+      clean(e.strongs_def),
+      clean(e.derivation),
+      clean(e.kjv_def),
+      u?.count ?? 0,
+      glosses,
     ];
     // Verse ids as differences from the one before: a third of the size.
     if (u) verses[id.slice(1)] = u.verses.map((v, i) => (i ? v - u.verses[i - 1] : v));
@@ -140,7 +160,9 @@ for (const [letter, file] of [["H", "strongs-hebrew-dictionary.js"], ["G", "stro
 
 // OSIS book ids in Bible order
 const OSIS =
-  "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(" ");
+  "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(
+    " ",
+  );
 const osis = new Map(OSIS.map((n, i) => [n, i]));
 const parse = (s) => {
   const [b, c, v] = s.split(".");
@@ -155,7 +177,12 @@ for (const line of readFileSync(join(root, "xrefs/cross_references.txt"), "utf8"
   const [b, c, v] = parse(from);
   const [start, end] = to.split("-").map(parse);
   const verse = ((refs[b][c - 1] ??= {})[v] ??= []);
-  verse.push([...start, end && end[0] === start[0] ? end[1] : 0, end && end[0] === start[0] ? end[2] : 0, Number(votes)]);
+  verse.push([
+    ...start,
+    end && end[0] === start[0] ? end[1] : 0,
+    end && end[0] === start[0] ? end[2] : 0,
+    Number(votes),
+  ]);
   if (b !== start[0]) {
     const key = [b, start[0]].sort((x, y) => x - y).join("-");
     pairs.set(key, (pairs.get(key) ?? 0) + 1);
@@ -167,7 +194,10 @@ refs.forEach((chapters, b) => {
   const out = Array.from(chapters, (ch) => ch ?? {});
   for (const ch of out) {
     for (const v of Object.keys(ch)) {
-      ch[v] = ch[v].sort((x, y) => y[5] - x[5]).slice(0, 10).map((r) => (r[3] ? r : [r[0], r[1], r[2], 0, 0, r[5]]));
+      ch[v] = ch[v]
+        .sort((x, y) => y[5] - x[5])
+        .slice(0, 10)
+        .map((r) => (r[3] ? r : [r[0], r[1], r[2], 0, 0, r[5]]));
       kept += ch[v].length;
     }
   }
@@ -177,6 +207,6 @@ refs.forEach((chapters, b) => {
 });
 writeFileSync(
   "data/xrefs/books.json",
-  JSON.stringify([...pairs].map(([k, n]) => [...k.split("-").map(Number), n]).sort((a, b) => b[2] - a[2]))
+  JSON.stringify([...pairs].map(([k, n]) => [...k.split("-").map(Number), n]).sort((a, b) => b[2] - a[2])),
 );
 console.log(`${kept} cross-references kept, ${(xsize / 1e6).toFixed(1)} MB`);

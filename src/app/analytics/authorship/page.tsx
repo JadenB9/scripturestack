@@ -3,7 +3,8 @@ import { WritingStyles } from "@/components/WritingStyles";
 
 export const metadata: Metadata = {
   title: "Writing styles",
-  description: "Seven New Testament writers compared on six counts, and a way to see which of them a passage sounds like.",
+  description:
+    "Seven New Testament writers compared on six counts, and a way to see which of them a passage sounds like.",
 };
 
 export default function AuthorshipPage() {
@@ -11,7 +12,10 @@ export default function AuthorshipPage() {
     <div className="page !max-w-[1180px]">
       <header className="page-head">
         <h1>Writing styles</h1>
-        <p>How seven New Testament writers differ, counted in the Berean Standard Bible. Books are listed under the writer tradition names.</p>
+        <p>
+          How seven New Testament writers differ, counted in the Berean Standard Bible. Books are listed under the
+          writer tradition names.
+        </p>
       </header>
       <WritingStyles />
     </div>

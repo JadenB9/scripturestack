@@ -33,7 +33,7 @@ function linked(text: string) {
       </Link>
     ) : (
       part
-    )
+    ),
   );
 }
 
@@ -55,7 +55,8 @@ export default async function LexiconPage(props: Props) {
         </h1>
         <p className="dim mt-2">
           {e.language}, Strong’s number {e.strongs}
-          {e.pronunciation && `, said “${e.pronunciation}”`}. Used {e.count.toLocaleString("en-US")} {e.count === 1 ? "time" : "times"}.
+          {e.pronunciation && `, said “${e.pronunciation}”`}. Used {e.count.toLocaleString("en-US")}{" "}
+          {e.count === 1 ? "time" : "times"}.
         </p>
       </header>
       <div className="grid gap-x-14 gap-y-10 md:grid-cols-[17rem_1fr]">
@@ -73,7 +74,10 @@ export default async function LexiconPage(props: Props) {
                   <li key={r.english} className="mb-1.5 grid grid-cols-[1fr_2.5rem] items-baseline gap-2">
                     <span>
                       {r.english}
-                      <span className="block h-[3px] bg-[var(--ink)]" style={{ width: `${Math.max(2, (r.times / most) * 100)}%` }} />
+                      <span
+                        className="block h-[3px] bg-[var(--ink)]"
+                        style={{ width: `${Math.max(2, (r.times / most) * 100)}%` }}
+                      />
                     </span>
                     <span className="num dim text-right">{r.times}</span>
                   </li>

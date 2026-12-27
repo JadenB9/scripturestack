@@ -19,8 +19,8 @@ export async function GET(req: Request) {
     .slice(0, 20);
   if (!words.length) return cachedJson({ rows: [], books: [] });
 
-  const books = BOOKS.filter((b) => testament !== "OT" && testament !== "NT" ? true : b.testament === testament).map(
-    (b) => b.name
+  const books = BOOKS.filter((b) => (testament !== "OT" && testament !== "NT" ? true : b.testament === testament)).map(
+    (b) => b.name,
   );
   const totals = new Map<string, number>();
   const counts = new Map<string, number>();

@@ -2,8 +2,8 @@
 
 const COMMON = new Set(
   "a an and are as at be been but by did do does for from had has have he her him his how i if in into is it its me my not of on or our she so than that the their them then there these they this those to us was we were what when where which who whom why will with would you your about say says said bible verse verses".split(
-    " "
-  )
+    " ",
+  ),
 );
 
 /** Enough stemming for loves/loved/loving/loveth to meet. */

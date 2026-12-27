@@ -13,10 +13,7 @@ test("identical verses have no differences", () => {
 });
 
 test("one inserted word doesn't mark the rest of the verse", () => {
-  assert.deepEqual(
-    changed("For God so loved the world", "For God so greatly loved the world"),
-    ["greatly"]
-  );
+  assert.deepEqual(changed("For God so loved the world", "For God so greatly loved the world"), ["greatly"]);
 });
 
 test("case and punctuation are ignored", () => {

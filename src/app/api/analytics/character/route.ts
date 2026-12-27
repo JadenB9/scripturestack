@@ -13,13 +13,13 @@ import { tokenize } from "@/lib/tokenize";
 
 const WARM = new Set(
   "love loved loves loving beloved joy joyful rejoice rejoicing glad peace peaceful hope hopeful faith faithful blessed bless blessing praise praised praising glory glorious glorified mercy merciful light life living alive good goodness save saved salvation deliver delivered deliverance grace gracious righteous righteousness holy holiness comfort comforted".split(
-    " "
-  )
+    " ",
+  ),
 );
 const DARK = new Set(
   "death die died dead dying wrath anger angry sin sins sinful sinner sinners evil wicked wickedness curse cursed destroy destruction destroyed judgment judged condemn condemned condemnation fear afraid terror terrified weep wept mourn mourning suffer suffered suffering perish perished darkness dark sorrow sorrowful pain painful enemy enemies".split(
-    " "
-  )
+    " ",
+  ),
 );
 
 const POETRY = /^[qrec]/;

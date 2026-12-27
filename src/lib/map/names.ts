@@ -1,7 +1,23 @@
 /** Names of lands and waters on the map: [name, lon, lat, size, shown from, shown up to] in pixels per map unit. */
-export type AreaName = { name: string; lon: number; lat: number; size: number; from: number; to: number; water?: boolean };
+export type AreaName = {
+  name: string;
+  lon: number;
+  lat: number;
+  size: number;
+  from: number;
+  to: number;
+  water?: boolean;
+};
 
-const area = (name: string, lon: number, lat: number, size: number, from: number, to: number, water = false): AreaName => ({ name, lon, lat, size, from, to, water });
+const area = (
+  name: string,
+  lon: number,
+  lat: number,
+  size: number,
+  from: number,
+  to: number,
+  water = false,
+): AreaName => ({ name, lon, lat, size, from, to, water });
 
 export const AREA_NAMES: AreaName[] = [
   area("The Great Sea", 27.6, 33.9, 22, 0, 0.5, true),

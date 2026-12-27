@@ -14,9 +14,9 @@ export default function ProphecyPage() {
       <header className="page-head">
         <h1>Prophecy</h1>
         <p>
-          {PROPHECIES.length} prophecies on the left-hand page, and on the right the passage or event tied to them. By the usual Christian
-          reading {n("fulfilled")} are fulfilled, {n("partial")} in part, and {n("future")} still lie ahead. Jewish readers and many scholars
-          read a number of them differently.
+          {PROPHECIES.length} prophecies on the left-hand page, and on the right the passage or event tied to them. By
+          the usual Christian reading {n("fulfilled")} are fulfilled, {n("partial")} in part, and {n("future")} still
+          lie ahead. Jewish readers and many scholars read a number of them differently.
         </p>
       </header>
       <ProphecyList prophecies={PROPHECIES} />

@@ -35,7 +35,14 @@ export function NoteEditor({ at, editing, onDone }: Props) {
       text: clean,
       type,
       color,
-      tags: [...new Set(tags.split(",").map((t) => t.trim().replace(/^#/, "")).filter(Boolean))],
+      tags: [
+        ...new Set(
+          tags
+            .split(",")
+            .map((t) => t.trim().replace(/^#/, ""))
+            .filter(Boolean),
+        ),
+      ],
     };
     if (editing) updateAnnotation(editing.id, fields);
     else createAnnotation({ ...at, ...fields });
@@ -43,7 +50,10 @@ export function NoteEditor({ at, editing, onDone }: Props) {
   };
 
   const addTag = (tag: string) => {
-    const list = tags.split(",").map((t) => t.trim()).filter(Boolean);
+    const list = tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean);
     if (!list.includes(tag)) setTags([...list, tag].join(", "));
   };
 

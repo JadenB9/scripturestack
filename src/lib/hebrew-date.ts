@@ -8,8 +8,21 @@ const FORMAT = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month
 
 // "Adar I" is the extra month of a leap year; the feasts of Adar move to "Adar II".
 const MONTHS: Record<string, number> = {
-  Nisan: 1, Iyar: 2, Sivan: 3, Tamuz: 4, Tammuz: 4, Av: 5, Elul: 6, Tishri: 7,
-  Heshvan: 8, Kislev: 9, Tevet: 10, Shevat: 11, "Adar I": 0, Adar: 12, "Adar II": 12,
+  Nisan: 1,
+  Iyar: 2,
+  Sivan: 3,
+  Tamuz: 4,
+  Tammuz: 4,
+  Av: 5,
+  Elul: 6,
+  Tishri: 7,
+  Heshvan: 8,
+  Kislev: 9,
+  Tevet: 10,
+  Shevat: 11,
+  "Adar I": 0,
+  Adar: 12,
+  "Adar II": 12,
 };
 
 export function hebrewDate(date: Date) {

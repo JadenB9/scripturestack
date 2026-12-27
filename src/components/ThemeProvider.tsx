@@ -1,12 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import {
-  applyTheme,
-  LEGACY_THEME_STORAGE_KEY,
-  THEME_STORAGE_KEY,
-  type Theme,
-} from "@/lib/theme";
+import { applyTheme, LEGACY_THEME_STORAGE_KEY, THEME_STORAGE_KEY, type Theme } from "@/lib/theme";
 
 type ThemeCtx = {
   theme: Theme;

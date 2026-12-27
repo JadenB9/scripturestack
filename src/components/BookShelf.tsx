@@ -41,7 +41,7 @@ export function BookShelf() {
       (b) =>
         (!testament || b.testament === testament) &&
         (!genre || b.genre === genre) &&
-        (!q || `${b.name} ${b.abbr} ${b.author} ${b.theme}`.toLowerCase().includes(q))
+        (!q || `${b.name} ${b.abbr} ${b.author} ${b.theme}`.toLowerCase().includes(q)),
     );
   }, [testament, genre, query]);
   const on = useMemo(() => new Set(matches), [matches]);
@@ -61,7 +61,12 @@ export function BookShelf() {
                 title={b.name}
                 onClick={() => setPicked(b)}
                 data-off={!on.has(b) || undefined}
-                style={{ width: Math.round(25 + b.verses * 0.019), height: HEIGHT[b.genre], marginTop: 190 - HEIGHT[b.genre], background: GENRE_COLORS[b.genre] }}
+                style={{
+                  width: Math.round(25 + b.verses * 0.019),
+                  height: HEIGHT[b.genre],
+                  marginTop: 190 - HEIGHT[b.genre],
+                  background: GENRE_COLORS[b.genre],
+                }}
               >
                 <span>{b.name}</span>
               </button>
@@ -77,10 +82,14 @@ export function BookShelf() {
           <p className="small dim mt-3">
             {about(picked)}
             <br />
-            {picked.chapters} {picked.chapters === 1 ? "chapter" : "chapters"}, {picked.verses.toLocaleString("en-US")} verses
+            {picked.chapters} {picked.chapters === 1 ? "chapter" : "chapters"}, {picked.verses.toLocaleString("en-US")}{" "}
+            verses
           </p>
         </div>
-        <nav aria-label={`Chapters of ${picked.name}`} className="num grid max-h-[17rem] grid-cols-[repeat(auto-fill,minmax(42px,1fr))] content-start overflow-y-auto">
+        <nav
+          aria-label={`Chapters of ${picked.name}`}
+          className="num grid max-h-[17rem] grid-cols-[repeat(auto-fill,minmax(42px,1fr))] content-start overflow-y-auto"
+        >
           {Array.from({ length: picked.chapters }, (_, i) => (
             <Link
               key={i}
@@ -97,8 +106,22 @@ export function BookShelf() {
       <section>
         <div className="mb-4 flex flex-wrap items-end gap-x-5 gap-y-3">
           <h2 className="h2 mr-auto">List</h2>
-          <Pick label="Testament" value={testament} onChange={setTestament} options={[["", "Both"], ["OT", "Old"], ["NT", "New"]]} />
-          <Pick label="Kind" value={genre} onChange={setGenre} options={[["", "All"], ...GENRES.map((g) => [g, g] as const)]} />
+          <Pick
+            label="Testament"
+            value={testament}
+            onChange={setTestament}
+            options={[
+              ["", "Both"],
+              ["OT", "Old"],
+              ["NT", "New"],
+            ]}
+          />
+          <Pick
+            label="Kind"
+            value={genre}
+            onChange={setGenre}
+            options={[["", "All"], ...GENRES.map((g) => [g, g] as const)]}
+          />
           <SearchField label="Name, writer or subject" value={query} onChange={setQuery} />
         </div>
         {matches.length === 0 ? (
@@ -131,7 +154,10 @@ export function BookShelf() {
                     </span>
                   </td>
                   <td className="max-md:hidden">
-                    <span className="mr-2 inline-block h-[0.8em] w-[5px] translate-y-[1px]" style={{ background: GENRE_COLORS[b.genre] }} />
+                    <span
+                      className="mr-2 inline-block h-[0.8em] w-[5px] translate-y-[1px]"
+                      style={{ background: GENRE_COLORS[b.genre] }}
+                    />
                     {b.genre}
                   </td>
                   <td className="dim max-md:hidden md:w-[15rem]">{about(b)}</td>
