@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getBook } from "@/lib/data/books";
-import { loadChapter } from "@/lib/chapters";
+import { loadVerses } from "@/lib/bible";
 import { OG_SIZE, ogCard } from "@/lib/og";
 
 // Share card for a chapter: "John 3" plus the opening verse when the text is
@@ -25,13 +25,7 @@ export default async function Image({ params }: Props) {
     );
   }
 
-  // First verse as the teaser. loadChapter already swallows DB/API failures
-  // and returns [] — the card still works, just without a quote.
-  let opening = "";
-  try {
-    const verses = await loadChapter(meta.name, chapter);
-    opening = verses[0]?.text ?? "";
-  } catch {}
+  let opening = (await loadVerses(meta.name, chapter))[0]?.text ?? "";
   if (opening.length > 150) opening = opening.slice(0, 147).replace(/\s+\S*$/, "") + "…";
 
   return new ImageResponse(
@@ -39,7 +33,7 @@ export default async function Image({ params }: Props) {
       kicker: `${meta.testament === "OT" ? "Old Testament" : "New Testament"} · ${meta.genre}`,
       title: `${meta.name} ${chapter}`,
       subtitle: opening ? `“${opening}”` : meta.theme,
-      footer: "scripturestack.j4den.com · ESV",
+      footer: "scripturestack.j4den.com · Berean Standard Bible",
     }),
     { ...size }
   );

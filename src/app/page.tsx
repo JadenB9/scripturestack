@@ -45,7 +45,7 @@ async function getVerseOfTheDay(): Promise<{
 type Tile = { label: string; href: string; desc: string; testament?: "OT" | "NT" | "Both" };
 
 const TILES: Tile[] = [
-  { label: "Reading view", href: "/read/Genesis/1", desc: "The ESV with paragraphed typography, word study, and commentary." },
+  { label: "Reading view", href: "/read/Genesis/1", desc: "The Berean Standard Bible in paragraphs, with word study and commentary." },
   { label: "66 Books", href: "/books", desc: "Every book of the canon with author, date, and key theme." },
   { label: "Macro timeline", href: "/timeline", desc: "From creation to Revelation across nine epochs and five covenants." },
   { label: "Biblical atlas", href: "/atlas", desc: "Locations and journeys, rendered on a parchment map." },
@@ -128,12 +128,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <footer className="mt-24 pt-6 border-t flex flex-wrap items-center justify-between gap-3 text-[11px]" style={{ borderColor: "var(--color-border)", color: "var(--color-ink-faint)" }}>
-          <span>ESV text © Crossway. Embeddings via sentence-transformers.</span>
-          <Link href="https://j4den.com" style={{ color: "var(--color-ink-muted)" }}>
-            ← j4den.com
-          </Link>
-        </footer>
       </div>
     </div>
   );

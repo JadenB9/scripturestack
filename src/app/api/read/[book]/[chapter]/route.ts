@@ -1,49 +1,32 @@
-import { NextResponse } from "next/server";
-import { loadChapter } from "@/lib/chapters";
-import { getBook } from "@/lib/data/books";
-import { fetchAltChapter, isAltTranslation } from "@/lib/translations";
-import { clientKey, rateLimit, tooManyRequests } from "@/lib/rate-limit";
+import { loadChapter, resolveChapter } from "@/lib/bible";
+import { badRequest, cachedJson } from "@/lib/http";
+import { plainVerses } from "@/lib/scripture-text";
+import { DEFAULT_TRANSLATION, parseTranslation, TRANSLATION_IDS } from "@/lib/translations";
 
 /**
- * GET /api/read/[book]/[chapter]?translation=KJV
- * ESV by default; any of the public-domain translations in lib/translations.
+ * GET /api/read/[book]/[chapter]?translation=KJV&layout=1
+ * The verses of a chapter as plain text. With layout=1 the answer also has the
+ * paragraphs, poetry lines and footnotes the reading page is set from.
  */
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ book: string; chapter: string }> }
 ) {
-  // Cache misses here hit the ESV API on our key or bible-api.com, so don't
-  // let one client walk the whole canon in a tight loop.
-  const rl = rateLimit(`read:${clientKey(req)}`, 120, 60_000);
-  if (!rl.ok) return tooManyRequests(rl);
-
   const { book: bookParam, chapter: chapterParam } = await params;
-  const book = decodeURIComponent(bookParam);
-  const chapter = Number(chapterParam);
+  const at = resolveChapter(bookParam, chapterParam);
+  if (!at) return badRequest("unknown book or chapter", 404);
 
-  // Only real book/chapter pairs get through — otherwise anything typed into
-  // the URL would be forwarded to the ESV API on our key.
-  const meta = getBook(book);
-  if (!meta || !Number.isInteger(chapter) || chapter < 1 || chapter > meta.chapters) {
-    return NextResponse.json({ error: "unknown book or chapter" }, { status: 404 });
-  }
+  const query = new URL(req.url).searchParams;
+  const asked = query.get("translation");
+  const translation = asked ? parseTranslation(asked) : DEFAULT_TRANSLATION;
+  if (!translation) return badRequest(`unknown translation, use one of ${TRANSLATION_IDS.join(", ")}`);
 
-  const translation = (new URL(req.url).searchParams.get("translation") ?? "ESV").toUpperCase();
-
-  if (translation === "ESV") {
-    const verses = await loadChapter(meta.name, chapter);
-    return NextResponse.json({ book: meta.name, chapter, translation, verses });
-  }
-
-  if (!isAltTranslation(translation)) {
-    return NextResponse.json({ error: "unknown translation" }, { status: 400 });
-  }
-
-  try {
-    const verses = await fetchAltChapter(meta.name, chapter, translation);
-    return NextResponse.json({ book: meta.name, chapter, translation, verses });
-  } catch (err) {
-    console.error("translation fetch failed", err);
-    return NextResponse.json({ error: `${translation} is unavailable right now` }, { status: 502 });
-  }
+  const chapter = await loadChapter(at.book, at.chapter, translation);
+  return cachedJson({
+    book: at.book,
+    chapter: at.chapter,
+    translation,
+    verses: plainVerses(chapter).map((v) => ({ book: at.book, chapter: at.chapter, ...v })),
+    ...(query.get("layout") ? { blocks: chapter.b, notes: chapter.n } : {}),
+  });
 }

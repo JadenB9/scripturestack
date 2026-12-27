@@ -1,136 +1,60 @@
-import { NextResponse } from "next/server";
-import { inArray } from "drizzle-orm";
-import { db } from "@/db/client";
-import { verses } from "@/db/schema";
+import { versesOf } from "@/lib/bible";
 import { BOOKS } from "@/lib/data/books";
 import { DOCTRINES } from "@/lib/data/doctrines";
+import { cachedJson } from "@/lib/http";
+import { tokenize } from "@/lib/tokenize";
 
 /**
- * Doctrine × Book matrix for the 27 NT books and 12 core doctrinal topics.
- *
  * GET /api/analytics/doctrine-map
  *
- * Returns, for each NT book:
- *   - the total word count (for normalization)
- *   - a per-doctrine score (keyword hits per 1000 words)
- *   - a small sample of matched verses per doctrine (for the drill-down panel)
+ * Twelve subjects against the 27 New Testament books: how many of a subject's
+ * keywords each book uses per thousand words, with up to twelve verses.
  */
 
-type DoctrineCell = {
-  doctrineId: string;
-  rawCount: number;
-  perThousand: number;
-  sample: Array<{ chapter: number; verse: number; text: string; matchedKeyword: string }>;
-};
+type Sample = { chapter: number; verse: number; text: string; matchedKeyword: string };
 
-type BookRow = {
-  book: string;
-  totalWords: number;
-  cells: DoctrineCell[];
-};
-
-const NT_BOOKS = BOOKS.filter((b) => b.testament === "NT").map((b) => b.name);
+const NT = BOOKS.filter((b) => b.testament === "NT").map((b) => b.name);
+const KEYWORDS = new Map(DOCTRINES.flatMap((d) => d.keywords.map((k) => [k.toLowerCase(), d.id] as const)));
 
 export async function GET() {
-  const rows = await db
-    .select({
-      book: verses.book,
-      chapter: verses.chapter,
-      verse: verses.verse,
-      text: verses.text,
-    })
-    .from(verses)
-    .where(inArray(verses.book, NT_BOOKS));
-
-  // Pre-build a map from keyword → doctrineId for O(1) lookup
-  const keywordToDoctrine = new Map<string, string>();
-  for (const d of DOCTRINES) {
-    for (const kw of d.keywords) {
-      keywordToDoctrine.set(kw.toLowerCase(), d.id);
+  const books = new Map(
+    NT.map((name) => [name, { words: 0, subjects: new Map<string, { count: number; sample: Sample[] }>() }])
+  );
+  for (const { book, chapter, verse, text } of await versesOf(NT)) {
+    const b = books.get(book)!;
+    const tokens = tokenize(text, 2);
+    b.words += tokens.length;
+    const seen = new Set<string>();
+    for (const word of tokens) {
+      const id = KEYWORDS.get(word);
+      if (!id) continue;
+      let s = b.subjects.get(id);
+      if (!s) b.subjects.set(id, (s = { count: 0, sample: [] }));
+      s.count++;
+      if (!seen.has(id) && s.sample.length < 12) s.sample.push({ chapter, verse, text, matchedKeyword: word });
+      seen.add(id);
     }
   }
 
-  type PerBook = {
-    totalWords: number;
-    byDoctrine: Map<
-      string,
-      {
-        rawCount: number;
-        sample: Array<{ chapter: number; verse: number; text: string; matchedKeyword: string }>;
-      }
-    >;
-  };
-
-  const stats = new Map<string, PerBook>();
-
-  for (const row of rows) {
-    const tokens = tokenize(row.text);
-    let perBook = stats.get(row.book);
-    if (!perBook) {
-      perBook = { totalWords: 0, byDoctrine: new Map() };
-      stats.set(row.book, perBook);
-    }
-    perBook.totalWords += tokens.length;
-
-    // Track which doctrines matched this verse so we only sample once per verse per doctrine.
-    const matchedThisVerse = new Map<string, string>();
-    for (const tok of tokens) {
-      const doctrineId = keywordToDoctrine.get(tok);
-      if (!doctrineId) continue;
-      let bucket = perBook.byDoctrine.get(doctrineId);
-      if (!bucket) {
-        bucket = { rawCount: 0, sample: [] };
-        perBook.byDoctrine.set(doctrineId, bucket);
-      }
-      bucket.rawCount += 1;
-      if (!matchedThisVerse.has(doctrineId)) {
-        matchedThisVerse.set(doctrineId, tok);
-      }
-    }
-    for (const [doctrineId, keyword] of matchedThisVerse.entries()) {
-      const bucket = perBook.byDoctrine.get(doctrineId);
-      if (bucket && bucket.sample.length < 12) {
-        bucket.sample.push({
-          chapter: row.chapter,
-          verse: row.verse,
-          text: row.text,
-          matchedKeyword: keyword,
-        });
-      }
-    }
-  }
-
-  const result: BookRow[] = NT_BOOKS.map((book) => {
-    const perBook = stats.get(book);
-    const totalWords = perBook?.totalWords ?? 0;
-    const cells: DoctrineCell[] = DOCTRINES.map((d) => {
-      const bucket = perBook?.byDoctrine.get(d.id);
-      const rawCount = bucket?.rawCount ?? 0;
-      const perThousand = totalWords > 0 ? (rawCount / totalWords) * 1000 : 0;
+  return cachedJson({
+    books: NT,
+    doctrines: DOCTRINES.map(({ id, label }) => ({ id, label })),
+    rows: NT.map((name) => {
+      const b = books.get(name)!;
       return {
-        doctrineId: d.id,
-        rawCount,
-        perThousand,
-        sample: bucket?.sample ?? [],
+        book: name,
+        totalWords: b.words,
+        cells: DOCTRINES.map((d) => {
+          const s = b.subjects.get(d.id);
+          const rawCount = s?.count ?? 0;
+          return {
+            doctrineId: d.id,
+            rawCount,
+            perThousand: (rawCount / (b.words || 1)) * 1000,
+            sample: s?.sample ?? [],
+          };
+        }),
       };
-    });
-    return { book, totalWords, cells };
+    }),
   });
-
-  return NextResponse.json({
-    books: NT_BOOKS,
-    doctrines: DOCTRINES.map((d) => ({ id: d.id, label: d.label })),
-    rows: result,
-  });
-}
-
-function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[\u2018\u2019\u201C\u201D]/g, "'")
-    .replace(/['"]/g, "")
-    .replace(/[^a-z\s-]+/g, " ")
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length > 1);
 }

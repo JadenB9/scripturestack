@@ -1,6 +1,6 @@
 /**
- * Small in-memory rate limiter for the API routes that cost us something per
- * call (the ML embedding service, the ESV API on our key).
+ * Small in-memory rate limiter for the API routes that do real work per call
+ * (search and the authorship ranking).
  *
  * Fixed window per key. On Vercel each function instance keeps its own map,
  * so the limit is per instance rather than global — that's fine here, the

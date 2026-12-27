@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import type { BookMeta } from "@/lib/data/books";
-import { ALT_TRANSLATIONS, TRANSLATION_IDS, diffWords, type TranslationId } from "@/lib/translations";
+import { DEFAULT_TRANSLATION, TRANSLATION_IDS, diffWords, translationName, type TranslationId } from "@/lib/translations";
 
 type Verse = { verse: number; text: string };
 type Loaded = Verse[] | { error: string };
@@ -17,7 +17,7 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
   const [verseStart, setVerseStart] = useState<number | "">(16);
   const [verseEnd, setVerseEnd] = useState<number | "">(17);
   const [viewMode, setViewMode] = useState<ViewMode>("verse");
-  const [columns, setColumns] = useState<TranslationId[]>(["ESV", "KJV"]);
+  const [columns, setColumns] = useState<TranslationId[]>([DEFAULT_TRANSLATION, "KJV"]);
   // Fetched chapters keyed by "translation|book|chapter", so flipping columns
   // on and off doesn't refetch.
   const [loaded, setLoaded] = useState<Record<string, Loaded>>({});
@@ -47,16 +47,16 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
     return loaded[`${t}|${book}|${chapter}`];
   }
 
-  const esv = versesFor("ESV");
-  const esvVerses = Array.isArray(esv) ? esv : null;
+  const base = versesFor(DEFAULT_TRANSLATION);
+  const baseVerses = Array.isArray(base) ? base : null;
 
   const displayedVerses = useMemo(() => {
-    if (!esvVerses) return null;
-    if (viewMode === "chapter") return esvVerses;
+    if (!baseVerses) return null;
+    if (viewMode === "chapter") return baseVerses;
     const vs = typeof verseStart === "number" ? verseStart : 1;
     const ve = typeof verseEnd === "number" ? verseEnd : vs;
-    return esvVerses.filter((v) => v.verse >= vs && v.verse <= ve);
-  }, [esvVerses, viewMode, verseStart, verseEnd]);
+    return baseVerses.filter((v) => v.verse >= vs && v.verse <= ve);
+  }, [baseVerses, viewMode, verseStart, verseEnd]);
 
   const columnErrors = columns
     .map((c) => versesFor(c))
@@ -70,7 +70,7 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
   }
 
   function removeColumn(id: TranslationId) {
-    if (id === "ESV") return;
+    if (id === DEFAULT_TRANSLATION) return;
     setColumns(columns.filter((c) => c !== id));
   }
 
@@ -219,7 +219,7 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
               }}
             >
               {c}
-              {c !== "ESV" && (
+              {c !== DEFAULT_TRANSLATION && (
                 <button
                   onClick={() => removeColumn(c)}
                   aria-label={`Remove ${c}`}
@@ -238,7 +238,7 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
               <button
                 key={t}
                 onClick={() => addColumn(t)}
-                title={ALT_TRANSLATIONS.find((a) => a.id === t)?.name}
+                title={translationName(t)}
                 className="h-7 px-2 text-[11px] border"
                 style={{
                   borderColor: "var(--color-border-strong)",
@@ -284,7 +284,7 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
             columns.map((c, colIdx) => {
               const data = versesFor(c);
               const own = Array.isArray(data) ? data.find((x) => x.verse === v.verse) : undefined;
-              const tokens = c === "ESV" || !own ? null : diffWords(v.text, own.text);
+              const tokens = c === DEFAULT_TRANSLATION || !own ? null : diffWords(v.text, own.text);
               return (
                 <div
                   key={`${v.verse}-${c}`}
@@ -295,11 +295,11 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
                 >
                   <p className="verse-text" style={{ fontSize: 15, lineHeight: 1.8 }}>
                     <sup className="verse-number">{v.verse}</sup>
-                    {c === "ESV" && <span>{v.text}</span>}
-                    {c !== "ESV" && data === undefined && (
+                    {c === DEFAULT_TRANSLATION && <span>{v.text}</span>}
+                    {c !== DEFAULT_TRANSLATION && data === undefined && (
                       <span className="skeleton inline-block h-3 w-3/4 align-middle" />
                     )}
-                    {c !== "ESV" && data !== undefined && !own && (
+                    {c !== DEFAULT_TRANSLATION && data !== undefined && !own && (
                       <span style={{ color: "var(--color-ink-faint)" }}>—</span>
                     )}
                     {tokens?.map((t, i) => (
@@ -317,7 +317,7 @@ export function ComparePage({ books }: { books: BookMeta[] }) {
           )}
         </div>
 
-        {displayedVerses === null && !esv && (
+        {displayedVerses === null && !base && (
           <div className="p-8">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="skeleton h-4 w-full mb-2" />

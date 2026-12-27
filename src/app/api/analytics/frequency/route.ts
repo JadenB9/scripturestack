@@ -1,127 +1,63 @@
-import { NextResponse } from "next/server";
-import { and, eq, gte, lte } from "drizzle-orm";
-import { db } from "@/db/client";
-import { verses } from "@/db/schema";
-import { ENGLISH_STOPWORDS } from "@/lib/data/doctrines";
+import { versesOf } from "@/lib/bible";
 import { getBook } from "@/lib/data/books";
+import { ENGLISH_STOPWORDS } from "@/lib/data/doctrines";
+import { badRequest, cachedJson } from "@/lib/http";
+import { tokenize } from "@/lib/tokenize";
 
 /**
- * Word-frequency analyzer for a book (optionally narrowed to a chapter range).
- *
  * GET /api/analytics/frequency?book=Psalms&from=1&to=30
  *
- * Returns the top 60 content words with raw counts plus a few aggregates and
- * a small sample of verses per word so the UI can populate its drill-down panel
- * without an extra round trip.
+ * The 60 most used words of a book, or of some of its chapters, with up to
+ * eight verses for each.
  */
 
-type FrequencyWord = {
-  word: string;
-  count: number;
-  sample: Array<{ chapter: number; verse: number; text: string }>;
-};
+type Sample = { chapter: number; verse: number; text: string };
 
 export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const bookParam = url.searchParams.get("book")?.trim() || "";
-  const fromStr = url.searchParams.get("from");
-  const toStr = url.searchParams.get("to");
+  const query = new URL(req.url).searchParams;
+  const asked = query.get("book")?.trim();
+  if (!asked) return badRequest("book is required");
+  const meta = getBook(asked);
+  if (!meta) return badRequest("unknown book");
 
-  if (!bookParam) {
-    return NextResponse.json({ error: "book is required" }, { status: 400 });
-  }
-  // Only a real book name goes to the database.
-  const meta = getBook(bookParam);
-  if (!meta) {
-    return NextResponse.json({ error: "unknown book" }, { status: 400 });
-  }
-  const book = meta.name;
-
-  // Chapter bounds: a bad number is ignored, an out-of-range one is clamped.
-  const clampChapter = (s: string | null) => {
-    if (!s) return undefined;
-    const n = parseInt(s, 10);
-    if (!Number.isFinite(n)) return undefined;
-    return Math.min(meta.chapters, Math.max(1, n));
+  // A chapter that isn't a number is ignored, one past the end is clamped.
+  const bound = (name: string) => {
+    const n = parseInt(query.get(name) ?? "", 10);
+    return Number.isFinite(n) ? Math.min(meta.chapters, Math.max(1, n)) : null;
   };
-  const from = clampChapter(fromStr);
-  const to = clampChapter(toStr);
+  const from = bound("from");
+  const to = bound("to");
 
-  const conditions = [eq(verses.book, book)];
-  if (from !== undefined) conditions.push(gte(verses.chapter, from));
-  if (to !== undefined) conditions.push(lte(verses.chapter, to));
+  const rows = (await versesOf([meta.name])).filter(
+    (r) => (from === null || r.chapter >= from) && (to === null || r.chapter <= to)
+  );
 
-  const rows = await db
-    .select({
-      chapter: verses.chapter,
-      verse: verses.verse,
-      text: verses.text,
-    })
-    .from(verses)
-    .where(and(...conditions));
-
-  if (rows.length === 0) {
-    return NextResponse.json({
-      book,
-      from: from ?? null,
-      to: to ?? null,
-      totalWords: 0,
-      totalVerses: 0,
-      words: [] as FrequencyWord[],
-      notIndexed: true,
-    });
-  }
-
-  const counts = new Map<string, number>();
-  const samples = new Map<string, Array<{ chapter: number; verse: number; text: string }>>();
+  const words = new Map<string, { count: number; sample: Sample[] }>();
   let totalWords = 0;
-
-  for (const row of rows) {
-    const tokens = tokenize(row.text);
-    totalWords += tokens.length;
-    for (const tok of tokens) {
-      if (ENGLISH_STOPWORDS.has(tok)) continue;
-      counts.set(tok, (counts.get(tok) ?? 0) + 1);
-      const existing = samples.get(tok);
-      if (!existing) {
-        samples.set(tok, [{ chapter: row.chapter, verse: row.verse, text: row.text }]);
-      } else if (existing.length < 8) {
-        // Avoid pushing the same verse twice if the word appears multiple times.
-        const last = existing[existing.length - 1];
-        if (!(last.chapter === row.chapter && last.verse === row.verse)) {
-          existing.push({ chapter: row.chapter, verse: row.verse, text: row.text });
-        }
+  for (const { chapter, verse, text } of rows) {
+    for (const word of tokenize(text, 3)) {
+      totalWords++;
+      if (ENGLISH_STOPWORDS.has(word)) continue;
+      let w = words.get(word);
+      if (!w) words.set(word, (w = { count: 0, sample: [] }));
+      w.count++;
+      const last = w.sample[w.sample.length - 1];
+      if (w.sample.length < 8 && !(last?.chapter === chapter && last.verse === verse)) {
+        w.sample.push({ chapter, verse, text });
       }
     }
   }
 
-  const words: FrequencyWord[] = [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 60)
-    .map(([word, count]) => ({
-      word,
-      count,
-      sample: samples.get(word) ?? [],
-    }));
-
-  return NextResponse.json({
-    book,
-    from: from ?? null,
-    to: to ?? null,
+  return cachedJson({
+    book: meta.name,
+    from,
+    to,
     totalWords,
     totalVerses: rows.length,
-    words,
+    words: [...words]
+      .sort((a, b) => b[1].count - a[1].count)
+      .slice(0, 60)
+      .map(([word, w]) => ({ word, ...w })),
     notIndexed: false,
   });
-}
-
-function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[\u2018\u2019\u201C\u201D]/g, "'")
-    .replace(/['"]/g, "")
-    .replace(/[^a-z\s-]+/g, " ")
-    .split(/\s+/)
-    .map((t) => t.trim())
-    .filter((t) => t.length > 2);
 }

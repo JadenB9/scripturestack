@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { CommandPalette } from "./CommandPalette";
+import { Footer } from "./Footer";
 import { ThemeProvider } from "./ThemeProvider";
 
 type ShellCtx = {
@@ -41,7 +42,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <ShellContext.Provider value={{ openCommand, closeCommand, isCommandOpen: cmdOpen }}>
         <div className="flex flex-col md:flex-row min-h-screen" style={{ background: "var(--color-parchment)" }}>
           <Sidebar />
-          <main className="flex-1 min-w-0">{children}</main>
+          <div className="flex-1 min-w-0">
+            <main>{children}</main>
+            <Footer />
+          </div>
           <CommandPalette />
         </div>
       </ShellContext.Provider>

@@ -252,7 +252,7 @@ export function ReadingView({
             {/* Paper gets a heading in place of the sticky header */}
             <h1 className="print-only font-serif text-[22px] mb-6">
               {book} {chapter}
-              <span className="text-[12px] ml-3" style={{ color: "#555" }}>ESV · ScriptureStack</span>
+              <span className="text-[12px] ml-3" style={{ color: "#555" }}>Berean Standard Bible · ScriptureStack</span>
             </h1>
 
             {verses.length === 0 && (

@@ -1,66 +1,32 @@
 /**
- * Public-domain translations for the Compare page and the reading view's
- * parallel panel. ESV comes from our own DB / the ESV API (see chapters.ts);
- * everything else comes from bible-api.com, which serves public-domain texts
- * by book id + chapter with no API key.
+ * The Bible texts on the site. All five are in the public domain and ship with
+ * the site (data/text), so nothing here talks to another service.
  */
 
-export const ALT_TRANSLATIONS = [
-  { id: "KJV", apiId: "kjv", name: "King James Version (1611)" },
-  { id: "ASV", apiId: "asv", name: "American Standard Version (1901)" },
-  { id: "WEB", apiId: "web", name: "World English Bible" },
-  { id: "BBE", apiId: "bbe", name: "Bible in Basic English" },
+export const TRANSLATIONS = [
+  { id: "BSB", name: "Berean Standard Bible", year: "2023" },
+  { id: "KJV", name: "King James Version", year: "1769 text" },
+  { id: "ASV", name: "American Standard Version", year: "1901" },
+  { id: "WEB", name: "World English Bible", year: "2020" },
+  { id: "YLT", name: "Young's Literal Translation", year: "1898" },
 ] as const;
 
-export type AltTranslationId = (typeof ALT_TRANSLATIONS)[number]["id"];
-export type TranslationId = "ESV" | AltTranslationId;
+export type TranslationId = (typeof TRANSLATIONS)[number]["id"];
 
-export const TRANSLATION_IDS: TranslationId[] = ["ESV", ...ALT_TRANSLATIONS.map((t) => t.id)];
+export const DEFAULT_TRANSLATION: TranslationId = "BSB";
+export const TRANSLATION_IDS: TranslationId[] = TRANSLATIONS.map((t) => t.id);
 
-export function isAltTranslation(id: string): id is AltTranslationId {
-  return ALT_TRANSLATIONS.some((t) => t.id === id);
+// Links and saved settings from before the site changed texts.
+const RENAMED: Record<string, TranslationId> = { ESV: "BSB", BBE: "YLT" };
+
+export function parseTranslation(id: string | null | undefined): TranslationId | null {
+  if (!id) return null;
+  const up = id.toUpperCase();
+  return TRANSLATION_IDS.find((t) => t === up) ?? RENAMED[up] ?? null;
 }
 
-// bible-api.com uses USFM-style book ids.
-const BOOK_IDS: Record<string, string> = {
-  Genesis: "GEN", Exodus: "EXO", Leviticus: "LEV", Numbers: "NUM", Deuteronomy: "DEU",
-  Joshua: "JOS", Judges: "JDG", Ruth: "RUT", "1 Samuel": "1SA", "2 Samuel": "2SA",
-  "1 Kings": "1KI", "2 Kings": "2KI", "1 Chronicles": "1CH", "2 Chronicles": "2CH",
-  Ezra: "EZR", Nehemiah: "NEH", Esther: "EST", Job: "JOB", Psalms: "PSA", Proverbs: "PRO",
-  Ecclesiastes: "ECC", "Song of Solomon": "SNG", Isaiah: "ISA", Jeremiah: "JER",
-  Lamentations: "LAM", Ezekiel: "EZK", Daniel: "DAN", Hosea: "HOS", Joel: "JOL", Amos: "AMO",
-  Obadiah: "OBA", Jonah: "JON", Micah: "MIC", Nahum: "NAM", Habakkuk: "HAB", Zephaniah: "ZEP",
-  Haggai: "HAG", Zechariah: "ZEC", Malachi: "MAL", Matthew: "MAT", Mark: "MRK", Luke: "LUK",
-  John: "JHN", Acts: "ACT", Romans: "ROM", "1 Corinthians": "1CO", "2 Corinthians": "2CO",
-  Galatians: "GAL", Ephesians: "EPH", Philippians: "PHP", Colossians: "COL",
-  "1 Thessalonians": "1TH", "2 Thessalonians": "2TH", "1 Timothy": "1TI", "2 Timothy": "2TI",
-  Titus: "TIT", Philemon: "PHM", Hebrews: "HEB", James: "JAS", "1 Peter": "1PE",
-  "2 Peter": "2PE", "1 John": "1JN", "2 John": "2JN", "3 John": "3JN", Jude: "JUD",
-  Revelation: "REV",
-};
-
-export async function fetchAltChapter(
-  book: string,
-  chapter: number,
-  id: AltTranslationId
-): Promise<Array<{ verse: number; text: string }>> {
-  const bookId = BOOK_IDS[book];
-  const apiId = ALT_TRANSLATIONS.find((t) => t.id === id)?.apiId;
-  if (!bookId || !apiId) return [];
-
-  const res = await fetch(`https://bible-api.com/data/${apiId}/${bookId}/${chapter}`, {
-    // Public-domain text never changes, so cache it hard.
-    next: { revalidate: 60 * 60 * 24 * 30 },
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!res.ok) throw new Error(`bible-api ${res.status} for ${id} ${book} ${chapter}`);
-
-  const data = (await res.json()) as { verses?: Array<{ verse: number; text: string }> };
-  return (data.verses ?? []).map((v) => ({
-    verse: v.verse,
-    // The KJV data has stray line breaks where the italic words used to be.
-    text: v.text.replace(/\s+/g, " ").trim(),
-  }));
+export function translationName(id: TranslationId): string {
+  return TRANSLATIONS.find((t) => t.id === id)!.name;
 }
 
 export type DiffToken = { text: string; differs: boolean };

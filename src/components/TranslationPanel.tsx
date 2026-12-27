@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useState } from "react";
-import { ALT_TRANSLATIONS, diffWords, type AltTranslationId } from "@/lib/translations";
+import { DEFAULT_TRANSLATION, TRANSLATIONS, diffWords, type TranslationId } from "@/lib/translations";
 
 type Props = {
   book: string;
@@ -25,16 +25,16 @@ async function loadVerses(book: string, chapter: number, translation: string): P
 }
 
 export function TranslationPanel({ book, chapter, onClose }: Props) {
-  const [esv, setEsv] = useState<Verse[] | null>(null);
+  const [base, setBase] = useState<Verse[] | null>(null);
   const [other, setOther] = useState<Verse[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [alt, setAlt] = useState<AltTranslationId>("KJV");
+  const [alt, setAlt] = useState<TranslationId>("KJV");
 
   useEffect(() => {
-    setEsv(null);
-    loadVerses(book, chapter, "ESV")
-      .then(setEsv)
-      .catch(() => setEsv([]));
+    setBase(null);
+    loadVerses(book, chapter, DEFAULT_TRANSLATION)
+      .then(setBase)
+      .catch(() => setBase([]));
   }, [book, chapter]);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export function TranslationPanel({ book, chapter, onClose }: Props) {
     };
   }, [book, chapter, alt]);
 
-  const loading = esv === null || other === null;
+  const loading = base === null || other === null;
   const byVerse = new Map((other ?? []).map((v) => [v.verse, v.text]));
 
   return (
@@ -68,7 +68,7 @@ export function TranslationPanel({ book, chapter, onClose }: Props) {
       <header className="flex items-center justify-between px-4 h-12 border-b shrink-0" style={{ borderColor: "var(--color-border)" }}>
         <span className="t-label">Parallel</span>
         <div className="flex items-center gap-1">
-          {ALT_TRANSLATIONS.map((t) => (
+          {TRANSLATIONS.filter((t) => t.id !== DEFAULT_TRANSLATION).map((t) => (
             <button
               key={t.id}
               onClick={() => setAlt(t.id)}
@@ -97,7 +97,7 @@ export function TranslationPanel({ book, chapter, onClose }: Props) {
         )}
         <div className="grid grid-cols-2 gap-px" style={{ background: "var(--color-border)" }}>
           <div className="px-3 py-2 text-[10px] uppercase tracking-wide" style={{ background: "var(--color-surface)", color: "var(--color-ink-faint)" }}>
-            ESV
+            {DEFAULT_TRANSLATION}
           </div>
           <div className="px-3 py-2 text-[10px] uppercase tracking-wide" style={{ background: "var(--color-surface)", color: "var(--color-ink-faint)" }}>
             {alt}
@@ -117,9 +117,9 @@ export function TranslationPanel({ book, chapter, onClose }: Props) {
               </div>
             ))}
 
-          {esv !== null &&
+          {base !== null &&
             other !== null &&
-            esv.map((v) => {
+            base.map((v) => {
               const altText = byVerse.get(v.verse);
               return (
                 <div key={v.verse} className="contents">

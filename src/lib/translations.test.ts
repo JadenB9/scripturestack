@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { diffWords, isAltTranslation } from "./translations";
+import { diffWords, parseTranslation } from "./translations";
 
 function changed(base: string, other: string): string[] {
   return diffWords(base, other)
@@ -28,8 +28,11 @@ test("every word of `other` comes back in order", () => {
   assert.deepEqual(out, ["c", "b", "a"]);
 });
 
-test("isAltTranslation only accepts the public-domain ids", () => {
-  assert.equal(isAltTranslation("KJV"), true);
-  assert.equal(isAltTranslation("ESV"), false);
-  assert.equal(isAltTranslation("kjv"), false);
+test("translation ids are matched in any case, and old ones still work", () => {
+  assert.equal(parseTranslation("KJV"), "KJV");
+  assert.equal(parseTranslation("kjv"), "KJV");
+  assert.equal(parseTranslation("ESV"), "BSB");
+  assert.equal(parseTranslation("bbe"), "YLT");
+  assert.equal(parseTranslation("NIV"), null);
+  assert.equal(parseTranslation(null), null);
 });

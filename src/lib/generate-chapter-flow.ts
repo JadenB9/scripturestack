@@ -1,7 +1,7 @@
 /**
  * Auto-generate chapter-flow events from raw verses when no hand-curated
  * CHAPTER_EVENTS exist for the chapter. Detects speaker changes, topic
- * pivots, and paragraph breaks from the ESV text to segment each chapter
+ * pivots, and paragraph breaks from the text to segment each chapter
  * into 4–8 labeled sections.
  */
 
@@ -81,7 +81,7 @@ export function generateChapterFlow(
     ];
   }
 
-  // First preference: paragraph breaks from the ESV API.
+  // First preference: paragraph breaks in the text.
   const groups: Array<{ start: number; end: number }> = [];
   let currentStart = 0;
   for (let i = 1; i < verses.length; i++) {
