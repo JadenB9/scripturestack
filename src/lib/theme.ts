@@ -10,10 +10,10 @@ export const THEME_STORAGE_KEY = "theme";
 // Pre-rename key. Read once so an existing visitor keeps their choice.
 export const LEGACY_THEME_STORAGE_KEY = "ss-theme";
 
-// Page background per theme — what the browser chrome is tinted with.
+// Page background per theme, which the browser tints its own bar with.
 export const THEME_COLORS: Record<Theme, string> = {
-  light: "#F9F6EF",
-  dark: "#14120F",
+  light: "#fcfcfa",
+  dark: "#161615",
 };
 
 export function applyTheme(theme: Theme) {

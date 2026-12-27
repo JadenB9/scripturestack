@@ -1,53 +1,49 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { Sidebar } from "./Sidebar";
 import { CommandPalette } from "./CommandPalette";
 import { Footer } from "./Footer";
+import { Header } from "./Header";
 import { ThemeProvider } from "./ThemeProvider";
 
-type ShellCtx = {
-  openCommand: () => void;
-  closeCommand: () => void;
-  isCommandOpen: boolean;
-};
+type Shell = { openCommand: () => void; closeCommand: () => void; isCommandOpen: boolean };
 
-const ShellContext = createContext<ShellCtx | null>(null);
+const ShellContext = createContext<Shell | null>(null);
 
 export function useShell() {
-  const ctx = useContext(ShellContext);
-  if (!ctx) throw new Error("useShell must be used within AppShell");
-  return ctx;
+  const shell = useContext(ShellContext);
+  if (!shell) throw new Error("useShell must be used within AppShell");
+  return shell;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [cmdOpen, setCmdOpen] = useState(false);
-
-  const openCommand = useCallback(() => setCmdOpen(true), []);
-  const closeCommand = useCallback(() => setCmdOpen(false), []);
+  const [isCommandOpen, setOpen] = useState(false);
+  const openCommand = useCallback(() => setOpen(true), []);
+  const closeCommand = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setCmdOpen((o) => !o);
+        setOpen((o) => !o);
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
     <ThemeProvider>
-      <ShellContext.Provider value={{ openCommand, closeCommand, isCommandOpen: cmdOpen }}>
-        <div className="flex flex-col md:flex-row min-h-screen" style={{ background: "var(--color-parchment)" }}>
-          <Sidebar />
-          <div className="flex-1 min-w-0">
-            <main>{children}</main>
-            <Footer />
-          </div>
-          <CommandPalette />
-        </div>
+      <ShellContext.Provider value={{ openCommand, closeCommand, isCommandOpen }}>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-[var(--paper)] focus:p-3">
+          Skip to the page
+        </a>
+        <Header />
+        <main id="main" className="min-h-[70vh]">
+          {children}
+        </main>
+        <Footer />
+        <CommandPalette />
       </ShellContext.Provider>
     </ThemeProvider>
   );

@@ -1,570 +1,658 @@
 @import "tailwindcss";
 
-/*
- * ScriptureStack — design tokens
- * A scholarly-tool aesthetic: warm parchment, ink, deep amber gold, navy blue.
- * No gradients. No shadows on cards (borders only). Muted, handcrafted feel.
- */
-
+/* Black ink, white paper and one red, the way a printed Bible is set. */
 :root {
-  /* Light mode — parchment palette */
-  --color-parchment: #F9F6EF;
-  --color-parchment-translucent: rgba(249, 246, 239, 0.92);
-  --color-surface: #FFFFFF;
-  --color-ink: #1C1917;
-  --color-ink-muted: #57534E;
-  --color-ink-faint: #A8A29E;
-  --color-gold: #92400E;
-  --color-gold-light: #FEF3C7;
-  --color-navy: #1E3A5F;
-  --color-navy-light: #EFF6FF;
-  --color-border: #E7E5E4;
-  --color-border-strong: #D6D3D1;
-  --color-danger: #991B1B;
-  --color-danger-light: #FEE2E2;
+  --paper: #fcfcfa;
+  --raised: #f3f3ef;
+  --ink: #1b1b19;
+  --ink-2: #51514b;
+  --ink-3: #6b6b63;
+  --rule: #dcdcd4;
+  --rule-2: #a3a399;
+  --red: #9f1b2b;
+  --red-wash: #f7e6e6;
+  --red-fill: #9f1b2b;
+  --on-red: #ffffff;
 
-  /* Verse type size — the reading view's A↕ control changes this */
-  --verse-size: 18px;
+  --hl-yellow: #faecab;
+  --hl-blue: #cfe2f3;
+  --hl-green: #d3e8cb;
+  --hl-purple: #ead9ea;
+  --hl-red: #f6d3cf;
 
+  --g-law: #8b5b12;
+  --g-history: #59682f;
+  --g-poetry: #1d7771;
+  --g-wisdom: #a37a1f;
+  --g-prophecy: #a83f2c;
+  --g-gospel: #1f4c77;
+  --g-epistle: #54799c;
+  --g-apocalyptic: #5e3436;
+
+  --sea: #dfe8ea;
+  --sea-line: #a9bfc4;
+  --land: #f6f4ec;
+  --land-line: #7c8a88;
+
+  --reading: 18px;
+  --serif: var(--font-stack-serif), var(--font-stack-greek), "Gentium Book Plus", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: var(--font-ui), "Segoe UI", system-ui, sans-serif;
+  --hebrew: "SBL Hebrew", "Ezra SIL", "Times New Roman", "Noto Serif Hebrew", serif;
   color-scheme: light;
-
-  /* Annotation hues */
-  --ann-yellow: #FEF3C7;
-  --ann-yellow-b: #CA8A04;
-  --ann-blue: #DBEAFE;
-  --ann-blue-b: #2563EB;
-  --ann-green: #D1FAE5;
-  --ann-green-b: #059669;
-  --ann-purple: #EDE9FE;
-  --ann-purple-b: #7C3AED;
-  --ann-red: #FEE2E2;
-  --ann-red-b: #DC2626;
-
-  /* Fonts */
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Georgia', 'Times New Roman', serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-hebrew: 'SBL Hebrew', 'Ezra SIL', 'Times New Roman', serif;
-  --font-greek: 'SBL Greek', 'Galatia SIL', 'Gentium', 'Times New Roman', serif;
 }
 
 html.dark {
-  --color-parchment: #14120F;
-  --color-parchment-translucent: rgba(20, 18, 15, 0.92);
-  --color-surface: #1E1B17;
-  --color-ink: #F5F0E8;
-  --color-ink-muted: #C7BFB2;
-  --color-ink-faint: #8A8377;
-  --color-gold: #D97706;
-  --color-gold-light: #3B2A0E;
-  --color-navy: #93C5FD;
-  --color-navy-light: #1E2A3F;
-  --color-border: #2E2A24;
-  --color-border-strong: #413C34;
-  --color-danger: #F09A9A;
-  --color-danger-light: #3F1D1D;
+  --paper: #161615;
+  --raised: #21211f;
+  --ink: #e8e6df;
+  --ink-2: #bab7ad;
+  --ink-3: #9a978d;
+  --rule: #353430;
+  --rule-2: #6d6b63;
+  --red: #ef9490;
+  --red-wash: #3b2223;
+  --red-fill: #8f2430;
+  --on-red: #fbeeec;
 
+  --hl-yellow: #4b4318;
+  --hl-blue: #203c54;
+  --hl-green: #263f22;
+  --hl-purple: #443246;
+  --hl-red: #55282a;
+
+  --g-law: #cf9a4b;
+  --g-history: #9fb16b;
+  --g-poetry: #5bb8b0;
+  --g-wisdom: #d8b45c;
+  --g-prophecy: #e5846f;
+  --g-gospel: #7fb0de;
+  --g-epistle: #9dbad6;
+  --g-apocalyptic: #c98f91;
+
+  --sea: #1b2427;
+  --sea-line: #3c4f55;
+  --land: #2b2b27;
+  --land-line: #6f7f80;
   color-scheme: dark;
 }
 
-@theme inline {
-  --color-parchment: var(--color-parchment);
-  --color-surface: var(--color-surface);
-  --color-ink: var(--color-ink);
-  --color-ink-muted: var(--color-ink-muted);
-  --color-ink-faint: var(--color-ink-faint);
-  --color-gold: var(--color-gold);
-  --color-gold-light: var(--color-gold-light);
-  --color-navy: var(--color-navy);
-  --color-navy-light: var(--color-navy-light);
-  --color-border: var(--color-border);
-  --color-border-strong: var(--color-border-strong);
-  --color-danger: var(--color-danger);
-  --color-danger-light: var(--color-danger-light);
-  --font-serif: var(--font-serif);
-  --font-sans: var(--font-sans);
-}
-
-/* Default border colour. In the base layer so .btn, .pill and border-*
-   utilities can still set their own. */
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--rule);
   }
-}
-
-html, body {
-  background: var(--color-parchment);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-}
-
-body {
-  min-height: 100vh;
-}
-
-/* Scholarly serif for Bible text */
-.font-serif {
-  font-family: var(--font-serif);
-  font-feature-settings: "lnum", "kern";
-}
-
-.font-sans {
-  font-family: var(--font-sans);
-}
-
-.font-hebrew {
-  font-family: var(--font-hebrew);
-  direction: rtl;
-  unicode-bidi: embed;
-}
-
-.font-greek {
-  font-family: var(--font-greek);
-}
-
-/* Custom focus ring — muted gold, never blue */
-*:focus {
-  outline: none;
-}
-*:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* Form element baselines live in the base layer so Tailwind utilities on a
-   specific element (px-3, border, text-[12px]) still win over them. */
-@layer base {
-  /* Inputs — bottom border only */
-  input[type="text"],
-  input[type="search"],
-  input[type="email"],
-  textarea,
-  select {
-    background: transparent;
-    color: var(--color-ink);
-    border: none;
-    border-bottom: 1px solid var(--color-border);
-    padding: 8px 2px;
-    width: 100%;
-    font-family: var(--font-sans);
-    font-size: 14px;
-    transition: border-color 150ms ease-out;
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
   }
-  input[type="text"]:focus,
-  input[type="search"]:focus,
-  input[type="email"]:focus,
-  textarea:focus,
-  select:focus {
-    border-bottom-color: var(--color-gold);
-    outline: none;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
   }
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--color-ink-faint);
-  }
-
-  /* Buttons baseline — no default rounding, no shadow */
   button {
-    font-family: var(--font-sans);
-    cursor: pointer;
-    background: transparent;
-    border: none;
+    font: inherit;
     color: inherit;
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--rule-2);
+    border-radius: 0;
+    padding: 0.5rem 0.65rem;
+  }
+  select {
+    padding-right: 0.4rem;
+  }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
     padding: 0;
+    accent-color: var(--red);
+  }
+  ::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--red-wash);
+  }
+  [hidden] {
+    display: none !important;
   }
 }
 
-/* Verse text typography — the most important rule in this file */
-.verse-text {
-  font-family: var(--font-serif);
-  font-size: var(--verse-size);
-  line-height: 1.8;
-  color: var(--color-ink);
-  letter-spacing: 0.003em;
-}
-
-.verse-number {
-  font-size: 11px;
-  color: var(--color-ink-faint);
-  vertical-align: super;
-  line-height: 0;
-  margin-right: 4px;
-  font-family: var(--font-sans);
-  font-weight: 400;
-  user-select: none;
-}
-
-.verse-poetry {
-  padding-left: 24px;
-  line-height: 1.65;
-}
-
-/* Word-level lexicon — always-visible dotted underline so readers
-   can see which words they can click on for a word study. */
-.lex-word {
-  cursor: pointer;
-  padding: 0 1px;
-  border-bottom: 1px dotted var(--color-gold);
-  transition: background-color 120ms ease-out, border-bottom-color 120ms ease-out;
-}
-.lex-word:hover {
-  background-color: var(--color-gold-light);
-  border-bottom-style: solid;
-}
-
-/* Whole verses are clickable for annotations — the hover affordance
-   is a very subtle background tint so readers know something happens. */
-.verse-row {
-  cursor: pointer;
-  transition: background-color 120ms ease-out;
-  border-radius: 2px;
-  /* Keep #v16-style anchors clear of the sticky reading header */
-  scroll-margin-top: 160px;
-}
-.verse-row:hover {
-  background-color: color-mix(in srgb, var(--color-gold) 5%, transparent);
-}
-
-/* Skeleton placeholder — no spinners, ever */
-@keyframes skeleton-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--color-border) 0%,
-    var(--color-border-strong) 50%,
-    var(--color-border) 100%
-  );
-  background-size: 200% 100%;
-  animation: skeleton-shimmer 1.6s ease-in-out infinite;
-  border-radius: 2px;
-}
-
-/* Verse pulse — used when a timeline node is clicked */
-@keyframes verse-pulse {
-  0% { background-color: transparent; }
-  20% { background-color: var(--color-gold-light); }
-  100% { background-color: transparent; }
-}
-.verse-pulse {
-  animation: verse-pulse 1400ms ease-out;
-}
-
-/* Fade-in (staggered search results) */
-@keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.fade-in {
-  animation: fade-in-up 220ms ease-out both;
-}
-
-/* Panel slide — right-side */
-@keyframes panel-slide-in {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-.panel-slide {
-  animation: panel-slide-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* Flip card primitive (books grid) */
-.flip-card {
-  perspective: 1000px;
-}
-.flip-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-.flip-card:hover .flip-card-inner,
-.flip-card.is-flipped .flip-card-inner {
-  transform: rotateY(180deg);
-}
-.flip-card-front,
-.flip-card-back {
-  position: absolute;
-  inset: 0;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-.flip-card-back {
-  transform: rotateY(180deg);
-}
-
-/* Typographic scale — used across the app */
-.t-display {
-  font-family: var(--font-serif);
-  font-size: clamp(32px, 5vw, 56px);
-  line-height: 1.1;
-  letter-spacing: -0.015em;
-  font-weight: 400;
-}
-.t-h1 {
-  font-family: var(--font-serif);
-  font-size: 28px;
-  line-height: 1.25;
-  letter-spacing: -0.005em;
-  font-weight: 500;
-}
-.t-h2 {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  line-height: 1.35;
-  font-weight: 500;
-}
-.t-label {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-ink-muted);
-  font-weight: 500;
-}
-.t-meta {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  color: var(--color-ink-muted);
-}
-
-/* Component classes sit in the components layer so a utility on the same
-   element (hidden md:inline-flex, w-fit, ml-auto) can still override them. */
 @layer components {
-  /* Badge primitive */
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    font-family: var(--font-sans);
-    font-size: 11px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: 2px;
-    font-weight: 500;
-    line-height: 1.4;
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
   }
-  .badge-gold {
-    background: var(--color-gold-light);
-    color: var(--color-gold);
+  .page-head {
+    max-width: 660px;
+    margin-bottom: 2rem;
   }
-  .badge-navy {
-    background: var(--color-navy-light);
-    color: var(--color-navy);
+  .page-head h1 {
+    font-size: 2.25rem;
   }
-  .badge-muted {
-    background: var(--color-border);
-    color: var(--color-ink-muted);
+  .page-head p {
+    margin-top: 0.6rem;
+    color: var(--ink-2);
+  }
+  .h2 {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+  .serif {
+    font-family: var(--serif);
+  }
+  .small {
+    font-size: 0.875rem;
+  }
+  .dim {
+    color: var(--ink-2);
+  }
+  .faint {
+    color: var(--ink-3);
+  }
+  .red {
+    color: var(--red);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .hebrew {
+    font-family: var(--hebrew);
+    font-size: 1.15em;
   }
 
-  /* Button primitives */
+  .link {
+    text-decoration: underline;
+    text-decoration-color: var(--rule-2);
+    text-underline-offset: 0.18em;
+  }
+  .link:hover {
+    color: var(--red);
+    text-decoration-color: currentColor;
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--color-border-strong);
-    background: transparent;
-    color: var(--color-ink);
-    font-size: 13px;
-    font-family: var(--font-sans);
-    transition: all 150ms ease-out;
-    border-radius: 4px;
-    cursor: pointer;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--rule-2);
+    background: var(--paper);
   }
-  .btn:hover {
-    border-color: var(--color-gold);
-    color: var(--color-gold);
+  .btn:hover:not(:disabled) {
+    border-color: var(--ink);
   }
-  .btn-primary {
-    background: var(--color-gold);
-    color: #FFFFFF;
-    border-color: var(--color-gold);
+  .btn.on,
+  .btn-main {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
   }
-  .btn-primary:hover {
-    background: #78350F;
-    border-color: #78350F;
-    color: #FFFFFF;
+  .plain-btn {
+    min-height: 40px;
+    padding: 0 0.5rem;
   }
-  .btn-ghost {
-    border-color: transparent;
-    color: var(--color-ink-muted);
-  }
-  .btn-ghost:hover {
-    color: var(--color-gold);
-    border-color: var(--color-border-strong);
+  .plain-btn:hover:not(:disabled) {
+    color: var(--red);
   }
 
-  /* Pill toggle primitive — used for All / OT / NT and genre filters.
-     Active state is border + text color only, no background fill. */
-  .pill {
-    display: inline-flex;
+  mark {
+    background: none;
+    color: var(--red);
+  }
+
+  /* A row of choices with one picked */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+  .choices button {
+    min-height: 40px;
+    color: var(--ink-2);
+    border-bottom: 2px solid transparent;
+  }
+  .choices button:hover {
+    color: var(--ink);
+  }
+  .choices button[aria-pressed="true"],
+  .choices button[aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--red);
+  }
+
+  .panel {
+    background: var(--paper);
+    border: 1px solid var(--rule-2);
+  }
+  .menu {
+    position: absolute;
+    z-index: 40;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    max-height: min(70vh, 32rem);
+    overflow-y: auto;
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--ink);
+    padding: 0.4rem 1rem 0.4rem 0;
+    vertical-align: bottom;
+  }
+  .table td {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.55rem 1rem 0.55rem 0;
+    vertical-align: top;
+  }
+
+  /* Contents lines: a title, dots, and where it is */
+  .leader {
+    display: flex;
+    align-items: baseline;
+    min-height: 40px;
+    gap: 0.5rem;
+  }
+  .leader::after {
+    content: "";
+    order: 1;
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted var(--rule-2);
+    transform: translateY(-0.25em);
+  }
+  .leader > :last-child {
+    order: 2;
+  }
+  a.leader:hover {
+    color: var(--red);
+  }
+
+  /* The bookshelf: every row is 190px of books on an 8px board */
+  .shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 22px 2px;
+    padding-bottom: 8px;
+    background: repeating-linear-gradient(transparent 0 190px, var(--rule-2) 190px 198px, transparent 198px 212px);
+  }
+  .spine {
+    position: relative;
+    color: var(--paper);
+    transform-origin: bottom;
+  }
+  .spine::before,
+  .spine::after {
+    content: "";
+    position: absolute;
+    inset: 9px 0 auto;
+    height: 4px;
+    border: solid var(--paper);
+    border-width: 1px 0;
+    opacity: 0.55;
+  }
+  .spine::after {
+    inset: auto 0 9px;
+  }
+  .spine span {
+    position: absolute;
+    inset: 18px 0;
+    display: flex;
     align-items: center;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-family: var(--font-sans);
-    background: transparent;
-    color: var(--color-ink-muted);
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    transition: color 120ms ease-out, border-color 120ms ease-out;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-family: var(--serif);
+    font-size: 0.95rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .spine:hover:not([aria-pressed="true"]) {
+    transform: translateY(-3px);
+  }
+  .spine[aria-pressed="true"] {
+    transform: translateY(-6px);
+    outline: 2px solid var(--ink);
+    outline-offset: 0;
+  }
+  .spine[data-off] {
+    opacity: 0.25;
+  }
+
+  .wheel-month {
     cursor: pointer;
+    outline-offset: -2px;
   }
-  .pill:hover {
-    color: var(--color-ink);
-    border-color: var(--color-border-strong);
+  .wheel-month path {
+    fill: var(--paper);
+    stroke: var(--rule-2);
   }
-  .pill.is-active {
-    color: var(--color-gold);
-    border-color: var(--color-gold);
+  .wheel-month text {
+    fill: var(--ink);
+  }
+  .wheel-month:hover path {
+    fill: var(--raised);
+  }
+  .wheel-month[aria-pressed="true"] path {
+    fill: var(--red-wash);
   }
 
-  /* Segmented control — grouped pill buttons sharing borders */
-  .segment {
-    display: inline-flex;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 4px;
-    overflow: hidden;
+  /* Two facing pages with a gutter */
+  .spread {
+    display: grid;
+    gap: 1.25rem;
   }
-  .segment > button {
-    padding: 6px 14px;
-    font-size: 12px;
-    font-family: var(--font-sans);
-    color: var(--color-ink-muted);
-    background: transparent;
-    border: none;
-    border-right: 1px solid var(--color-border);
-    cursor: pointer;
-    transition: color 120ms ease-out;
+  @media (min-width: 768px) {
+    .spread {
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .spread > :first-child {
+      padding-right: 2rem;
+      border-right: 1px solid var(--rule-2);
+    }
+    .spread > :last-child {
+      padding-left: 2rem;
+    }
   }
-  .segment > button:last-child { border-right: none; }
-  .segment > button:hover { color: var(--color-ink); }
-  .segment > button.is-active {
-    color: var(--color-gold);
+
+  /* The stops of a journey on a line */
+  .route li {
+    position: relative;
+    padding-left: 1.4rem;
+  }
+  .route li::before {
+    content: "";
+    position: absolute;
+    left: 0.28rem;
+    top: 0.95rem;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--red);
+    z-index: 1;
+  }
+  .route li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.28rem + 3.5px);
+    top: 1.2rem;
+    bottom: -1.2rem;
+    width: 2px;
+    background: var(--red);
+  }
+
+  .compare {
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    line-height: 1.55;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0 1.5rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .compare-row p {
+    grid-column: 2;
+    margin-bottom: 0.5rem;
+  }
+  .compare-head {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .compare-row,
+    .compare-head {
+      display: grid;
+      grid-template-columns: 1.6rem repeat(var(--columns), minmax(0, 1fr));
+      gap: 0 1.6rem;
+    }
+    .compare-row p {
+      grid-column: auto;
+      margin: 0;
+    }
+    .compare-head {
+      position: sticky;
+      top: 0;
+      background: var(--paper);
+      border-bottom: 1px solid var(--ink);
+      padding: 0.5rem 0;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+  }
+  .differs {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 0.2em;
+  }
+
+  .prose > * + * {
+    margin-top: 0.9rem;
   }
 }
 
-/* Sidebar nav link */
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 12px 6px 14px;
-  font-size: 13px;
-  color: var(--color-ink-muted);
-  border-left: 2px solid transparent;
-  transition: color 120ms ease-out, border-color 120ms ease-out;
-  text-decoration: none;
+/* ---- Scripture ---- */
+
+.scripture {
+  font-family: var(--serif);
+  font-size: var(--reading);
+  line-height: 1.62;
+  hyphens: manual;
+  overflow-wrap: break-word;
 }
-.nav-link:hover {
-  color: var(--color-ink);
+.scripture h2 {
+  font-size: 1.12em;
+  font-style: italic;
+  margin: 1.5em 0 0.35em;
 }
-.nav-link.is-active {
-  color: var(--color-gold);
-  border-left-color: var(--color-gold);
-  font-weight: 500;
+.scripture h2.major {
+  font-style: normal;
+  font-size: 1.3em;
+  text-align: center;
+}
+.scripture h3 {
+  font-size: 1em;
+  font-style: italic;
+  margin: 1.1em 0 0.25em;
+}
+.scripture .parallels {
+  margin: -0.2em 0 0.5em;
+  font-size: 0.85em;
+  color: var(--ink-3);
+}
+.scripture .title {
+  font-style: italic;
+  color: var(--ink-2);
+  margin-bottom: 0.8em;
+}
+.scripture p {
+  margin: 0;
+  text-indent: 1.4em;
+  text-wrap: pretty;
+}
+.scripture p.flush,
+.scripture h2 + p,
+.scripture .parallels + p,
+.scripture .first {
+  text-indent: 0;
+}
+.scripture p.gap {
+  margin-top: 0.85em;
+}
+.scripture p.line {
+  text-indent: -2.4em;
+  padding-left: 3.4em;
+}
+.scripture p.line.deep {
+  padding-left: 5em;
+}
+.scripture p.right {
+  text-align: right;
+  text-indent: 0;
+  font-style: italic;
+}
+.scripture p.center {
+  text-align: center;
+  text-indent: 0;
+}
+.scripture p.list {
+  text-indent: -1.4em;
+  padding-left: 2.8em;
+}
+.scripture .drop {
+  float: left;
+  font-size: 3.55em;
+  line-height: 0.82;
+  padding: 0.07em 0.12em 0 0;
+  color: var(--red);
+}
+.scripture .drop.above {
+  float: none;
+  display: block;
+  font-size: 2.6em;
+  line-height: 1.1;
+  padding: 0 0 0.1em;
+}
+.scripture .smcp {
+  font-feature-settings: "c2sc";
+}
+.scripture .jesus {
+  color: var(--red);
+}
+.scripture.black .jesus {
+  color: inherit;
+}
+.scripture .added {
+  font-style: italic;
+}
+.verse {
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.verse:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-2);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+.verse.picked {
+  background: var(--red-wash);
+}
+.verse.hl-yellow {
+  background: var(--hl-yellow);
+}
+.verse.hl-blue {
+  background: var(--hl-blue);
+}
+.verse.hl-green {
+  background: var(--hl-green);
+}
+.verse.hl-purple {
+  background: var(--hl-purple);
+}
+.verse.hl-red {
+  background: var(--hl-red);
+}
+.verse.picked[class*="hl-"] {
+  box-shadow: 0 2px 0 var(--red);
+}
+.vn {
+  font-family: var(--sans);
+  font-size: 0.62em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: 0.5em;
+  color: var(--red);
+  padding: 0 0.22em 0 0.1em;
+  text-indent: 0;
+  scroll-margin-top: 40vh;
+}
+.scripture.no-numbers .vn {
+  display: none;
+}
+.scripture.by-verse p {
+  text-indent: 0;
+  padding-left: 0;
+}
+.fn {
+  font-family: var(--sans);
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: 0.5em;
+  color: var(--ink-3);
+  padding: 0 0.25em;
+}
+.fn:hover {
+  color: var(--red);
+}
+.scripture.no-notes .fn {
+  display: none;
+}
+@keyframes find {
+  from {
+    background: var(--red-wash);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .verse.found {
+    animation: find 1.8s ease-out;
+  }
 }
 
-.nav-section-label {
-  font-family: var(--font-sans);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-ink-faint);
-  padding: 14px 16px 6px;
-}
-
-/* Scrollbar — minimal */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: var(--color-border-strong);
-  border-radius: 10px;
-  border: 2px solid var(--color-parchment);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-ink-faint);
-}
-
-/* Utility: hide when parent is not hovered */
-.parent-hover-show { opacity: 0; transition: opacity 120ms ease-out; }
-.group:hover .parent-hover-show { opacity: 1; }
-
-/* Selection */
-::selection {
-  background: var(--color-gold-light);
-  color: var(--color-ink);
-}
-
-/* Macro timeline epoch bands are pastel fills meant for parchment; on the
-   dark surface they go muddy at full strength, so fade them back. */
-html.dark .macro-timeline .epoch rect {
-  fill-opacity: 0.18;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Print — just the passage. The chrome (sidebar, sticky header, panels,
-   annotation dots) stays on screen; the paper gets the reference and text. */
-@media print {
-  html, body {
-    background: #fff !important;
-    color: #000 !important;
-  }
-  .no-print,
-  aside,
-  [data-ann-editor] {
-    display: none !important;
-  }
-  main {
-    width: 100% !important;
-  }
-  .print-only {
-    display: block !important;
-  }
-  .verse-text {
-    color: #000;
-    font-size: 12pt;
-    line-height: 1.6;
-  }
-  .verse-number {
-    color: #555;
-  }
-  .verse-row {
-    border-left-color: transparent !important;
-    break-inside: avoid;
-  }
-  .lex-word {
-    border-bottom: none;
-  }
-  a {
-    text-decoration: none;
-    color: inherit;
-  }
-}
 .print-only {
   display: none;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  html,
+  html.dark {
+    --paper: #fff;
+    --ink: #000;
+    --red: #000;
+    --reading: 11.5pt;
+  }
+  .verse {
+    background: none !important;
+  }
 }

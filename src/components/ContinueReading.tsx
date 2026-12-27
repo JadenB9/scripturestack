@@ -2,63 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { getLastRead, type LastRead } from "@/lib/last-read";
+import { readHref, refLabel } from "@/lib/reference";
 
-const STORAGE_KEY = "ss-last-read";
-
-export type LastRead = {
-  book: string;
-  chapter: number;
-  verse?: number;
-  ts: number;
-};
-
-export function recordLastRead(entry: LastRead) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entry));
-  } catch {}
-}
-
-export function getLastRead(): LastRead | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as LastRead;
-  } catch {
-    return null;
-  }
-}
-
+/** The ribbon: where you left off, or the first page. */
 export function ContinueReading() {
   const [last, setLast] = useState<LastRead | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-    setLast(getLastRead());
-  }, []);
-
-  if (!mounted || !last) return null;
-
+  useEffect(() => setLast(getLastRead()), []);
+  const to = last ?? { book: "Genesis", chapter: 1 };
   return (
-    <section className="mb-14">
-      <div className="t-label mb-3">Continue reading</div>
-      <Link
-        href={`/read/${encodeURIComponent(last.book)}/${last.chapter}`}
-        className="inline-flex items-baseline gap-3 border-b pb-2 transition-colors"
-        style={{ borderColor: "var(--color-border)" }}
-      >
-        <span className="font-serif text-[22px]" style={{ color: "var(--color-ink)" }}>
-          {last.book}
-        </span>
-        <span className="font-serif text-[22px]" style={{ color: "var(--color-gold)" }}>
-          {last.chapter}
-        </span>
-        <span className="text-[12px] ml-2" style={{ color: "var(--color-ink-faint)" }}>
-          resume →
-        </span>
-      </Link>
-    </section>
+    <Link href={readHref(to)} className="group inline-flex items-stretch bg-[var(--red-fill)] pl-5 pr-3 text-[var(--on-red)]">
+      <span className="py-2.5 pr-2">
+        {last ? "Continue with" : "Start with"} <span className="serif text-[1.15rem]">{refLabel(to)}</span>
+      </span>
+      <svg viewBox="0 0 12 44" preserveAspectRatio="none" className="-mr-3 w-[13px] bg-[var(--paper)]" aria-hidden="true">
+        <path d="M0 0h12L3.5 22 12 44H0z" fill="var(--red-fill)" />
+      </svg>
+    </Link>
   );
 }

@@ -1,134 +1,78 @@
 import Link from "next/link";
-import { db } from "@/db/client";
-import { verses } from "@/db/schema";
-import { sql } from "drizzle-orm";
 import { ContinueReading } from "@/components/ContinueReading";
+import { Initial } from "@/components/Initial";
+import daily from "@/lib/data/daily-verses.json";
+import { PLACES_AND_TIMES, READING, type SitePage, STUDY } from "@/lib/places";
+import { readHref, refLabel } from "@/lib/reference";
 
-export const dynamic = "force-dynamic";
+// The page is made again at most once an hour, for the verse of the day.
+export const revalidate = 3600;
 
-// The verse of the day is deterministic based on day-of-year so the same
-// verse shows all day for any visitor, then rotates at midnight UTC.
-function dayOfYear(d = new Date()): number {
-  const start = Date.UTC(d.getUTCFullYear(), 0, 0);
-  const diff = d.getTime() - start;
-  return Math.floor(diff / 86400000);
+function verseOfTheDay() {
+  const day = Math.floor(Date.now() / 86_400_000);
+  const [book, chapter, verse, end, text] = daily[day % daily.length] as [string, number, number, number, string];
+  return { book, chapter, verse, end, text };
 }
 
-async function getVerseOfTheDay(): Promise<{
-  book: string;
-  chapter: number;
-  verse: number;
-  text: string;
-} | null> {
-  try {
-    // Count available verses, then pick one by (dayOfYear * prime) mod total.
-    // This gives deterministic-per-day selection that still scatters across the canon.
-    const [{ total }] = await db.execute<{ total: number }>(
-      sql`select count(*)::int as total from ${verses}`
-    );
-    if (!total || total === 0) return null;
-    const idx = (dayOfYear() * 10007) % total;
-    const rows = await db.execute<{
-      book: string;
-      chapter: number;
-      verse: number;
-      text: string;
-    }>(
-      sql`select book, chapter, verse, text from ${verses} order by id offset ${idx} limit 1`
-    );
-    return rows[0] ?? null;
-  } catch {
-    return null;
-  }
-}
-
-type Tile = { label: string; href: string; desc: string; testament?: "OT" | "NT" | "Both" };
-
-const TILES: Tile[] = [
-  { label: "Reading view", href: "/read/Genesis/1", desc: "The Berean Standard Bible in paragraphs, with word study and commentary." },
-  { label: "66 Books", href: "/books", desc: "Every book of the canon with author, date, and key theme." },
-  { label: "Macro timeline", href: "/timeline", desc: "From creation to Revelation across nine epochs and five covenants." },
-  { label: "Biblical atlas", href: "/atlas", desc: "Locations and journeys, rendered on a parchment map." },
-  { label: "Cross-reference graph", href: "/graph", desc: "The most-referenced verses of scripture, force-directed." },
-  { label: "Prophecy tracker", href: "/prophecy", desc: "Every major prophecy, ordered by fulfillment status." },
-  { label: "Hebrew calendar", href: "/calendar", desc: "The twelve months, feasts, fasts, and sabbath cycles." },
-  { label: "Semantic search", href: "/analytics/semantic", desc: "Search by meaning, not just words — powered by embeddings." },
-];
-
-export default async function HomePage() {
-  const votd = await getVerseOfTheDay();
+export default function HomePage() {
+  const today = verseOfTheDay();
+  const start = today.text.search(/[A-Za-z]/);
+  const rest = today.text.slice(start + 1);
 
   return (
-    <div className="min-h-screen">
-      <div className="max-w-[1120px] mx-auto px-6 md:px-10 pt-16 md:pt-28 pb-24">
-        {/* Header */}
-        <header className="mb-14 md:mb-20">
-          <h1 className="t-display" style={{ color: "var(--color-ink)" }}>
-            ScriptureStack
-          </h1>
-          <p className="mt-4 text-[15px] max-w-[560px]" style={{ color: "var(--color-ink-muted)" }}>
-            The Bible, compiled for curious minds. Read, annotate, compare translations, trace
-            prophecies, and search scripture by meaning.
+    <div className="mx-auto max-w-[1080px] px-5 pb-16 pt-8 sm:pt-12">
+      <h1 className="sr-only">ScriptureStack</h1>
+      <div className="grid lg:grid-cols-2">
+        <section aria-label="Verse of the day" className="pb-10 lg:border-r lg:border-[var(--rule-2)] lg:pr-12">
+          <p className="faint small mb-4">Verse of the day</p>
+          <p className="serif text-[1.55rem] leading-[1.45] sm:text-[1.75rem]">
+            <span className="float-left mr-3.5 mt-1.5">
+              <Initial letter={today.text[start].toUpperCase()} />
+            </span>
+            <span className="sr-only">{today.text[start]}</span>
+            {rest}
           </p>
-        </header>
-
-        {/* Verse of the day */}
-        {votd && (
-          <section className="mb-14">
-            <div className="t-label mb-3">Verse of the day</div>
-            <blockquote
-              className="border-l-2 pl-6 py-2 max-w-[680px]"
-              style={{ borderColor: "var(--color-gold)" }}
-            >
-              <p className="verse-text">{votd.text}</p>
-              <Link
-                href={`/read/${encodeURIComponent(votd.book)}/${votd.chapter}#v${votd.verse}`}
-                className="mt-3 inline-block text-[12px]"
-                style={{ color: "var(--color-gold)" }}
-              >
-                {votd.book} {votd.chapter}:{votd.verse} →
-              </Link>
-            </blockquote>
-          </section>
-        )}
-
-        {/* Continue reading (client component, reads localStorage) */}
-        <ContinueReading />
-
-        {/* Feature tiles */}
-        <section>
-          <div className="t-label mb-4">Explore</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[1px]" style={{ background: "var(--color-border)" }}>
-            {TILES.map((tile) => (
-              <Link
-                key={tile.href}
-                href={tile.href}
-                className="group block p-5 transition-colors"
-                style={{ background: "var(--color-parchment)" }}
-              >
-                <div className="flex items-start justify-between mb-3">
-                  <span
-                    className="font-serif text-[15px] transition-colors"
-                    style={{ color: "var(--color-ink)" }}
-                  >
-                    {tile.label}
-                  </span>
-                  <span
-                    className="text-[12px] opacity-0 group-hover:opacity-100 transition-opacity"
-                    style={{ color: "var(--color-gold)" }}
-                  >
-                    →
-                  </span>
-                </div>
-                <p className="text-[12px] leading-[1.55]" style={{ color: "var(--color-ink-muted)" }}>
-                  {tile.desc}
-                </p>
-              </Link>
-            ))}
+          <p className="clear-both pt-3">
+            <Link href={readHref(today)} className="link">
+              {refLabel(today)}
+            </Link>
+          </p>
+          <div className="mt-9">
+            <ContinueReading />
           </div>
+          <form action="/analytics/semantic" className="mt-9">
+            <label htmlFor="q">Search the Bible by meaning</label>
+            <div className="mt-1.5 flex">
+              <input id="q" name="q" type="search" required maxLength={300} placeholder="how to deal with worry" className="min-w-0 flex-1" />
+              <button className="btn btn-main">Search</button>
+            </div>
+          </form>
         </section>
-
+        <div className="border-t pt-8 lg:border-t-0 lg:pl-12 lg:pt-0">
+          <Contents title="Reading" pages={READING} />
+          <Contents title="Places and times" pages={PLACES_AND_TIMES} />
+          <Contents title="Study" pages={STUDY} />
+        </div>
       </div>
     </div>
+  );
+}
+
+function Contents({ title, pages }: { title: string; pages: SitePage[] }) {
+  return (
+    <section className="mb-7">
+      <h2 className="mb-1 text-[1.35rem] italic">{title}</h2>
+      <ul>
+        {pages.map((p) => (
+          <li key={p.href}>
+            <Link href={p.href} className="group block py-1.5 sm:flex sm:items-baseline sm:gap-2">
+              <span className="shrink-0 group-hover:text-[var(--red)]">{p.label}</span>
+              <span className="hidden min-w-4 flex-1 -translate-y-1 border-b border-dotted border-[var(--rule-2)] sm:block" />
+              <span className="small dim block">{p.about}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

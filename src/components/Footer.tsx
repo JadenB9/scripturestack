@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const LINKS = [
   { href: "https://j4den.com/privacy", label: "Privacy" },
   { href: "https://j4den.com/terms", label: "Terms" },
@@ -7,18 +9,19 @@ const LINKS = [
 
 export function Footer() {
   return (
-    <footer
-      className="no-print px-6 md:px-10 py-6 border-t flex flex-wrap items-center justify-between gap-x-8 gap-y-2 text-[13px]"
-      style={{ borderColor: "var(--color-border)", color: "var(--color-ink-muted)" }}
-    >
-      <p>Bible text: Berean Standard Bible, public domain.</p>
-      <nav aria-label="Site information" className="flex flex-wrap gap-x-5">
-        {LINKS.map((l) => (
-          <a key={l.href} href={l.href} className="underline py-2">
-            {l.label}
-          </a>
-        ))}
-      </nav>
+    <footer className="no-print border-t">
+      <div className="small dim mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-8 px-5 py-4">
+        <p>
+          The Bible texts are in the public domain. <Link href="/sources" className="link inline-block py-2">Sources and licences</Link>
+        </p>
+        <nav aria-label="Site information" className="flex flex-wrap gap-x-5">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href} className="link py-2">
+              {l.label}
+            </a>
+          ))}
+        </nav>
+      </div>
     </footer>
   );
 }
