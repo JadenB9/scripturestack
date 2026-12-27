@@ -15,6 +15,18 @@ import { join } from "node:path";
 import { BOOK_CODES } from "./book-codes.mjs";
 
 const root = process.argv[2];
+// The tables gloss whole phrases ("of the word", "and His love"). The dictionary
+// counts the word itself, so the small words in front are left out there.
+const SMALL = new Set(
+  "a an the and or but so then of in on at to with from for by as into upon over against who whom which that this these those my your his her its our their him me us them you i he she it we they am is are was were be been being will would shall should may might can could have has had do does did let according if when not no there O".split(" ")
+);
+function heart(gloss) {
+  const words = gloss.split(" ");
+  while (words.length > 1 && SMALL.has(words[0].toLowerCase())) words.shift();
+  while (words.length > 1 && SMALL.has(words[words.length - 1].toLowerCase())) words.pop();
+  return words.join(" ");
+}
+
 const kb = (s) => `${Math.round(s.length / 1000)} kB`;
 
 const NAMES = readFileSync(join(root, "bsb-official/bsb.txt"), "utf8")
@@ -65,7 +77,7 @@ for (const line of readFileSync(join(root, "bsb-official/bsb_tables.tsv"), "utf8
     u.count++;
     const id = at.book * 1e6 + at.chapter * 1e3 + at.verse;
     if (u.verses[u.verses.length - 1] !== id) u.verses.push(id);
-    const g = gloss.replace(/\[[^\]]*\]/g, "").replace(/[^\p{L}\p{N}' -]/gu, "").replace(/\s+/g, " ").trim();
+    const g = heart(gloss.replace(/\[[^\]]*\]/g, "").replace(/[^\p{L}\p{N}'’ -]/gu, "").replace(/\s+/g, " ").trim());
     if (g) {
       // "Love" at the start of a sentence is the same rendering as "love"
       const key = g.toLowerCase();

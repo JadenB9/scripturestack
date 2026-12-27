@@ -75,6 +75,8 @@ export function parseUsfm(src, { keepAdded, bsb = false }) {
   const clean = src
     .replace(/^\uFEFF/, "")
     .replace(/\r/g, "")
+    // Old paragraph signs; the paragraphs themselves are marked anyway.
+    .replace(/¶\s*/g, "")
     .replace(/\\\+?(?:w|ref)\s([^\\|]*)(?:\|[^\\]*)?\\\+?(?:w|ref)\*/g, "$1");
 
   const re = /\\(\+?)([a-z]+\d?)(\*?)(?:[ \t\n]|(?=\\)|$)?|([^\\]+)/g;

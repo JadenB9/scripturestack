@@ -38,7 +38,7 @@ test("walkthrough highlights are BSB text", async () => {
 });
 
 test("prophecies quote the BSB", async () => {
-  const ref = (r: { book: string; chapter: number; verseStart: number; verseEnd?: number }) =>
+  const ref = (r: { book: string; chapter: number; verseStart?: number; verseEnd?: number }) =>
     `${r.book} ${r.chapter}:${r.verseStart}${r.verseEnd ? `-${r.verseEnd}` : ""}`;
   for (const p of PROPHECIES) {
     await assertQuote(p.otText, ref(p.otReference));

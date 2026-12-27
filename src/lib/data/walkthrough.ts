@@ -137,18 +137,3 @@ export const ERA_ORDER: WalkthroughEra[] = [
   "Christ",
   "Church",
 ];
-
-export const ERA_COLORS: Record<WalkthroughEra, string> = {
-  Primeval: "#78350F",
-  Patriarchs: "#92400E",
-  "Egypt & Exodus": "#713F12",
-  Conquest: "#7F1D1D",
-  Judges: "#57534E",
-  "United Kingdom": "#1E3A5F",
-  "Divided Kingdom": "#1E40AF",
-  Exile: "#3F3B37",
-  Return: "#6B21A8",
-  Intertestamental: "#A8A29E",
-  Christ: "#D97706",
-  Church: "#0F766E",
-};
