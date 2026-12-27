@@ -1,0 +1,3 @@
+# The data files are generated; keep their bytes as they are.
+data/** -text
+*.woff2 binary
