@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { InferenceSession, Tensor } from "onnxruntime-web/wasm";
 import { makeTokenizer } from "./wordpiece";
@@ -20,7 +19,8 @@ export type Embedder = (texts: string[]) => Promise<Float32Array[]>;
 
 export async function loadEmbedder(dataDir: string, threads = 1): Promise<Embedder> {
   const ort = await import("onnxruntime-web/wasm");
-  const dist = dirname(createRequire(join(process.cwd(), "package.json")).resolve("onnxruntime-web/wasm"));
+  // next.config.ts packs these two files with the search function.
+  const dist = join(/* turbopackIgnore: true */ process.cwd(), "node_modules/onnxruntime-web/dist");
   ort.env.wasm.numThreads = threads;
   ort.env.wasm.wasmPaths = pathToFileURL(dist).href + "/";
   const [model, vocab] = await Promise.all([

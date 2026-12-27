@@ -1,24 +1,19 @@
 import type { Metadata } from "next";
-import { SemanticSearch } from "@/components/analytics/SemanticSearch";
+import { Search } from "@/components/Search";
 
 export const metadata: Metadata = {
-  title: "Semantic Search · ScriptureStack",
+  title: "Search",
+  description: "Search the Bible by what a verse means, in your own words.",
 };
 
-export default function SemanticPage() {
+export default function SearchPage() {
   return (
-    <div className="min-h-screen">
-      <div className="max-w-[1080px] mx-auto px-6 md:px-10 pt-14 pb-24">
-        <header className="mb-10">
-          <div className="t-label mb-2">Analysis</div>
-          <h1 className="t-h1">Semantic Search</h1>
-          <p className="mt-3 text-[14px] max-w-[560px]" style={{ color: "var(--color-ink-muted)" }}>
-            Search scripture by meaning, not just words. Query embeddings are matched against
-            every verse in the canon via pgvector cosine similarity.
-          </p>
-        </header>
-        <SemanticSearch />
-      </div>
+    <div className="page !max-w-[1180px]">
+      <header className="page-head !mb-6">
+        <h1>Search the Bible</h1>
+        <p>Describe what you’re looking for in your own words. The verses that come closest in meaning are listed first.</p>
+      </header>
+      <Search />
     </div>
   );
 }

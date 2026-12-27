@@ -1,18 +1,14 @@
 import type { NextConfig } from "next";
 
-// The browser only ever talks to this app and Mapbox. Bible text, the ML
-// service and the database are all reached server-side, so they don't need
-// to be listed here. 'unsafe-inline' is for Next's inline bootstrap scripts
-// and the theme script in layout.tsx; Mapbox GL builds its workers from blobs.
+// Pages load nothing from other sites. 'unsafe-inline' is for Next's own inline
+// scripts and the theme script in layout.tsx.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://api.mapbox.com",
+  "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self' https://api.mapbox.com https://events.mapbox.com",
-  "worker-src 'self' blob:",
-  "child-src blob:",
+  "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -24,20 +20,37 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
-  // Nothing here opens popups that need to talk back, so cut the window
-  // reference a cross-origin page would otherwise get via window.opener.
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
   },
-  // Dev mode needs eval for React's debug tooling, so the CSP only goes out
-  // from production builds.
+  // React's debug tools need eval in dev, so only production sends the policy.
   ...(process.env.NODE_ENV === "production" ? [{ key: "Content-Security-Policy", value: csp }] : []),
 ];
 
+// Files read with fs at run time. The code hides those paths from Next, so each
+// function lists what it needs here. Only search carries the model.
+const ORT = "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded";
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  serverExternalPackages: ["onnxruntime-web"],
+  outputFileTracingIncludes: {
+    "/api/search": ["data/text/BSB/**", "data/search/**", `${ORT}.wasm`, `${ORT}.mjs`],
+    "/api/health": ["data/text/BSB/**"],
+    "/api/read/**": ["data/text/**"],
+    "/api/verse/**": ["data/text/BSB/**", "data/words/**", "data/xrefs/**"],
+    "/api/references/**": ["data/text/BSB/**", "data/xrefs/**"],
+    "/api/walkthrough/**": ["data/text/BSB/**"],
+    "/api/commentary": ["data/commentary/**"],
+    "/api/lexicon/**": ["data/lexicon/**", "data/text/BSB/**"],
+    "/api/analytics/**": ["data/text/BSB/**", "data/search/passages.json", "data/search/map.json"],
+    "/read/**": ["data/text/**", "data/og/**"],
+    "/opengraph-image": ["data/og/**"],
+    "/lexicon/**": ["data/lexicon/**", "data/text/BSB/**"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

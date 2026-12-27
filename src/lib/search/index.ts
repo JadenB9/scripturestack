@@ -12,7 +12,7 @@ import { buildKeywordIndex, queryStems, type KeywordIndex } from "./keywords";
  * move up. If the model can't be loaded the word search answers alone.
  */
 
-const DIR = join(process.cwd(), "data/search");
+const DIR = join(/* turbopackIgnore: true */ process.cwd(), "data/search");
 
 type StoredPassage = [book: number, chapter: number, from: number, to: number, title: string];
 

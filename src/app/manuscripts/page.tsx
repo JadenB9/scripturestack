@@ -1,41 +1,50 @@
 import type { Metadata } from "next";
+import { VariantList } from "@/components/VariantList";
+import { WitnessLine } from "@/components/WitnessLine";
 import { MANUSCRIPTS, VARIANTS } from "@/lib/data/manuscripts";
-import { VariantTable } from "@/components/VariantTable";
-import { ManuscriptCard } from "@/components/ManuscriptCard";
 
 export const metadata: Metadata = {
-  title: "Manuscripts · ScriptureStack",
+  title: "Manuscripts",
+  description: "Five witnesses to the text of the Bible, from the Dead Sea Scrolls to the first printed Greek, and seven places where they differ.",
 };
 
 export default function ManuscriptsPage() {
   return (
-    <div className="min-h-screen">
-      <div className="max-w-[1240px] mx-auto px-6 md:px-10 pt-14 pb-24">
-        <header className="mb-10">
-          <div className="t-label mb-2">Textual witnesses</div>
-          <h1 className="t-h1">Manuscripts &amp; Variants</h1>
-          <p
-            className="mt-3 text-[14px] max-w-[620px]"
-            style={{ color: "var(--color-ink-muted)" }}
-          >
-            The hand-copied witnesses behind every modern translation — and the places they disagree. Each variant is linked to the passages it affects.
-          </p>
-        </header>
-
-        <section className="mb-14">
-          <div className="t-label mb-3">Core witnesses</div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {MANUSCRIPTS.map((m) => (
-              <ManuscriptCard key={m.id} manuscript={m} />
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <h2 className="t-h2 mb-4">Textual Variants</h2>
-          <VariantTable variants={VARIANTS} />
-        </section>
-      </div>
+    <div className="page">
+      <header className="page-head">
+        <h1>Manuscripts</h1>
+        <p>No original of any book of the Bible survives. What we read rests on copies, and the copies don’t agree everywhere.</p>
+      </header>
+      <WitnessLine />
+      <section className="mb-16">
+        {MANUSCRIPTS.map((m) => (
+          <article key={m.id} id={m.id} className="grid scroll-mt-6 gap-x-10 gap-y-2 border-t py-6 md:grid-cols-[15rem_1fr]">
+            <div>
+              <h2 className="text-[1.45rem]">{m.name}</h2>
+              <p className="dim">{m.dateRange}</p>
+            </div>
+            <div>
+              <p>{m.description}</p>
+              <dl className="small dim mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1">
+                <dt>Language</dt>
+                <dd>{m.language}</dd>
+                <dt>Contains</dt>
+                <dd>{m.contains}</dd>
+                <dt>Kept in</dt>
+                <dd>{m.locationToday}</dd>
+              </dl>
+              <a href={m.digitizationUrl} className="link mt-2 inline-block py-1.5">
+                See the pages
+              </a>
+            </div>
+          </article>
+        ))}
+      </section>
+      <section>
+        <h2 className="h2">Where they differ</h2>
+        <p className="dim mb-5 mt-1 max-w-[40rem]">Seven well-known places. The older reading is not always certain, and no teaching hangs on any of them alone.</p>
+        <VariantList variants={VARIANTS} />
+      </section>
     </div>
   );
 }

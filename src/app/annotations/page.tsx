@@ -1,23 +1,22 @@
 import type { Metadata } from "next";
-import { AnnotationLibrary } from "@/components/AnnotationLibrary";
+import { NotesLibrary } from "@/components/NotesLibrary";
 
 export const metadata: Metadata = {
-  title: "Annotations · ScriptureStack",
+  title: "Notes",
+  description: "Your notes and highlights. They are kept in this browser and can be exported.",
 };
 
-export default function AnnotationsPage() {
+export default function NotesPage() {
   return (
-    <div className="min-h-screen">
-      <div className="max-w-[1080px] mx-auto px-6 md:px-10 pt-14 pb-24">
-        <header className="mb-8">
-          <div className="t-label mb-2">Your library</div>
-          <h1 className="t-h1">Annotations</h1>
-          <p className="mt-3 text-[14px] max-w-[560px]" style={{ color: "var(--color-ink-muted)" }}>
-            Every note, highlight, and cross-reference you&apos;ve added. Stored on this device — export anytime.
-          </p>
-        </header>
-        <AnnotationLibrary />
-      </div>
+    <div className="page">
+      <header className="page-head">
+        <h1>Your notes</h1>
+        <p>
+          Everything you have highlighted or written is kept in this browser only. Clearing the browser’s data deletes it, so export a
+          copy now and then.
+        </p>
+      </header>
+      <NotesLibrary />
     </div>
   );
 }

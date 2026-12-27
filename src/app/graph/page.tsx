@@ -1,19 +1,22 @@
-import { CrossRefGraph } from "@/components/CrossRefGraph";
+import type { Metadata } from "next";
+import { ReferenceArcs } from "@/components/ReferenceArcs";
+
+export const metadata: Metadata = {
+  title: "Cross-references",
+  description: "How the 66 books of the Bible point to each other, drawn from 262,000 cross-references, and the references of any verse.",
+};
 
 export default function GraphPage() {
   return (
-    <div className="px-8 py-10 max-w-[1400px] mx-auto">
-      <div className="mb-8 pb-6 border-b" style={{ borderColor: "var(--color-border)" }}>
-        <p className="t-label mb-2">Network</p>
-        <h1 className="t-h1 font-serif" style={{ color: "var(--color-ink)" }}>
-          Cross-reference Graph
-        </h1>
-        <p className="mt-2 text-[14px]" style={{ color: "var(--color-ink-muted)" }}>
-          The conversation between verses — drag, zoom, and search to trace how scripture quotes itself.
+    <div className="page !max-w-[1240px]">
+      <header className="page-head !mb-6">
+        <h1>Cross-references</h1>
+        <p>
+          Every arc joins two books that refer to each other, and the thicker it is the more often they do. Red arcs cross from one
+          Testament to the other. Pick a book, or look up a verse.
         </p>
-      </div>
-
-      <CrossRefGraph />
+      </header>
+      <ReferenceArcs />
     </div>
   );
 }
