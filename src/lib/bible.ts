@@ -12,7 +12,7 @@ import { DEFAULT_TRANSLATION, type TranslationId } from "./translations";
 
 const DATA = join(process.cwd(), "data");
 const cache = new Map<string, Promise<unknown>>();
-const MAX_FILES = 40;
+const MAX_FILES = 100;
 
 /** Reads and keeps a JSON file. The oldest one goes when there are too many. */
 export function readData<T>(path: string): Promise<T> {

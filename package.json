@@ -15,10 +15,8 @@
   },
   "dependencies": {
     "d3": "^7.9.0",
-    "drizzle-orm": "^0.45.2",
-    "mapbox-gl": "^3.21.0",
     "next": "16.3.8",
-    "postgres": "^3.4.8",
+    "onnxruntime-web": "^1.31.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "recharts": "^3.8.1"
@@ -26,14 +24,12 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/d3": "^7.4.3",
-    "@types/mapbox-gl": "^3.4.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "dotenv": "^17.4.0",
-    "drizzle-kit": "^0.31.10",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
     "typescript": "^5"
-  }
+  },
+  "type": "module"
 }

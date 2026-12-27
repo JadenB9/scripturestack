@@ -47,7 +47,7 @@ const FEATURE_ITEMS: PaletteItem[] = [
   { label: "Cross-reference Graph", href: "/graph", keywords: "graph cross references network", kind: "feature" },
   { label: "Prophecy Tracker", href: "/prophecy", keywords: "prophecy fulfillment messianic", kind: "feature" },
   { label: "Manuscripts", href: "/manuscripts", keywords: "manuscripts variants sinaiticus vaticanus dead sea scrolls", kind: "feature" },
-  { label: "Translation Compare", href: "/compare", keywords: "compare translations esv kjv asv web bbe parallel", kind: "feature" },
+  { label: "Translation Compare", href: "/compare", keywords: "compare translations versions bsb berean kjv king james asv web ylt young parallel", kind: "feature" },
   { label: "Word Frequency", href: "/analytics/frequency", keywords: "frequency word count doctrine", kind: "feature" },
   { label: "Text Character", href: "/analytics/character", keywords: "sentiment character narrative texture", kind: "feature" },
   { label: "Semantic Search", href: "/analytics/semantic", keywords: "semantic search embeddings meaning map", kind: "feature" },
