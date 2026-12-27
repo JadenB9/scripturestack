@@ -71,13 +71,15 @@ export async function lookupEnglish(english: string, limit = 12): Promise<Lexico
   return found.sort((a, b) => b.times - a.times).slice(0, limit).map((f) => f.entry);
 }
 
+const PAGE = 60;
+
 /** The verses a word is used in, a page at a time, with their text. */
-export async function occurrences(strongs: string, page: number, size: number) {
+export async function occurrences(strongs: string, page: number) {
   const steps = (await readData<Record<string, number[]>>(`lexicon/${strongs[0]}-verses.json`))[strongs.slice(1)] ?? [];
   let at = 0;
   const ids = steps.map((n) => (at += n));
   const verses: Array<Omit<VerseRow, "id">> = [];
-  for (const id of ids.slice(page * size, (page + 1) * size)) {
+  for (const id of ids.slice(page * PAGE, (page + 1) * PAGE)) {
     const book = BOOKS[Math.floor(id / 1e6)].name;
     const chapter = Math.floor((id % 1e6) / 1e3);
     const verse = id % 1e3;

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Occurrences } from "@/components/Occurrences";
 import { lookupStrongs, occurrences, parseStrongs } from "@/lib/lexicon";
-import { readHref, refLabel } from "@/lib/reference";
 
 type Props = { params: Promise<{ strongsNumber: string }> };
-
-const SIZE = 60;
 
 // Made on the first visit and kept until the next deploy.
 export const generateStaticParams = () => [];
@@ -42,7 +40,7 @@ function linked(text: string) {
 export default async function LexiconPage(props: Props) {
   const e = await entryFor(props);
   if (!e) notFound();
-  const { total, verses } = await occurrences(e.strongs, 0, SIZE);
+  const { total, verses } = await occurrences(e.strongs, 0);
   const hebrew = e.language === "Hebrew";
   const most = e.renderings[0]?.times ?? 1;
 
@@ -65,7 +63,7 @@ export default async function LexiconPage(props: Props) {
           <section>
             <h2 className="h2 mb-2">Meaning</h2>
             <p>{linked(e.definition) || "Strong’s gives no definition."}</p>
-            {e.derivation && <p className="small dim mt-2">{linked(e.derivation)}</p>}
+            {e.derivation && <p className="small dim mt-2">{linked(e.derivation.replace(/[;,\s]+$/, ""))}</p>}
           </section>
           {e.renderings.length > 0 && (
             <section>
@@ -90,19 +88,7 @@ export default async function LexiconPage(props: Props) {
             </section>
           )}
         </div>
-        <section>
-          <h2 className="h2 mb-3">{total > SIZE ? `The first ${SIZE} of ${total.toLocaleString("en-US")} verses` : total === 1 ? "The verse" : `${total} verses`}</h2>
-          <ul>
-            {verses.map((v) => (
-              <li key={`${v.book}${v.chapter}:${v.verse}`} className="border-t py-2.5 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-4">
-                <Link href={readHref(v)} className="link">
-                  {refLabel(v)}
-                </Link>
-                <p className="serif text-[1.08rem] leading-normal">{v.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Occurrences strongs={e.strongs} total={total} first={verses} />
       </div>
       <p className="small faint mt-10">
         Definitions from Strong’s <i>Concordance</i> of 1890, prepared by Open Scriptures (CC BY-SA).{" "}

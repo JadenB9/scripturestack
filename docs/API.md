@@ -1,96 +1,49 @@
-# API reference
+# API
 
-All routes are under `https://scripturestack.j4den.com/api/`.
+The pages use these routes. They need no key and only read. Answers are cached
+until the next deploy, except where noted. A wrong request gets
+`{ "error": "..." }` with status 400 or 404.
 
-## `GET /api/health`
+Books go by their English name, URL-encoded: `John`, `1%20Corinthians`,
+`Song%20of%20Solomon`.
 
-Verifies Postgres and the Railway ML service are reachable.
+| Route | Gives |
+|---|---|
+| `GET /api/health` | `{ "status": "ok" }`, or 503 if the data files are missing |
+| `GET /api/read/{book}/{chapter}?translation=KJV` | One chapter. `BSB` (default), `KJV`, `ASV`, `WEB` or `YLT`. With `layout=1`, also its headings, lines and footnotes |
+| `GET /api/verse/{book}/{chapter}/{verse}` | The Hebrew or Greek words, and up to eight cross-references with their text |
+| `GET /api/commentary?book=John&chapter=3` | Matthew Henry; Jamieson, Fausset and Brown; and Spurgeon on the Psalms |
+| `GET /api/lexicon/{word}` | A Strong's entry by number (`G26`), or the words most often translated `love` |
+| `GET /api/lexicon/G26?page=1` | Verses 61 to 120 that use the word |
+| `GET /api/references/{book}?with=Matthew` | The best supported links from one book to another, or to any |
+| `GET /api/search?q=...&limit=20` | See below |
+| `GET /api/walkthrough/{stop}` | One event of the walkthrough and its passage |
+| `GET /api/analytics/frequency?book=Psalms&from=1&to=30` | The 60 most used words, with verses |
+| `GET /api/analytics/frequency/heatmap?words=faith,grace&testament=NT` | How often each word is used in each book |
+| `GET /api/analytics/doctrine-map` | Twelve subjects across the New Testament |
+| `GET /api/analytics/character?book=John` | Warm and dark words, and story, speech and poetry, by chapter |
+| `GET /api/analytics/verse-map?limit=500` | Passages placed so that like is near like |
+| `POST /api/analytics/authorship` | `{ "text": "..." }`, 20 to 20,000 characters: the writers it is most like. Not cached and not kept |
 
-**Response (200 — all healthy)**
-```json
-{
-  "status": "ok",
-  "checks": {
-    "database": { "ok": true },
-    "ml": { "ok": true }
-  }
-}
-```
+## Search
 
-**Response (503 — degraded)**
-```json
-{
-  "status": "degraded",
-  "checks": {
-    "database": { "ok": true },
-    "ml": { "ok": false, "detail": "ML service returned 502" }
-  }
-}
-```
+`GET /api/search?q=love+your+enemies&limit=3`, or `POST` with
+`{ "query": "...", "limit": 3 }`. The limit goes to 50. `diversify=0` turns off the
+step that skips verses nearly the same as one already listed.
 
-Use this for uptime monitoring. Pings both downstream services — don't call it faster than every 30 seconds.
-
-## `POST /api/search`
-
-Semantic search over the verse corpus.
-
-**Request**
 ```json
 {
   "query": "love your enemies",
-  "limit": 10
-}
-```
-
-- `query` (string, required) — natural-language question or phrase
-- `limit` (number, optional, default 10, max 50) — number of verses to return
-
-**Response (200)**
-```json
-{
-  "query": "love your enemies",
+  "queryTerms": ["love", "your", "enemies"],
+  "mode": "meaning",
   "results": [
-    {
-      "id": 23801,
-      "book": "Matthew",
-      "chapter": 5,
-      "verse": 44,
-      "text": "But I say to you, Love your enemies...",
-      "similarity": 0.89
-    }
+    { "id": 23278, "book": "Matthew", "chapter": 5, "verse": 44, "text": "...", "similarity": 0.8 }
+  ],
+  "passages": [
+    { "book": "Matthew", "chapter": 5, "from": 38, "to": 48, "title": "Love Your Enemies", "similarity": 0.8 }
   ]
 }
 ```
 
-`similarity` is `1 - cosine_distance`, so higher is better (1.0 = identical, 0.0 = orthogonal).
-
-**Errors**
-- `400` — `query` missing or empty
-- `500` — `ML_API_URL` not configured
-- `502` — embedding service unreachable or errored
-
-**Flow**
-1. Client sends `query` text
-2. Route handler fetches embedding from Railway `/embed`
-3. Route handler runs `pgvector` cosine search on `verses` table
-4. Top-N rows returned with similarity scores
-
-**Requires:** the `verses` table must be seeded (`npm run seed`) and the HNSW index built (the seed script does this automatically on completion).
-
-## `GET /api/read/{book}/{chapter}`
-
-One chapter of text. `book` is the full name (`John`, `1 Corinthians`,
-`Song of Solomon`), URL-encoded.
-
-**Query:** `translation` — `ESV` (default), `KJV`, `ASV`, `WEB` or `BBE`.
-ESV comes from the `verses` table, falling back to the Crossway API; the
-others come from bible-api.com and are cached for a month.
-
-```json
-{ "book": "John", "chapter": 3, "translation": "KJV", "verses": [{ "verse": 16, "text": "For God so loved the world, ..." }] }
-```
-
-**Errors**
-- `404` — unknown book, or chapter out of range for that book
-- `400` — unknown translation
-- `502` — the translation source was unreachable
+`mode` is `words` when the model could not be loaded and only the word search
+answered. Those answers are not cached. Each address gets 30 searches a minute.
