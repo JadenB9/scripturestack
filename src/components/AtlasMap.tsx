@@ -288,14 +288,8 @@ export function AtlasMap({ initialLocationIds, highlightJourneyId }: Props) {
           style: MAP_STYLES[themeRef.current],
           center: [35.2, 31.7],
           zoom: 4,
-          attributionControl: false,
+          attributionControl: true,
           failIfMajorPerformanceCaveat: false,
-          transformRequest: (url) => {
-            if (url.startsWith("https://events.mapbox.com/")) {
-              return { url: "data:," };
-            }
-            return { url };
-          },
         });
 
         map.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");

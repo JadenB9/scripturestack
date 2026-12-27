@@ -10,8 +10,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://api.mapbox.com",
   "font-src 'self'",
-  // data: covers the Mapbox telemetry calls AtlasMap rewrites to "data:,"
-  "connect-src 'self' data: https://api.mapbox.com https://events.mapbox.com",
+  "connect-src 'self' https://api.mapbox.com https://events.mapbox.com",
   "worker-src 'self' blob:",
   "child-src blob:",
   "object-src 'none'",
