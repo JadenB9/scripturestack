@@ -1,0 +1,64 @@
+{
+ "test": {
+  "right": 181,
+  "of": 246
+ },
+ "authors": {
+  "paul": {
+   "sentenceLength": 18.42,
+   "vocabRichness": 63.62,
+   "questionFrequency": 5.73,
+   "imperativeFrequency": 17.25,
+   "otQuotations": 4.2,
+   "passiveVoice": 12.2
+  },
+  "john": {
+   "sentenceLength": 16.41,
+   "vocabRichness": 62.18,
+   "questionFrequency": 5.51,
+   "imperativeFrequency": 19.1,
+   "otQuotations": 1.74,
+   "passiveVoice": 7.22
+  },
+  "luke": {
+   "sentenceLength": 16.9,
+   "vocabRichness": 67.19,
+   "questionFrequency": 4.96,
+   "imperativeFrequency": 12.79,
+   "otQuotations": 3.02,
+   "passiveVoice": 9.62
+  },
+  "peter": {
+   "sentenceLength": 22.44,
+   "vocabRichness": 67.92,
+   "questionFrequency": 1.54,
+   "imperativeFrequency": 19.98,
+   "otQuotations": 1.79,
+   "passiveVoice": 13.06
+  },
+  "matthew": {
+   "sentenceLength": 15.54,
+   "vocabRichness": 64.61,
+   "questionFrequency": 7.61,
+   "imperativeFrequency": 17.62,
+   "otQuotations": 2.75,
+   "passiveVoice": 9.87
+  },
+  "mark": {
+   "sentenceLength": 14.64,
+   "vocabRichness": 66.74,
+   "questionFrequency": 8.89,
+   "imperativeFrequency": 15.61,
+   "otQuotations": 1.59,
+   "passiveVoice": 8.46
+  },
+  "james": {
+   "sentenceLength": 14.76,
+   "vocabRichness": 66.91,
+   "questionFrequency": 9.81,
+   "imperativeFrequency": 21.85,
+   "otQuotations": 4.01,
+   "passiveVoice": 10.7
+  }
+ }
+}
