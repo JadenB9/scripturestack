@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - run: npx next typegen
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
