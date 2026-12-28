@@ -28,12 +28,10 @@ export const metadata: Metadata = {
   title: { default: "ScriptureStack", template: "%s · ScriptureStack" },
   description: DESCRIPTION,
   metadataBase: new URL("https://scripturestack.j4den.com"),
-  openGraph: {
-    title: "ScriptureStack",
-    description: DESCRIPTION,
-    siteName: "ScriptureStack",
-    type: "website",
-  },
+  // "./" is the address of the page itself, without what is searched for
+  alternates: { canonical: "./" },
+  // No title or description here: a shared link then shows those of its own page
+  openGraph: { siteName: "ScriptureStack", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
