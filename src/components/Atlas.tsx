@@ -7,6 +7,7 @@ import { type Journey, JOURNEYS } from "@/lib/data/journeys";
 import { type Location, LOCATION_BY_ID, LOCATIONS, type Period, PERIOD_DATES } from "@/lib/data/locations";
 import { TIMELINE_EVENTS } from "@/lib/data/timeline";
 import { WALKTHROUGH, type WalkthroughStop } from "@/lib/data/walkthrough";
+import { modernName } from "@/lib/modern-name";
 import { readHref, refLabel, type Reference } from "@/lib/reference";
 import { yearLabel, yearSpan } from "@/lib/year";
 import { BibleMap, type Focus, type MapHandle, type MapRoute } from "./BibleMap";
@@ -48,18 +49,13 @@ const WORLD: Focus = {
 /** One thing to click through: a stop, a place or an event */
 type Item = { id: string; place: Location; title: string; line: string; event?: Event; stop?: number };
 
-/** "Today Harran, Turkey", or just "Rome, Italy" where the name is still the same */
-const today = (l: Location) => {
-  const now = l.modernName?.replace(" (traditional)", ", by tradition");
-  return now && !now.startsWith(l.name) ? `Today ${now}` : now;
-};
 const doubt = (l: Location) => (l.site === "debated" ? "site debated" : l.site === "unknown" ? "site unknown" : "");
 /** Places that matter in more periods come first, so they win when names would overlap. */
 const byWeight = (list: Location[]) => [...list].sort((a, b) => b.periods.length - a.periods.length);
 /** "The Upper Room" stands under U. */
 const byName = (l: Location) => l.name.replace(/^(The|A) /, "");
 const placeLine = (l: Location) => {
-  const [now, unsure] = [today(l), doubt(l)];
+  const [now, unsure] = [modernName(l), doubt(l)];
   if (!now) return unsure ? unsure[0].toUpperCase() + unsure.slice(1) : "";
   return unsure ? `${now}, ${unsure}` : now;
 };
@@ -602,7 +598,7 @@ function Details({
       ) : (
         <h1 className="text-[1.9rem]">{place.name}</h1>
       )}
-      {place.modernName && <p className="dim">{today(place)}</p>}
+      {place.modernName && <p className="dim">{modernName(place)}</p>}
       <p className="mt-3">{place.description}</p>
       <p className="small dim mt-2">
         {(area ? AREA : SITE)[place.site]} {place.siteNote}

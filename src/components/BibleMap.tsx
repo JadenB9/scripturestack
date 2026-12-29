@@ -147,7 +147,7 @@ export function BibleMap(props: Props) {
         stops.push({ at: [at[0] + (next.at[0] - at[0]) * t, at[1] + (next.at[1] - at[1]) * t], weight: 1.5 });
     const controls: Box = [w - 285, 0, w, 58];
     const cost = spots.map((box, i) => {
-      const out = Math.max(0, 6 - box[0], box[2] - w + 6) + Math.max(0, 6 - box[1], box[3] - h + 6);
+      const out = Math.max(0, 6 - box[0], box[2] - w + 6) + Math.max(0, 6 - box[1], box[3] - h + 30);
       const over = stops.reduce(
         (sum, s) => sum + (overlaps(box, [s.at[0] - 9, s.at[1] - 9, s.at[0] + 9, s.at[1] + 9]) ? s.weight : 0),
         0,

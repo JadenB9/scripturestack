@@ -285,7 +285,7 @@ export function paint(el: HTMLCanvasElement, scene: Scene): Painted {
       if (taken.some((t) => overlaps(box, t))) continue;
       const lit = a.id !== null && a.id === hovered;
       ctx.fillStyle = lit ? c.red : c["ink-2"];
-      ctx.globalAlpha = lit ? 1 : a.water ? 0.75 : 0.88;
+      ctx.globalAlpha = lit ? 1 : 0.92;
       ctx.fillText(a.name, ...p);
       ctx.globalAlpha = 1;
       taken.push(box);

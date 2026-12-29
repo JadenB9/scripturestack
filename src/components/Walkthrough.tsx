@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "@/app/atlas.css";
-import { type Location, LOCATION_BY_ID } from "@/lib/data/locations";
+import { LOCATION_BY_ID } from "@/lib/data/locations";
 import { ERA_ORDER, WALKTHROUGH, type WalkthroughEra } from "@/lib/data/walkthrough";
+import { modernName } from "@/lib/modern-name";
 import { getJson, useJson } from "@/lib/use-json";
 import { parseReference, readHref, refLabel } from "@/lib/reference";
 import { yearLabel } from "@/lib/year";
@@ -41,7 +42,7 @@ const frame = (west: number, south: number, east: number, north: number): Focus 
     [east, north],
   ],
 });
-const NEAR_EAST = frame(29.8, 29.4, 48, 39.5);
+const NEAR_EAST = frame(29.8, 29.4, 48, 40.4);
 const EGYPT = frame(30, 28.2, 37.5, 33);
 const CANAAN = frame(33, 30.4, 37.6, 33.8);
 const MEDITERRANEAN = frame(11.5, 31, 37.5, 42);
@@ -65,9 +66,6 @@ function quoted(line: string) {
   const speech = line.startsWith("“") && line.indexOf("”") === line.length - 1 ? line.slice(1, -1) : line;
   return speech.replace(/[,;]$/, "").replaceAll("“", "‘").replaceAll("”", "’");
 }
-
-const today = (at: Location) =>
-  at.modernName && !at.modernName.startsWith(at.name) ? `Today ${at.modernName.replace(" (traditional)", "")}` : "";
 
 export function Walkthrough() {
   const [index, setIndex] = useState(0);
@@ -193,7 +191,7 @@ export function Walkthrough() {
               place && (
                 <>
                   <p className="map-tip-title serif">{place.name}</p>
-                  {today(place) && <p className="map-tip-line">{today(place)}</p>}
+                  {place.modernName && <p className="map-tip-line">{modernName(place)}</p>}
                 </>
               )
             }
