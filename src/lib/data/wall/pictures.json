@@ -5040,16 +5040,16 @@
   "h": 836
  },
  "ghana-empire": {
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "title": "The Column Tomb at Koumbi Saleh",
-  "author": "Photo by Chloé Capel",
-  "made": "2021",
-  "kind": "place",
-  "page": "https://commons.wikimedia.org/wiki/File:Central_Mausoleum_of_the_Column_Tomb.jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "title": "Map of the Ghana Empire",
+  "author": "Luxo",
+  "made": "2006",
+  "kind": "map",
+  "page": "https://commons.wikimedia.org/wiki/File:Ghana_empire_map.png",
   "cropped": false,
-  "w": 580,
-  "h": 521
+  "w": 960,
+  "h": 843
  },
  "bologna": {
   "license": "public domain",

@@ -14,9 +14,9 @@ test("every page of the site is in a folder", () => {
     readdirSync(`src/app${dir}`, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? pages(`${dir}/${e.name}`) : e.name === "page.tsx" ? [dir] : [],
     );
-  // The front page, a chapter and a dictionary word are reached from other pages.
+  // The front page, a chapter, a dictionary word and a page inside another page are reached from other pages.
   const own = pages("").filter((p) => p && !p.includes("["));
-  assert.deepEqual(own.filter((p) => !PAGES.some((x) => x.href === p)), []);
+  assert.deepEqual(own.filter((p) => !PAGES.some((x) => p === x.href || p.startsWith(`${x.href}/`))), []);
 });
 
 test("a chapter belongs to Books, and one page is open at a time", () => {
