@@ -75,10 +75,10 @@ const STUDY: Source[] = [
 
 const SITE: Source[] = [
   {
-    name: "bge-small-en-v1.5",
-    what: "The small language model behind the search",
-    license: "MIT, by BAAI. ONNX version by Xenova",
-    href: "https://huggingface.co/BAAI/bge-small-en-v1.5",
+    name: "mdbr-leaf-ir",
+    what: "The small language model behind the search, by MongoDB (2025)",
+    license: "Apache License 2.0",
+    href: "https://huggingface.co/MongoDB/mdbr-leaf-ir",
   },
   {
     name: "Gentium Book Plus",
@@ -143,7 +143,7 @@ export default function SourcesPage() {
 function BookPictures() {
   return (
     <section className="mb-10" id="pictures">
-      <h2 className="h2 mb-1">Pictures of the books</h2>
+      <h2 className="h2 mb-3">Pictures of the books</h2>
       <p className="max-w-[42rem]">
         The wall of cross-references has a picture for each of the 66 books: old art, manuscripts and photos of the
         places. They come from Wikimedia Commons. Each link goes to the page of the picture there.

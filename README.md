@@ -26,8 +26,8 @@ keys, no environment variables. The Bible text, the dictionaries, the
 commentaries, the map and the search index are files in `data/` and
 `src/lib/map/`.
 
-Search runs inside one function. A small language model (bge-small-en-v1.5, 8-bit,
-33 MB) turns the question into a vector with WebAssembly and compares it with one
+Search runs inside one function. A small language model (mdbr-leaf-ir, 8-bit,
+23 MB) turns the question into a vector with WebAssembly and compares it with one
 vector for each verse and each headed passage. A word search adds to that, and
 answers alone if the model can't be loaded.
 

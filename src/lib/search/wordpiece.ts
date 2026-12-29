@@ -1,5 +1,5 @@
 /**
- * BERT's uncased WordPiece tokenizer, enough of it for bge-small-en-v1.5.
+ * BERT's uncased WordPiece tokenizer, enough of it for mdbr-leaf-ir.
  * Gives the same ids as Hugging Face's tokenizer.json for that model.
  */
 
