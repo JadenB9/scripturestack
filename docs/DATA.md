@@ -14,13 +14,27 @@ are only needed to change it. Each one says at the top which downloads it wants.
 | `data/search/map.json` | `build-passage-map.ts` | The passage vectors laid out on a plane |
 | `data/search/*.onnx`, `vocab.txt` | download | [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), MIT, ONNX version by Xenova |
 | `src/lib/map/base.json`, `relief.webp` | `build-map.mjs` | [Natural Earth](https://www.naturalearthdata.com), public domain |
+| `src/lib/data/locations.ts` | by hand, coordinates from the download | [OpenBible.info Bible Geocoding Data](https://www.openbible.info/geo/), CC BY 4.0: where each place lies and how far the reference works agree. Names, texts, notes and a few marks are our own |
 | `src/lib/data/author-*.json` | `build-style.ts` | Counted from the BSB |
 | `src/lib/data/daily-verses.json` | `build-daily.ts` | A list of verses for the front page, text from the BSB |
 | `src/fonts`, `data/og` | download, cut down to Latin and Greek | Gentium Book Plus (served as "Stack Serif", because the licence reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
 
-The other files in `src/lib/data` (places, journeys, events, prophecies,
-manuscripts, feasts) are written by hand. `quotes.test.ts` checks that every Bible
-quotation in them matches the BSB, and that every reference exists.
+The other files in `src/lib/data` (journeys, events, prophecies, manuscripts,
+feasts) are written by hand. `quotes.test.ts` checks that every Bible quotation in
+them matches the BSB. `locations.test.ts` checks that every stop of a journey is a
+place of the atlas, that all places lie on the map, and that every passage exists.
+
+## Places and journeys
+
+A place in `locations.ts` has a `rank`, which decides from how far out it is named
+on the map (1 always, 5 only on the plan of Jerusalem), and a `site`: known,
+likely, debated or unknown. A stop in `journeys.ts` is a place, its passages and
+one line of text. The lines on the map only show the order of the stops. `via`
+gives points for a line to pass, so that ships stay at sea.
+
+The map reaches as far as `BOUNDS` in `src/lib/map/projection.mjs`. After a change
+there, run `build-map.mjs` again. The plan of Jerusalem in `src/lib/map/names.ts`
+is drawn by hand and only rough.
 
 ## Changing the text of the BSB
 

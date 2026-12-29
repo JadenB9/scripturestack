@@ -63,6 +63,12 @@ const STUDY: Source[] = [
     href: "https://www.openbible.info/labs/cross-references/",
   },
   {
+    name: "OpenBible.info Bible geocoding",
+    what: "Where the places in the atlas lie, and how sure each site is",
+    licence: "CC BY 4.0. Some sites, names and notes are our own choice",
+    href: "https://www.openbible.info/geo/",
+  },
+  {
     name: "Natural Earth",
     what: "Coastlines, rivers, hills, borders and cities on the maps",
     licence: "Public domain",

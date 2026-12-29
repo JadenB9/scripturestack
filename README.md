@@ -9,8 +9,10 @@ A Bible to read, search and study, at
   differ.
 - **Search** by meaning: ask in your own words and get the verses that come
   closest, with a map of where they sit in the Bible.
-- **Atlas, walkthrough, timeline, calendar**: 50 places, 12 journeys, 64 events
-  in order, and the Hebrew feasts with this year's dates.
+- **Atlas**: 305 places and 55 journeys to click through stop by stop, on one map
+  from Spain to Persia, with how sure each site is.
+- **Walkthrough, timeline, calendar**: 64 events in order on the map, and the
+  Hebrew feasts with this year's dates.
 - **Study pages**: prophecies and where they are taken up, five manuscripts,
   cross-references between books, word counts, book profiles, and how seven New
   Testament writers differ.
