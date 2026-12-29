@@ -82,16 +82,19 @@ export function MapControls({
             </div>
           )}
         </div>
+        <button className="btn" onClick={() => map.current?.overview()}>
+          Overview
+        </button>
         <div className="flex">
           <button
-            className="btn w-10 !px-0 text-[1.2rem]"
+            className="btn w-10 !rounded-r-none !px-0 text-[1.2rem]"
             aria-label="Zoom out"
             onClick={() => map.current?.zoomBy(1 / 1.6)}
           >
             −
           </button>
           <button
-            className="btn -ml-px w-10 !px-0 text-[1.2rem]"
+            className="btn -ml-px w-10 !rounded-l-none !px-0 text-[1.2rem]"
             aria-label="Zoom in"
             onClick={() => map.current?.zoomBy(1.6)}
           >
@@ -99,12 +102,10 @@ export function MapControls({
           </button>
         </div>
       </div>
-      <a
-        href="https://www.naturalearthdata.com"
-        className="absolute bottom-0 right-0 bg-[var(--paper)] px-2 py-0.5 text-[0.75rem] text-[var(--ink-2)] hover:text-[var(--red)]"
-      >
-        Made with Natural Earth
-      </a>
+      <p className="map-credit">
+        <a href="https://www.naturalearthdata.com">Natural Earth</a>,{" "}
+        <a href="https://www.openbible.info/geo/">OpenBible.info</a>
+      </p>
     </>
   );
 }

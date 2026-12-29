@@ -420,7 +420,7 @@ export const MIDDLE_EVENTS: WallEvent[] = [
   },
   {
     id: "constantinople-1453",
-    name: "Constantinople falls to the Ottomans",
+    name: "Constantinople falls",
     year: 1453,
     when: "May 29, 1453",
     sure: "day",

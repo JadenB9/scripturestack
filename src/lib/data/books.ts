@@ -1,6 +1,7 @@
 /**
  * The 66 books in the order of a Protestant Bible. Authors and dates are the
- * traditional ones; many are debated. Verse counts are those of the KJV.
+ * traditional ones, and `scholars` says where many scholars think otherwise.
+ * Verse counts are those of the KJV.
  */
 
 export type Testament = "OT" | "NT";
@@ -16,6 +17,7 @@ export interface BookMeta {
   author: string;
   dateWritten: string;
   theme: string;
+  scholars?: string;
 }
 
 export const BOOKS: BookMeta[] = [
@@ -29,6 +31,7 @@ export const BOOKS: BookMeta[] = [
     author: "Moses",
     dateWritten: "c. 1440–1400 BC",
     theme: "Creation, the flood, and the family of Abraham from Canaan to Egypt.",
+    scholars: "Many scholars think it was put together from older sources over several centuries and finished after the exile.",
   },
   {
     name: "Exodus",
@@ -40,6 +43,7 @@ export const BOOKS: BookMeta[] = [
     author: "Moses",
     dateWritten: "c. 1440–1400 BC",
     theme: "Israel leaves Egypt, receives the Law at Sinai and builds the tabernacle.",
+    scholars: "Many scholars think it was put together from older sources over several centuries and finished after the exile.",
   },
   {
     name: "Leviticus",
@@ -51,6 +55,7 @@ export const BOOKS: BookMeta[] = [
     author: "Moses",
     dateWritten: "c. 1440 BC",
     theme: "Offerings, priests, clean and unclean, and the feasts.",
+    scholars: "Many scholars think it was put together from older sources over several centuries and finished after the exile.",
   },
   {
     name: "Numbers",
@@ -62,6 +67,7 @@ export const BOOKS: BookMeta[] = [
     author: "Moses",
     dateWritten: "c. 1440–1400 BC",
     theme: "Two censuses and forty years in the wilderness between Sinai and the Jordan.",
+    scholars: "Many scholars think it was put together from older sources over several centuries and finished after the exile.",
   },
   {
     name: "Deuteronomy",
@@ -73,6 +79,7 @@ export const BOOKS: BookMeta[] = [
     author: "Moses",
     dateWritten: "c. 1406 BC",
     theme: "Moses' last speeches to Israel before it crosses into the land.",
+    scholars: "Many scholars think it was put together from older sources over several centuries and finished after the exile.",
   },
   {
     name: "Joshua",
@@ -84,6 +91,7 @@ export const BOOKS: BookMeta[] = [
     author: "Joshua and later editors",
     dateWritten: "c. 1400 BC",
     theme: "Israel takes the land and divides it among the tribes.",
+    scholars: "Many scholars see Joshua to Kings as one long history, first edited in the late seventh century BC and again during the exile.",
   },
   {
     name: "Judges",
@@ -95,6 +103,7 @@ export const BOOKS: BookMeta[] = [
     author: "Samuel (tradition)",
     dateWritten: "c. 1050 BC",
     theme: "Israel falls away and is rescued, over and over, in the years before it has a king.",
+    scholars: "Many scholars see Joshua to Kings as one long history, first edited in the late seventh century BC and again during the exile.",
   },
   {
     name: "Ruth",
@@ -106,6 +115,7 @@ export const BOOKS: BookMeta[] = [
     author: "Unknown",
     dateWritten: "c. 1000 BC",
     theme: "A widow from Moab follows her mother-in-law to Bethlehem.",
+    scholars: "Many scholars date it to the Persian period, after the exile.",
   },
   {
     name: "1 Samuel",
@@ -117,6 +127,7 @@ export const BOOKS: BookMeta[] = [
     author: "Samuel and others",
     dateWritten: "c. 930 BC",
     theme: "Samuel, Saul, and David before he is king.",
+    scholars: "Many scholars see Joshua to Kings as one long history, first edited in the late seventh century BC and again during the exile.",
   },
   {
     name: "2 Samuel",
@@ -128,6 +139,7 @@ export const BOOKS: BookMeta[] = [
     author: "Unknown",
     dateWritten: "c. 930 BC",
     theme: "David's forty years as king.",
+    scholars: "Many scholars see Joshua to Kings as one long history, first edited in the late seventh century BC and again during the exile.",
   },
   {
     name: "1 Kings",
@@ -161,6 +173,7 @@ export const BOOKS: BookMeta[] = [
     author: "Ezra (tradition)",
     dateWritten: "c. 450 BC",
     theme: "Family lists from Adam onward, then David's reign told again.",
+    scholars: "Many scholars date it to about 350 to 300 BC.",
   },
   {
     name: "2 Chronicles",
@@ -172,6 +185,7 @@ export const BOOKS: BookMeta[] = [
     author: "Ezra (tradition)",
     dateWritten: "c. 450 BC",
     theme: "Solomon and the kings of Judah, with the temple at the center.",
+    scholars: "Many scholars date it to about 350 to 300 BC.",
   },
   {
     name: "Ezra",
@@ -183,6 +197,7 @@ export const BOOKS: BookMeta[] = [
     author: "Ezra",
     dateWritten: "c. 450 BC",
     theme: "The first exiles come home and rebuild the temple.",
+    scholars: "Ezra and Nehemiah were long one book. Some scholars think it reached its final form as late as the third century BC.",
   },
   {
     name: "Nehemiah",
@@ -194,6 +209,7 @@ export const BOOKS: BookMeta[] = [
     author: "Nehemiah",
     dateWritten: "c. 430 BC",
     theme: "The walls of Jerusalem go up, and the Law is read aloud.",
+    scholars: "Ezra and Nehemiah were long one book. Some scholars think it reached its final form as late as the third century BC.",
   },
   {
     name: "Esther",
@@ -205,6 +221,7 @@ export const BOOKS: BookMeta[] = [
     author: "Unknown",
     dateWritten: "c. 460 BC",
     theme: "A Jewish queen of Persia saves her people. God is never named.",
+    scholars: "Many scholars date it to the fourth or third century BC.",
   },
   {
     name: "Job",
@@ -216,6 +233,7 @@ export const BOOKS: BookMeta[] = [
     author: "Unknown",
     dateWritten: "Unknown",
     theme: "A good man loses everything and argues with his friends, and with God, about why.",
+    scholars: "Many scholars date it between the sixth and the fourth century BC.",
   },
   {
     name: "Psalms",
@@ -227,6 +245,7 @@ export const BOOKS: BookMeta[] = [
     author: "David and others",
     dateWritten: "c. 1440–430 BC",
     theme: "One hundred and fifty prayers and songs.",
+    scholars: "The headings name David and others. Many scholars think a good part of the collection comes from after the exile.",
   },
   {
     name: "Proverbs",
@@ -249,6 +268,7 @@ export const BOOKS: BookMeta[] = [
     author: "Solomon (tradition)",
     dateWritten: "c. 935 BC",
     theme: "The Teacher asks what is worth doing under the sun.",
+    scholars: "Many scholars date it between about 450 and 180 BC, long after Solomon.",
   },
   {
     name: "Song of Solomon",
@@ -260,6 +280,7 @@ export const BOOKS: BookMeta[] = [
     author: "Solomon (tradition)",
     dateWritten: "c. 965 BC",
     theme: "Love poems between a bride and her beloved.",
+    scholars: "Many scholars date it long after Solomon, some of them to the third century BC.",
   },
   {
     name: "Isaiah",
@@ -271,6 +292,7 @@ export const BOOKS: BookMeta[] = [
     author: "Isaiah",
     dateWritten: "c. 740–680 BC",
     theme: "Judgment and comfort for Judah, and the songs of the Servant.",
+    scholars: "Many scholars give chapters 40 to 66 to later writers, during the exile and after it.",
   },
   {
     name: "Jeremiah",
@@ -293,6 +315,7 @@ export const BOOKS: BookMeta[] = [
     author: "Jeremiah (tradition)",
     dateWritten: "c. 586 BC",
     theme: "Five poems over the ruins of Jerusalem.",
+    scholars: "The poems name no writer.",
   },
   {
     name: "Ezekiel",
@@ -315,6 +338,7 @@ export const BOOKS: BookMeta[] = [
     author: "Daniel",
     dateWritten: "c. 605–530 BC",
     theme: "Daniel and his friends at foreign courts, and visions of kingdoms to come.",
+    scholars: "Most modern scholars date it to about 168 to 164 BC, under Antiochus IV.",
   },
   {
     name: "Hosea",
@@ -337,6 +361,7 @@ export const BOOKS: BookMeta[] = [
     author: "Joel",
     dateWritten: "Uncertain",
     theme: "A plague of locusts and the day of the LORD.",
+    scholars: "Many scholars date it to the Persian period, after the exile.",
   },
   {
     name: "Amos",
@@ -370,6 +395,7 @@ export const BOOKS: BookMeta[] = [
     author: "Jonah",
     dateWritten: "c. 780 BC",
     theme: "A prophet runs from his errand to Nineveh.",
+    scholars: "The book names no writer, and many scholars date it after the exile.",
   },
   {
     name: "Micah",
@@ -436,6 +462,7 @@ export const BOOKS: BookMeta[] = [
     author: "Zechariah",
     dateWritten: "c. 520–480 BC",
     theme: "Night visions, and a king on a donkey.",
+    scholars: "Many scholars think chapters 9 to 14 come from later writers.",
   },
   {
     name: "Malachi",
@@ -458,6 +485,7 @@ export const BOOKS: BookMeta[] = [
     author: "Matthew (Levi)",
     dateWritten: "c. AD 60",
     theme: "The life of Jesus with five long blocks of teaching, written with an eye on the Hebrew Scriptures.",
+    scholars: "The Gospel names no writer. Most scholars date it to about AD 80 to 90.",
   },
   {
     name: "Mark",
@@ -469,6 +497,7 @@ export const BOOKS: BookMeta[] = [
     author: "John Mark",
     dateWritten: "c. AD 55–65",
     theme: "The shortest Gospel, and the fastest.",
+    scholars: "The Gospel names no writer. Most scholars date it to about AD 65 to 73.",
   },
   {
     name: "Luke",
@@ -480,6 +509,7 @@ export const BOOKS: BookMeta[] = [
     author: "Luke the physician",
     dateWritten: "c. AD 60–62",
     theme: "The life of Jesus, gathered from eyewitnesses for Theophilus.",
+    scholars: "The Gospel names no writer. Most scholars date it to about AD 80 to 90.",
   },
   {
     name: "John",
@@ -491,6 +521,7 @@ export const BOOKS: BookMeta[] = [
     author: "John the apostle",
     dateWritten: "c. AD 85–95",
     theme: "Seven signs, long conversations, and the last evening with the disciples.",
+    scholars: "The Gospel points to an unnamed disciple (21:24). Many scholars doubt that this was John the apostle.",
   },
   {
     name: "Acts",
@@ -502,6 +533,7 @@ export const BOOKS: BookMeta[] = [
     author: "Luke",
     dateWritten: "c. AD 62",
     theme: "Luke's second volume: from Jerusalem to Rome in about thirty years.",
+    scholars: "The book names no writer. Most scholars date it to about AD 80 to 90.",
   },
   {
     name: "Romans",
@@ -557,6 +589,7 @@ export const BOOKS: BookMeta[] = [
     author: "Paul",
     dateWritten: "c. AD 60",
     theme: "One church out of Jews and Gentiles, and how it should live.",
+    scholars: "Many scholars think a follower of Paul wrote it, about AD 80 to 90.",
   },
   {
     name: "Philippians",
@@ -579,6 +612,7 @@ export const BOOKS: BookMeta[] = [
     author: "Paul",
     dateWritten: "c. AD 60",
     theme: "Christ above every power, and what follows from it.",
+    scholars: "Scholars are divided on whether Paul wrote it himself.",
   },
   {
     name: "1 Thessalonians",
@@ -601,6 +635,7 @@ export const BOOKS: BookMeta[] = [
     author: "Paul",
     dateWritten: "c. AD 51",
     theme: "The day of the Lord hasn't come yet, so keep working.",
+    scholars: "Scholars are divided on whether Paul wrote it himself.",
   },
   {
     name: "1 Timothy",
@@ -612,6 +647,7 @@ export const BOOKS: BookMeta[] = [
     author: "Paul",
     dateWritten: "c. AD 63",
     theme: "How a church should be led and cared for.",
+    scholars: "Most critical scholars think someone wrote it in Paul's name, about AD 100.",
   },
   {
     name: "2 Timothy",
@@ -623,6 +659,7 @@ export const BOOKS: BookMeta[] = [
     author: "Paul",
     dateWritten: "c. AD 67",
     theme: "Paul's last letter.",
+    scholars: "Most critical scholars think someone wrote it in Paul's name, about AD 100.",
   },
   {
     name: "Titus",
@@ -634,6 +671,7 @@ export const BOOKS: BookMeta[] = [
     author: "Paul",
     dateWritten: "c. AD 63",
     theme: "Setting up churches on Crete.",
+    scholars: "Most critical scholars think someone wrote it in Paul's name, about AD 100.",
   },
   {
     name: "Philemon",
@@ -656,6 +694,7 @@ export const BOOKS: BookMeta[] = [
     author: "Unknown",
     dateWritten: "c. AD 65",
     theme: "A sermon on why Christ is greater than the priests and offerings before Him.",
+    scholars: "The letter names no writer. It was long credited to Paul, which few scholars accept today.",
   },
   {
     name: "James",
@@ -667,6 +706,7 @@ export const BOOKS: BookMeta[] = [
     author: "James, brother of Jesus",
     dateWritten: "c. AD 45",
     theme: "Practical advice: watch your tongue, look after the poor, act on what you believe.",
+    scholars: "Many scholars think a later writer used the name of James.",
   },
   {
     name: "1 Peter",
@@ -678,6 +718,7 @@ export const BOOKS: BookMeta[] = [
     author: "Peter",
     dateWritten: "c. AD 63",
     theme: "Hope for scattered churches under pressure.",
+    scholars: "Many scholars think a later writer used the name of Peter.",
   },
   {
     name: "2 Peter",
@@ -689,6 +730,7 @@ export const BOOKS: BookMeta[] = [
     author: "Peter",
     dateWritten: "c. AD 66",
     theme: "A warning about false teachers and a reminder that the Lord is not slow.",
+    scholars: "Most scholars think a later writer used the name of Peter.",
   },
   {
     name: "1 John",
@@ -700,6 +742,7 @@ export const BOOKS: BookMeta[] = [
     author: "John the apostle",
     dateWritten: "c. AD 90",
     theme: "God is light, and God is love.",
+    scholars: "The letter names no writer.",
   },
   {
     name: "2 John",
@@ -711,6 +754,7 @@ export const BOOKS: BookMeta[] = [
     author: "John the apostle",
     dateWritten: "c. AD 90",
     theme: "A note about truth, love and deceivers.",
+    scholars: "The writer is called only “the elder.”",
   },
   {
     name: "3 John",
@@ -722,6 +766,7 @@ export const BOOKS: BookMeta[] = [
     author: "John the apostle",
     dateWritten: "c. AD 90",
     theme: "A note about hospitality.",
+    scholars: "The writer is called only “the elder.”",
   },
   {
     name: "Jude",
@@ -733,6 +778,7 @@ export const BOOKS: BookMeta[] = [
     author: "Jude, brother of James",
     dateWritten: "c. AD 65",
     theme: "A short, sharp warning about people who have slipped in.",
+    scholars: "Many scholars think a later writer used the name of Jude.",
   },
   {
     name: "Revelation",
@@ -744,6 +790,7 @@ export const BOOKS: BookMeta[] = [
     author: "John the apostle",
     dateWritten: "c. AD 95",
     theme: "Letters to seven churches, and visions of the end.",
+    scholars: "The writer gives the name John. Many scholars think this was not the apostle.",
   },
 ];
 
@@ -757,7 +804,7 @@ export function getBookIndex(name: string): number {
   return BOOKS.findIndex((b) => b.name === decodeURIComponent(name));
 }
 
-/** One colour per kind of book. The values are in globals.css. */
+/** One color per kind of book. The values are in globals.css. */
 export const GENRE_COLORS: Record<Genre, string> = {
   Law: "var(--g-law)",
   History: "var(--g-history)",

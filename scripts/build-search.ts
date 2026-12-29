@@ -4,7 +4,7 @@
  *   npx tsx scripts/build-search.ts
  *
  * Writes data/search/verses.i8 and passages.i8 (384 signed bytes per row, each
- * row scaled to its own largest value) and passages.json. One thread; about 15
+ * row scaled to its own largest value) and passages.json. One thread; about 10
  * minutes. Stop it and start it again whenever: it carries on from the rows
  * already in the file. Delete the .i8 files to start over.
  */

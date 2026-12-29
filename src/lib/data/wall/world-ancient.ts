@@ -114,7 +114,7 @@ export const ANCIENT_EVENTS: WallEvent[] = [
   },
   {
     id: "hatshepsut",
-    name: "Hatshepsut becomes pharaoh",
+    name: "Hatshepsut is pharaoh",
     year: -1473,
     sure: "about",
     band: "egypt",
@@ -133,7 +133,7 @@ export const ANCIENT_EVENTS: WallEvent[] = [
   },
   {
     id: "akhenaten",
-    name: "Akhenaten worships the sun disk",
+    name: "Akhenaten worships the sun",
     year: -1350,
     sure: "about",
     band: "egypt",
@@ -766,7 +766,7 @@ export const ANCIENT_EVENTS: WallEvent[] = [
   },
   {
     id: "carthage-destroyed",
-    name: "Rome destroys Carthage and Corinth",
+    name: "Rome destroys Carthage",
     year: -146,
     sure: "year",
     band: "rome",

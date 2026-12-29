@@ -1,6 +1,6 @@
 "use client";
 
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef } from "react";
+import { type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import type { WallData } from "@/lib/data/wall/light";
 import type { Period } from "@/lib/data/wall/periods";
 
@@ -30,10 +30,11 @@ type Props = {
   view: number;
   go: (x: number, smooth: boolean) => void;
   step: (by: number) => void;
+  children?: ReactNode;
 };
 
 /** All of the years in one strip, with a frame around the part in view. */
-export function Overview({ ref, data, pad, ppy, width, view, go, step }: Props) {
+export function Overview({ ref, data, pad, ppy, width, view, go, step, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const win = useRef<HTMLDivElement>(null);
   const says = useRef<HTMLOutputElement>(null);
@@ -113,6 +114,7 @@ export function Overview({ ref, data, pad, ppy, width, view, go, step }: Props) 
         ))}
         <div ref={win} className="wall-win" />
       </div>
+      {children}
     </div>
   );
 }

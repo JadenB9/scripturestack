@@ -50,7 +50,7 @@ export const BIBLE_EVENTS: WallEvent[] = [
   },
   {
     id: "rainbow",
-    name: "The rainbow and the covenant with Noah",
+    name: "The covenant with Noah",
     year: -2347,
     sure: "traditional",
     band: "bible",
@@ -702,7 +702,7 @@ export const BIBLE_EVENTS: WallEvent[] = [
   },
   {
     id: "nebuchadnezzar-madness",
-    name: "Nebuchadnezzar lives like an animal",
+    name: "Nebuchadnezzar is humbled",
     year: -570,
     sure: "about",
     band: "bible",

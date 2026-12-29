@@ -42,10 +42,13 @@ function useDialog(id: string, close: () => void, step?: (by: number) => void) {
   return box;
 }
 
-const Cross = () => (
+const CloseButton = ({ close }: { close: () => void }) => (
+  <button onClick={close} className="wall-pop-x" aria-label="Close">
+    <span aria-hidden="true">Close</span>
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
     <path d="M3 3l10 10M13 3 3 13" stroke="currentColor" strokeWidth="1.5" />
   </svg>
+  </button>
 );
 
 type Props = {
@@ -117,9 +120,7 @@ export function Popup({ id, data, items, texts, close, step, go }: Props) {
           <button onClick={() => step(1)} disabled={i >= data.items.length - 1}>
             Next
           </button>
-          <button onClick={close} className="wall-pop-x" aria-label="Close">
-            <Cross />
-          </button>
+          <CloseButton close={close} />
         </div>
         <div ref={body} className="wall-pop-body">
           <figure data-tall={e.aspect < 0.95 || undefined}>
@@ -180,7 +181,7 @@ export function Popup({ id, data, items, texts, close, step, go }: Props) {
               <p className="wall-pop-more">
                 {alive.length > 0 && (
                   <>
-                    <b>On the lines above:</b> {alive.map((l) => l.name).join(", ")}.{" "}
+                    <b>People of the time:</b> {alive.map((l) => l.name).join(", ")}.{" "}
                   </>
                 )}
                 {powers.length > 0 && (
@@ -204,15 +205,20 @@ export function LinePopup({ id, data, texts, close, go }: Pick<Props, "id" | "da
   const l = data.lines.find((x) => x.id === id)!;
   const t = texts?.lines[id];
   const box = useDialog(id, close);
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [id]);
   const book = l.kind === "book";
   const near = data.lines.filter((o) => o !== l && o.from < l.to && o.to > l.from && (o.kind === "book") === book).slice(0, 14);
   return (
     <div className="wall-pop-back" onPointerDown={(k) => k.target === k.currentTarget && close()}>
       <div ref={box} className="wall-pop wall-pop-small" role="dialog" aria-modal="true" aria-labelledby="wall-pop-name" tabIndex={-1}>
-        <button onClick={close} className="wall-pop-x" aria-label="Close">
-          <Cross />
-        </button>
-        <div className="wall-pop-text">
+        <div className="wall-pop-bar">
+          <span className="wall-pop-band">{LINE[l.kind]}</span>
+          <CloseButton close={close} />
+        </div>
+        <div ref={body} className="wall-pop-text">
           <h2 id="wall-pop-name">{l.name}</h2>
           <p className="wall-pop-when">
             {book ? "Written " : ""}
@@ -248,6 +254,16 @@ export function LinePopup({ id, data, texts, close, go }: Pick<Props, "id" | "da
   );
 }
 
+const LINE: Record<WallData["lines"][number]["kind"], string> = {
+  patriarch: "A life",
+  leader: "A life",
+  prophet: "A prophet",
+  church: "A life",
+  judah: "Ruled Judah",
+  israel: "Ruled Israel",
+  ruler: "A ruler",
+  book: "A book",
+};
 const KIND: Record<string, string> = {
   painting: "Painting",
   engraving: "Print",

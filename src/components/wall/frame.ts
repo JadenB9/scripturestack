@@ -20,7 +20,7 @@ export type Frame = {
 
 export function frameFor(height: number, phone: boolean, show: Show, laneCount: number): Frame {
   const ribbon = phone ? 20 : 23;
-  const lane = 13;
+  const lane = phone ? 16 : 13;
   const bend = phone ? 15 : 18;
   const ruler = 28;
   const world = Object.entries(show).some(([k, v]) => v && !["bible", "church", "science", "people"].includes(k));

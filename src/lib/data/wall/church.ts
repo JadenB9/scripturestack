@@ -26,7 +26,7 @@ export const CHURCH_EVENTS: WallEvent[] = [
   },
   {
     id: "p52",
-    name: "The oldest scrap of the New Testament",
+    name: "The oldest piece of a Gospel",
     year: 150,
     when: "Somewhere between AD 100 and 200",
     sure: "about",
@@ -222,7 +222,7 @@ export const CHURCH_EVENTS: WallEvent[] = [
   },
   {
     id: "thessalonica-edict",
-    name: "Christianity becomes the state religion",
+    name: "Christianity is the state religion",
     year: 380,
     when: "February 27, 380",
     sure: "day",
@@ -836,7 +836,7 @@ export const CHURCH_EVENTS: WallEvent[] = [
   },
   {
     id: "edinburgh",
-    name: "The missionary conference in Edinburgh",
+    name: "The Edinburgh conference",
     year: 1910,
     when: "June 14 to 23, 1910",
     sure: "day",

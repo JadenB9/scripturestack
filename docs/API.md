@@ -15,7 +15,9 @@ Books go by their English name, URL-encoded: `John`, `1%20Corinthians`,
 | `GET /api/commentary?book=John&chapter=3` | Matthew Henry; Jamieson, Fausset and Brown; and Spurgeon on the Psalms |
 | `GET /api/lexicon/{word}` | A Strong's entry by number (`G26`), or the words most often translated `love` |
 | `GET /api/lexicon/G26?page=1` | Verses 61 to 120 that use the word |
-| `GET /api/references/{book}?with=Matthew` | The best supported links from one book to another, or to any |
+| `GET /api/references/{book}?with=Matthew` | The best supported links between two books, or from one to any other, with both verses |
+| `GET /api/references/{book}?chapter=53&with=Acts&withChapter=8` | The same for two chapters. Leave `with` out for all other chapters |
+| `GET /api/references/{book}?chapter=53&verse=5` | One verse and up to 40 places it points to |
 | `GET /api/search?q=...&limit=20` | See below |
 | `GET /api/walkthrough/{stop}` | One event of the walkthrough and its passage |
 | `GET /api/analytics/frequency?book=Psalms&from=1&to=30` | The 60 most used words, with verses |

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { BOOKS, BOOKS_BY_NAME } from "@/lib/data/books";
+import { DOCTRINES } from "@/lib/data/doctrines";
 import { readHref, refLabel } from "@/lib/reference";
 import { useJson } from "@/lib/use-json";
 import { DotTable } from "./DotTable";
@@ -266,6 +267,7 @@ function SubjectTable() {
             ? `Its words come up ${times(cell.rawCount)}, ${cell.perThousand.toFixed(1)} in every 1,000.`
             : "None of its words are used in this book."}
         </p>
+        <p className="small dim">Counted for it: {DOCTRINES.find((d) => d.label === label)!.keywords.join(", ")}.</p>
         <Verses book={book} sample={cell.sample} />
       </section>
     </div>

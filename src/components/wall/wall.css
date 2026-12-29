@@ -82,6 +82,7 @@ html.dark {
   body:has(.wall) {
     display: flex;
     flex-direction: column;
+    height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
@@ -113,21 +114,30 @@ html.dark {
   scrollbar-width: none;
   overscroll-behavior-x: contain;
   touch-action: pan-x;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
   cursor: grab;
   outline-offset: -3px;
 }
 .wall-view::-webkit-scrollbar {
   display: none;
 }
+.wall-view[data-tall] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
 .wall-dragging,
 .wall-dragging .wall-view,
 .wall-dragging .wall-card {
   cursor: grabbing;
+  -webkit-user-select: none;
   user-select: none;
 }
 .wall-sheet {
   position: relative;
   overflow: clip;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -168,8 +178,14 @@ html.dark {
   white-space: nowrap;
   overflow: clip;
 }
-.wall-life:hover {
-  background: color-mix(in srgb, var(--k) 45%, var(--w-paper));
+@media (hover: hover) {
+  .wall-life:hover {
+    background: color-mix(in srgb, var(--k) 45%, var(--w-paper));
+  }
+  .wall-card:hover .wall-cap {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }
 .wall-life span {
   position: sticky;
@@ -292,7 +308,6 @@ html.dark {
   border-left: 1px solid var(--ink-b);
   cursor: inherit;
 }
-.wall-card:hover .wall-cap,
 .wall-card:focus-visible .wall-cap {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -335,6 +350,11 @@ html.dark {
   line-height: 16px;
   margin-top: 3px;
   -webkit-line-clamp: 2;
+}
+.wall-card[data-slim] .wall-cap {
+  font-size: 12.5px;
+  line-height: 12.7px;
+  -webkit-line-clamp: 3;
 }
 .wall-card[data-span="3"] .wall-cap {
   font-size: 17px;
@@ -491,6 +511,7 @@ html.dark {
   width: 13.5rem;
   height: 30px;
   padding: 0 0.6rem;
+  text-overflow: ellipsis;
 }
 .wall-find ul,
 .wall-menu {
@@ -544,11 +565,16 @@ html.dark {
 }
 .wall-zoom {
   display: flex;
+  flex: none;
+  margin-right: 0.6rem;
 }
 .wall-zoom button {
   display: grid;
   place-items: center;
-  width: 34px;
+  width: 38px;
+}
+.wall-zoom button:disabled {
+  opacity: 0.35;
 }
 
 /* All the years in one strip */
@@ -654,6 +680,7 @@ html.dark {
   inset: 0;
   z-index: 50;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
   background: color-mix(in srgb, #1b1b19 38%, transparent);
@@ -680,8 +707,14 @@ html.dark {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  margin-right: auto;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   padding-left: 1.1rem;
+}
+.wall-pop-x svg {
+  flex: none;
 }
 .wall-pop-bar button {
   padding: 0 0.8rem;
@@ -690,9 +723,14 @@ html.dark {
   color: var(--red);
 }
 .wall-pop-x {
-  display: grid;
-  place-items: center;
-  width: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 46px;
+}
+.wall-pop-x span {
+  display: none;
 }
 .wall-pop-body {
   display: grid;
@@ -783,19 +821,10 @@ html.dark {
 }
 
 .wall-pop-small {
-  position: relative;
-  display: block;
   width: min(480px, 100%);
+}
+.wall-pop-small .wall-pop-text {
   overflow-y: auto;
-}
-.wall-pop-small .wall-pop-x {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 46px;
-}
-.wall-pop-small h2 {
-  padding-right: 2rem;
 }
 .wall-pop-near button {
   min-height: 30px;
@@ -837,22 +866,14 @@ html.dark {
   .wall-find input {
     width: 100%;
   }
+  .wall-find {
+    position: static;
+  }
   .wall-find ul {
-    left: 0;
-    right: auto;
-  }
-  .wall-tools,
-  .wall-find input,
-  .wall-goto select {
-    font-size: 16px;
-  }
-  .wall-tools {
-    font-size: 14px;
-    height: 44px;
-  }
-  .wall-find input,
-  .wall-goto select {
-    height: 36px;
+    left: 0.4rem;
+    right: 0.4rem;
+    width: auto;
+    max-width: none;
   }
   .wall-show > button,
   .wall-list {
@@ -862,7 +883,10 @@ html.dark {
     display: none;
   }
   .wall-strip {
-    margin: 0 0.75rem;
+    margin: 0 0.4rem 0 0.75rem;
+  }
+  .wall-zoom {
+    margin-right: 0;
   }
   .wall-strip span:nth-of-type(2n) {
     display: none;
@@ -891,11 +915,9 @@ html.dark {
   }
   .wall-pop {
     width: 100%;
-    max-height: 86dvh;
+    max-height: 88vh;
+    max-height: 88dvh;
     border-width: 1px 0 0;
-  }
-  .wall-pop-bar {
-    height: 48px;
   }
   .wall-pop-body {
     display: block;
@@ -905,14 +927,151 @@ html.dark {
     padding: 0.9rem 1rem 0;
   }
   .wall-pop figure img {
-    max-height: 40dvh;
+    max-height: 38vh;
+    max-height: 38dvh;
   }
   .wall-pop-text {
     padding: 0.75rem 1rem 1.5rem;
   }
-  .wall-pop li button {
-    min-height: 40px;
+}
+
+/* A low window, such as a phone on its side: the tools and the years share one row */
+@media (max-height: 480px) {
+  body:has(.wall) > header > div {
+    height: 44px;
+  }
+  .wall {
+    display: grid;
+    grid-template: "tools over" auto "body body" minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .wall-tools {
+    grid-area: tools;
+  }
+  .wall-over {
+    grid-area: over;
+    border-top: 0;
+    border-bottom: 1px solid var(--w-ink);
+  }
+  .wall-over .wall-strip {
+    margin-left: 1rem;
+  }
+  .wall-strip span:nth-of-type(2n) {
+    display: none;
+  }
+  .wall-body {
+    grid-area: body;
+  }
+  .wall-says {
+    display: none;
+  }
+  .wall-pop-back {
+    padding: 0;
+    place-items: stretch center;
+  }
+  .wall-pop {
+    max-height: 100%;
+    border-width: 0 1px;
+  }
+  .wall-pop figure img {
+    max-height: calc(100vh - 7.5rem);
+    max-height: calc(100dvh - 7.5rem);
+  }
+}
+@media (max-height: 480px) and (max-width: 700px) {
+  .wall {
+    display: flex;
+  }
+  .wall-over {
+    border-top: 1px solid var(--w-ink);
+    border-bottom: 0;
+  }
+  .wall-pop-back {
+    place-items: end stretch;
+  }
+  .wall-pop {
+    max-height: 100%;
+    border-width: 1px 0 0;
+  }
+  .wall-pop figure img {
+    max-height: 38vh;
+    max-height: 38dvh;
+  }
+}
+
+/* Fingers: everything to touch is 44 px, and the buttons of a pop-up are at the bottom, near the thumb */
+@media (pointer: coarse) {
+  .wall-tools,
+  .wall-over {
+    height: 46px;
+    touch-action: manipulation;
+  }
+  .wall-find input,
+  .wall-goto select {
+    height: 40px;
+    font-size: 16px;
+  }
+  .wall-jumps button,
+  .wall-show > button,
+  .wall-list {
+    min-width: 44px;
+    justify-content: center;
+  }
+  .wall-zoom button {
+    width: 44px;
+  }
+  .wall-find ul,
+  .wall-menu {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100vh - 7.5rem);
+    max-height: calc(100dvh - 7.5rem);
+  }
+  .wall-find li {
     align-items: center;
+    min-height: 44px;
+  }
+  .wall-menu label {
+    min-height: 44px;
+  }
+  .wall-links a {
+    display: inline-block;
+    padding: 0.75rem 0;
+  }
+  .wall-pop-bar {
+    order: 2;
+    height: calc(50px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--rule);
+    border-bottom: 0;
+    font-size: 16px;
+    touch-action: manipulation;
+  }
+  .wall-pop-x span {
+    display: inline;
+  }
+  .wall-pop-x {
+    padding: 0 1rem;
+  }
+  @media (max-width: 360px) {
+    .wall-pop-bar button {
+      padding: 0 0.6rem;
+    }
+  }
+  .wall-pop-refs a,
+  .wall-pop figcaption a {
+    padding: 0.75rem 0;
+  }
+  .wall-pop figcaption a {
+    margin: -0.75rem 0;
+    display: inline-block;
+  }
+  .wall-pop li button {
+    min-height: 44px;
+    align-items: center;
+  }
+  .wall-pop-near button {
+    min-height: 44px;
+    margin-right: 1.25rem;
   }
 }
 

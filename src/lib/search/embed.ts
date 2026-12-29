@@ -5,11 +5,12 @@ import type { InferenceSession, Tensor } from "onnxruntime-web/wasm";
 import { makeTokenizer } from "./wordpiece";
 
 /**
- * Sentence embeddings with bge-small-en-v1.5 (MIT), 8-bit, run in plain
- * WebAssembly. No native add-on, so it behaves the same on a laptop and in a
- * Vercel function. The verses were embedded with this same file.
+ * Sentence embeddings with mdbr-leaf-ir (MongoDB, 2025, Apache 2.0), 8-bit, run
+ * in plain WebAssembly. No native add-on, so it behaves the same on a laptop and
+ * in a Vercel function. The verses were embedded with this same file.
  */
 
+/** The model gives 768 numbers and is trained so that the first ones can stand alone. */
 export const DIMENSIONS = 384;
 
 // The model was trained with this in front of short queries (not passages).
@@ -23,13 +24,16 @@ export async function loadEmbedder(dataDir: string, threads = 1): Promise<Embedd
   const dist = join(/* turbopackIgnore: true */ process.cwd(), "node_modules/onnxruntime-web/dist");
   ort.env.wasm.numThreads = threads;
   ort.env.wasm.wasmPaths = pathToFileURL(dist).href + "/";
-  const [model, vocab] = await Promise.all([
-    readFile(join(dataDir, "bge-small-en-v1.5-int8.onnx")),
+  const [model, weights, vocab] = await Promise.all([
+    readFile(join(dataDir, "mdbr-leaf-ir-int8.onnx")),
+    readFile(join(dataDir, "mdbr-leaf-ir-int8.onnx_data")),
     readFile(join(dataDir, "vocab.txt"), "utf8"),
   ]);
   const session: InferenceSession = await ort.InferenceSession.create(model, {
     executionProviders: ["wasm"],
     graphOptimizationLevel: "all",
+    // The name the model file itself has for its weights.
+    externalData: [{ path: "model_quantized.onnx_data", data: weights }],
   });
   const tokenize = makeTokenizer(vocab);
 
@@ -51,10 +55,10 @@ export async function loadEmbedder(dataDir: string, threads = 1): Promise<Embedd
       attention_mask: new ort.Tensor("int64", mask, dims),
       token_type_ids: new ort.Tensor("int64", new BigInt64Array(size), dims),
     });
-    // bge uses the [CLS] position, normalised.
-    const hidden = (out.last_hidden_state as Tensor).data as Float32Array;
+    const all = out.sentence_embedding as Tensor;
     return texts.map((_, r) => {
-      const v = hidden.slice(r * width * DIMENSIONS, r * width * DIMENSIONS + DIMENSIONS);
+      const at = r * all.dims[1];
+      const v = (all.data as Float32Array).slice(at, at + DIMENSIONS);
       let norm = 0;
       for (const x of v) norm += x * x;
       norm = Math.sqrt(norm);

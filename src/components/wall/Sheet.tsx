@@ -263,6 +263,7 @@ const Card = memo(function Card({ c, e, top, side, open, onOpen, onHot }: { c: P
       data-id={c.id}
       data-band={e.band}
       data-span={c.span}
+      data-slim={(c.span === 2 && c.width < 170) || undefined}
       data-side={side}
       aria-label={`${e.name}, ${e.label}`}
       aria-haspopup="dialog"

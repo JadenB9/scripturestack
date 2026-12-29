@@ -150,7 +150,7 @@ writeFileSync("src/lib/map/base.json", JSON.stringify(base));
 console.log(`${count} points, ${(JSON.stringify(base).length / 1000).toFixed(0)} kB, ${base.cities.length} cities`);
 
 // Hill shading: one grey row per output row, taken from the matching latitude.
-const PER_DEGREE = 60;
+const PER_DEGREE = 50; // of the 60 the picture has
 const [w0, s0, e0, n0] = BOUNDS;
 const width = (e0 - w0) * PER_DEGREE;
 const height = Math.round((width * HEIGHT) / WIDTH);
@@ -158,7 +158,8 @@ const left = Math.round((w0 + 180) * 60);
 const top = Math.round((90 - n0) * 60);
 const rows = Math.round((n0 - s0) * 60);
 const grey = await sharp(tif, { limitInputPixels: false })
-  .extract({ left, top, width, height: rows })
+  .extract({ left, top, width: (e0 - w0) * 60, height: rows })
+  .resize(width, rows, { fit: "fill" })
   .toColourspace("b-w")
   .raw()
   .toBuffer();

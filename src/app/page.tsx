@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ContinueReading } from "@/components/ContinueReading";
 import { Initial } from "@/components/Initial";
 import daily from "@/lib/data/daily-verses.json";
-import { PLACES_AND_TIMES, READING, type SitePage, STUDY } from "@/lib/places";
+import { GROUPS, type SitePage } from "@/lib/places";
 import { readHref, refLabel } from "@/lib/reference";
 
 // The page is made again at most once an hour, for the verse of the day.
@@ -57,9 +57,9 @@ export default function HomePage() {
           </form>
         </section>
         <div className="border-t pt-8 lg:border-t-0 lg:pl-12 lg:pt-0">
-          <Contents title="Reading" pages={READING} />
-          <Contents title="Places and times" pages={PLACES_AND_TIMES} />
-          <Contents title="Study" pages={STUDY} />
+          {GROUPS.map((g) => (
+            <Contents key={g.id} title={g.label} pages={g.pages} />
+          ))}
         </div>
       </div>
     </div>

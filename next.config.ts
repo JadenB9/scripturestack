@@ -36,6 +36,7 @@ const ORT = "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
+  experimental: { agentUpgrade: false },
   serverExternalPackages: ["onnxruntime-web"],
   outputFileTracingIncludes: {
     "/api/search": ["data/text/BSB/**", "data/search/**", `${ORT}.wasm`, `${ORT}.mjs`],

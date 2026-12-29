@@ -11,9 +11,11 @@ import { gaps, lanes, place, thin, type Placed } from "./layout";
 import { Overview } from "./Overview";
 import { LinePopup, Popup } from "./Popup";
 import { Sheet } from "./Sheet";
-import { Tools } from "./Tools";
+import { Tools, Zoom } from "./Tools";
 
 export const LAST = 6030;
+/** On a smaller screen the chart keeps this height, and a finger moves it up and down as well. */
+const LEAST = 410;
 /** Pixels in a year at each zoom step */
 export const ZOOMS = [5, 18, 45, 120] as const;
 
@@ -48,12 +50,15 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   );
   const [open, setOpen] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
+  const [touch, setTouch] = useState(false);
   const [texts, setTexts] = useState<WallTexts | null>(null);
   const [left, setLeft] = useState(0);
 
   const phone = size.w < 700;
   const ppy = ZOOMS[zoom];
-  const pad = phone ? size.w - 56 : 470;
+  const pad = phone ? Math.max(330, size.w - 56) : 470;
+  const tall = Math.max(size.h, LEAST);
+  const small = phone || size.h < 440;
   const end = phone ? 260 : 640;
   const width = pad + LAST * ppy + end;
   const px = useCallback((at: number) => pad + at * ppy, [pad, ppy]);
@@ -62,7 +67,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     const spans = data.lines.map((l) => ({ id: l.id, from: l.from, to: l.to, group: KIND_ORDER.indexOf(l.kind) }));
     return lanes(spans, 6 / ppy + 1);
   }, [data.lines, ppy]);
-  const frame = useMemo(() => frameFor(size.h, phone, show, long.count), [size.h, phone, show, long.count]);
+  const frame = useMemo(() => frameFor(tall, small, show, long.count), [tall, small, show, long.count]);
 
   const cards = useMemo(() => {
     const shown = data.items.filter(
@@ -204,30 +209,71 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     return () => el.removeEventListener("wheel", onWheel);
   }, [glide, zoomTo, zoom]);
 
-  // Drag with a mouse. Fingers scroll by themselves.
-  const drag = useRef<{ x: number; from: number; moved: boolean; v: number; last: number; t: number } | null>(null);
+  // Two fingers: one zoom step for each time they are half as far apart again, around the point between them
+  const pinch = useRef(0);
+  useEffect(() => {
+    const el = view.current!;
+    const apart = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const start = (e: TouchEvent) => {
+      if (e.touches.length !== 2) return;
+      e.preventDefault();
+      pinch.current = apart(e);
+    };
+    const move = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !pinch.current) return;
+      e.preventDefault();
+      const by = apart(e) / pinch.current;
+      if (by < 1.5 && by > 1 / 1.5) return;
+      pinch.current = apart(e);
+      zoomTo(zoom + (by > 1 ? 1 : -1), (e.touches[0].clientX + e.touches[1].clientX) / 2);
+    };
+    const end = (e: TouchEvent) => {
+      if (e.touches.length < 2) pinch.current = 0;
+    };
+    el.addEventListener("touchstart", start, { passive: false });
+    el.addEventListener("touchmove", move, { passive: false });
+    el.addEventListener("touchend", end);
+    el.addEventListener("touchcancel", end);
+    return () => {
+      el.removeEventListener("touchstart", start);
+      el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end);
+      el.removeEventListener("touchcancel", end);
+    };
+  }, [zoomTo, zoom]);
+
+  // Drag with a mouse. A finger scrolls sideways by itself; here it also moves through time when it goes up or down.
+  type Drag = { finger: boolean; x: number; y: number; from: number; top: number; moved: boolean; v: number; last: number; t: number };
+  const drag = useRef<Drag | null>(null);
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    const finger = e.pointerType !== "mouse";
     stop();
-    drag.current = { x: e.clientX, from: view.current!.scrollLeft, moved: false, v: 0, last: e.clientX, t: performance.now() };
+    drag.current = null;
+    if (finger ? !e.isPrimary || tall > size.h : e.button !== 0) return;
+    const { scrollLeft: from, scrollTop: top } = view.current!;
+    drag.current = { finger, x: e.clientX, y: e.clientY, from, top, moved: false, v: 0, last: 0, t: performance.now() };
   };
   useEffect(() => {
     const move = (e: PointerEvent) => {
       const d = drag.current;
-      if (!d) return;
-      if (!d.moved && Math.abs(e.clientX - d.x) < 5) return;
+      if (!d || pinch.current) return;
+      const by = d.finger ? (d.y - e.clientY) * 1.6 : d.x - e.clientX;
+      if (!d.moved && Math.abs(by) < (d.finger ? 14 : 5)) return;
       d.moved = true;
-      document.body.classList.add("wall-dragging");
+      if (!d.finger) document.body.classList.add("wall-dragging");
       const now = performance.now();
-      d.v = 0.7 * d.v + (0.3 * (d.last - e.clientX)) / Math.max(1, now - d.t);
-      d.last = e.clientX;
+      d.v = 0.7 * d.v + (0.3 * (by - d.last)) / Math.max(1, now - d.t);
+      d.last = by;
       d.t = now;
-      view.current!.scrollLeft = d.from + d.x - e.clientX;
+      view.current!.scrollLeft = d.from + by;
+      if (!d.finger) view.current!.scrollTop = d.top + d.y - e.clientY;
     };
-    const up = () => {
+    const up = (e: PointerEvent) => {
       const d = drag.current;
       drag.current = null;
       document.body.classList.remove("wall-dragging");
+      // The browser took the finger over and scrolls by itself.
+      if (d?.finger && e.type === "pointercancel") return;
       if (d?.moved) {
         if (Math.abs(d.v) > 0.15 && performance.now() - d.t < 60) glide(view.current!.scrollLeft + Math.max(-2.5, Math.min(2.5, d.v)) * 260);
         // The click that ends a drag is not a click on a picture.
@@ -331,6 +377,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
       known = localStorage.getItem("wall-hint") === "seen";
     } catch {}
     setHint(!known);
+    setTouch(window.matchMedia("(pointer: coarse)").matches);
     const get = () =>
       fetch("/timeline/events.json")
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -370,8 +417,8 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     e.preventDefault();
   };
 
-  const from = Math.max(0, left - Math.min(1100, size.w));
-  const to = left + size.w + Math.min(1300, size.w * 1.2);
+  const from = Math.max(0, left - Math.max(700, Math.min(1100, size.w)));
+  const to = left + size.w + Math.max(1000, Math.min(1300, size.w * 1.2));
 
   return (
     <div className="wall" data-phone={phone || undefined}>
@@ -381,8 +428,6 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         rivers={data.rivers}
         show={show}
         setShow={setShow}
-        zoom={zoom}
-        zoomTo={zoomTo}
         goYear={(y) => (y >= 2026 ? travel(1e9) : showYear(yearsIn(y)))}
         goEvent={(id) => {
           show1(id);
@@ -393,6 +438,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         <div
           ref={view}
           className="wall-view"
+          data-tall={tall > size.h || undefined}
           tabIndex={0}
           role="group"
           aria-label="Timeline from 4004 BC to today. Arrow keys move through time."
@@ -416,7 +462,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
             width={width}
             pad={pad}
             ppy={ppy}
-            phone={phone}
+            phone={small}
             open={open}
             focus={sheetFocus}
             onOpen={show1}
@@ -424,7 +470,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         </div>
         {hint && (
           <p className="wall-hint" role="status">
-            {phone ? "Swipe to travel through time" : "Scroll to travel through time"}
+            {touch ? "Swipe to travel through time" : "Scroll to travel through time"}
             <svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true">
               <path d="M0 5h32M28 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
             </svg>
@@ -434,7 +480,9 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
           This chart is too long for paper. The list of all events prints well: scripturestack.j4den.com/timeline/list
         </p>
       </div>
-      <Overview ref={strip} data={data} periods={periods} pad={pad} ppy={ppy} width={width} view={size.w} go={(x, smooth) => (smooth ? travel(x) : (stop(), (view.current!.scrollLeft = x)))} step={(by) => glide((goal.current ?? view.current!.scrollLeft) + by)} />
+      <Overview ref={strip} data={data} periods={periods} pad={pad} ppy={ppy} width={width} view={size.w} go={(x, smooth) => (smooth ? travel(x) : (stop(), (view.current!.scrollLeft = x)))} step={(by) => glide((goal.current ?? view.current!.scrollLeft) + by)}>
+        <Zoom zoom={zoom} zoomTo={zoomTo} />
+      </Overview>
       {open && items.has(open) && (
         <Popup
           id={open}

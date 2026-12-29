@@ -11,13 +11,11 @@ type Props = {
   rivers: WallData["rivers"];
   show: Show;
   setShow: (s: Show) => void;
-  zoom: number;
-  zoomTo: (z: number) => void;
   goYear: (year: number) => void;
   goEvent: (id: string) => void;
 };
 
-export function Tools({ items, jumps, rivers, show, setShow, zoom, zoomTo, goYear, goEvent }: Props) {
+export function Tools({ items, jumps, rivers, show, setShow, goYear, goEvent }: Props) {
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -83,21 +81,26 @@ export function Tools({ items, jumps, rivers, show, setShow, zoom, zoomTo, goYea
           </fieldset>
         )}
       </div>
-      <div className="wall-zoom" role="group" aria-label="Zoom">
-        <button onClick={() => zoomTo(zoom - 1)} disabled={zoom === 0} aria-label="Zoom out">
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M2 7h10" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </button>
-        <button onClick={() => zoomTo(zoom + 1)} disabled={zoom === ZOOMS.length - 1} aria-label="Zoom in">
-          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-            <path d="M2 7h10M7 2v10" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </button>
-      </div>
       <Link href="/timeline/list" className="wall-list">
         List
       </Link>
+    </div>
+  );
+}
+
+export function Zoom({ zoom, zoomTo }: { zoom: number; zoomTo: (z: number) => void }) {
+  return (
+    <div className="wall-zoom" role="group" aria-label="Zoom">
+      <button onClick={() => zoomTo(zoom - 1)} disabled={zoom === 0} aria-label="Zoom out">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M2 7h10" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
+      <button onClick={() => zoomTo(zoom + 1)} disabled={zoom === ZOOMS.length - 1} aria-label="Zoom in">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <path d="M2 7h10M7 2v10" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      </button>
     </div>
   );
 }
@@ -173,7 +176,7 @@ function Find({ items, goEvent, goYear }: Pick<Props, "items" | "goEvent" | "goY
       {listed && (
         <ul id="wall-found" role="listbox" aria-label="Events found">
           {rows.map((r, i) => (
-            <li key={r.key} id={`wall-found-${i}`} role="option" aria-selected={i === at} onPointerDown={(e) => (e.preventDefault(), pick(i))}>
+            <li key={r.key} id={`wall-found-${i}`} role="option" aria-selected={i === at} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(i)}>
               <span>{r.text}</span>
               <span>{r.side}</span>
             </li>

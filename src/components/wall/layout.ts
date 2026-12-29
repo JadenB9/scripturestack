@@ -38,7 +38,7 @@ const SMALL = 100;
 export const pictureHeight = (span: number) => span * ROW - (span === 1 ? 45 : span === 2 ? 46 : 52);
 
 export function cardWidth(span: number, aspect: number, narrow = false) {
-  if (span === 1) return narrow ? 94 : SMALL;
+  if (span === 1) return narrow ? 104 : SMALL;
   const h = pictureHeight(span);
   const max = narrow ? 230 : span === 2 ? 240 : 360;
   return Math.round(Math.min(max, Math.max(span === 2 ? 122 : 170, h * aspect)));
