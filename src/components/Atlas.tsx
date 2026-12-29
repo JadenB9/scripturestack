@@ -1,22 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  type Journey,
-  JOURNEYS,
-  type Location,
-  LOCATION_BY_ID,
-  LOCATIONS,
-  type Period,
-  PERIOD_DATES,
-} from "@/lib/data/locations";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import "@/app/atlas.css";
+import { type Journey, JOURNEYS } from "@/lib/data/journeys";
+import { type Location, LOCATION_BY_ID, LOCATIONS, type Period, PERIOD_DATES } from "@/lib/data/locations";
 import { TIMELINE_EVENTS } from "@/lib/data/timeline";
-import { parseReference, readHref, refLabel } from "@/lib/reference";
+import { WALKTHROUGH, type WalkthroughStop } from "@/lib/data/walkthrough";
+import { readHref, refLabel, type Reference } from "@/lib/reference";
 import { yearLabel, yearSpan } from "@/lib/year";
-import { BibleMap, type Focus, type MapHandle } from "./BibleMap";
+import { BibleMap, type Focus, type MapHandle, type MapRoute } from "./BibleMap";
 import { MapControls, useMapLayers } from "./MapControls";
 import { Pick, SearchField } from "./Pick";
+import { Chevron, reveal, steppingKey } from "./steps";
 
 type Tab = "places" | "journeys" | "events";
 const TABS: Array<[Tab, string]> = [
@@ -34,139 +30,308 @@ const PERIOD_NAME: Record<Period, string> = {
   NT: "New Testament",
 };
 const PERIODS = Object.keys(PERIOD_NAME) as Period[];
-const EVENTS = TIMELINE_EVENTS.filter((e) => e.locationId).sort((a, b) => a.year - b.year);
-const LAND: Focus = {
+const EVENTS = TIMELINE_EVENTS.filter((e) => e.locationId && LOCATION_BY_ID.has(e.locationId)).sort(
+  (a, b) => a.year - b.year,
+);
+type Event = (typeof EVENTS)[number];
+
+/** From Rome to Susa: the whole world of the Bible */
+const WORLD: Focus = {
   points: [
-    [34.2, 30.9],
-    [36, 33.4],
+    [12.5, 41.9],
+    [48.3, 30],
+    [31, 27.5],
   ],
+  zoom: 0.4,
 };
 
-const around = (places: Location[]): Focus => (places.length ? { points: places.map((p) => [p.lon, p.lat]) } : LAND);
-const near = (place: Location): Focus => ({ points: [[place.lon, place.lat]], zoom: 0.55 });
+/** One thing to click through: a stop, a place or an event */
+type Item = { id: string; place: Location; title: string; line: string; event?: Event; stop?: number };
+
+/** "Today Harran, Turkey", or just "Rome, Italy" where the name is still the same */
+const today = (l: Location) => {
+  const now = l.modernName?.replace(" (traditional)", ", by tradition");
+  return now && !now.startsWith(l.name) ? `Today ${now}` : now;
+};
+const doubt = (l: Location) => (l.site === "debated" ? "site debated" : l.site === "unknown" ? "site unknown" : "");
+/** Places that matter in more periods come first, so they win when names would overlap. */
+const byWeight = (list: Location[]) => [...list].sort((a, b) => b.periods.length - a.periods.length);
+/** "The Upper Room" stands under U. */
+const byName = (l: Location) => l.name.replace(/^(The|A) /, "");
+const placeLine = (l: Location) => {
+  const [now, unsure] = [today(l), doubt(l)];
+  if (!now) return unsure ? unsure[0].toUpperCase() + unsure.slice(1) : "";
+  return unsure ? `${now}, ${unsure}` : now;
+};
+
+function journeyFocus(journey: Journey): Focus {
+  const points = journey.stops.flatMap((s) => {
+    const goal = s.toward && LOCATION_BY_ID.get(s.toward);
+    const places = [LOCATION_BY_ID.get(s.at)!, ...(goal ? [goal] : [])];
+    return [...places.map((p): [number, number] => [p.lon, p.lat]), ...(s.via ?? [])];
+  });
+  const [wide, high] = [0, 1].map(
+    (axis) => Math.max(...points.map((p) => p[axis])) - Math.min(...points.map((p) => p[axis])),
+  );
+  const span = Math.hypot(wide, high);
+  // A journey through one city needs its plan. All others stay far enough out to see the
+  // lands around them, as long as two neighboring stops can still be told apart.
+  return { points, zoom: span < 0.08 ? 40 : Math.min(1.2, Math.max(0.5, 0.45 / span)) };
+}
+
+const sameChapter = (w: WalkthroughStop, refs: Reference[]) =>
+  refs.some((r) => r.book === w.passage.book && r.chapter === w.passage.chapter);
+/** Walkthrough events told in these passages, at this place or at one the Bible doesn't name */
+const walkthroughAt = (place: string, refs: Reference[]) =>
+  WALKTHROUGH.filter((w) => sameChapter(w, refs) && (!w.locationId || w.locationId === place));
 
 export function Atlas() {
   const [tab, setTab] = useState<Tab>("places");
   const [period, setPeriod] = useState<Period | "">("");
   const [query, setQuery] = useState("");
-  const [place, setPlace] = useState<Location | null>(null);
   const [journey, setJourney] = useState<Journey | null>(null);
-  const [focus, setFocus] = useState<Focus>(LAND);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [details, setDetails] = useState(false);
   const [layers, setLayers] = useMapLayers();
   const map = useRef<MapHandle>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
 
-  // /atlas?place=corinth and /atlas?journey=paul-2
+  // /atlas?place=corinth, /atlas?journey=paul-2&stop=5 and /atlas?event=babel
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const asked = LOCATION_BY_ID.get(q.get("place") ?? "");
     const way = JOURNEYS.find((j) => j.id === q.get("journey"));
-    if (way) showJourney(way);
-    if (asked) showPlace(asked);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const [place, event] = [q.get("place") ?? "", q.get("event") ?? ""];
+    if (way) {
+      const stop = q.has("stop") ? Number(q.get("stop")) - 1 : way.routeLocationIds.indexOf(place);
+      setTab("journeys");
+      setJourney(way);
+      setChosen(way.stops[stop] ? String(stop) : null);
+    } else if (LOCATION_BY_ID.has(place)) {
+      setChosen(place);
+    } else if (EVENTS.some((e) => e.id === event)) {
+      setTab("events");
+      setChosen(event);
+    }
   }, []);
 
-  const address = (at: Location | null, way: Journey | null) => {
-    const q = new URLSearchParams();
-    if (way) q.set("journey", way.id);
-    if (at) q.set("place", at.id);
-    history.replaceState(history.state, "", window.location.pathname + (q.size ? `?${q}` : ""));
-    panel.current?.scrollTo({ top: 0 });
-    if (window.innerWidth < 1024) window.scrollTo({ top: 0 });
-  };
-  const showPlace = (at: Location) => {
-    setPlace(at);
-    setFocus(near(at));
-    setJourney((way) => {
-      const keep = way?.routeLocationIds.includes(at.id) ? way : null;
-      address(at, keep);
-      return keep;
-    });
-  };
-  const showJourney = (way: Journey) => {
-    setJourney(way);
-    setPlace(null);
-    setTab("journeys");
-    setPeriod("");
-    setFocus(around(way.routeLocationIds.map((id) => LOCATION_BY_ID.get(id)!)));
-    address(null, way);
-  };
-  const back = () => {
-    if (place && journey) return showJourney(journey);
-    setPlace(null);
-    setJourney(null);
-    address(null, null);
-  };
-  const choosePeriod = (p: Period | "") => {
-    setPeriod(p);
-    setPlace(null);
-    setJourney(null);
-    address(null, null);
-    setFocus(p ? around(LOCATIONS.filter((l) => l.periods.includes(p))) : LAND);
-  };
-
-  const route = useMemo(() => journey?.routeLocationIds.map((id) => LOCATION_BY_ID.get(id)!), [journey]);
-  const shown = useMemo(
-    // Places that matter in more periods come first, so they win when names would overlap.
-    () =>
-      (journey
-        ? [...new Set(route)]
-        : LOCATIONS.filter((l) => !period || l.periods.includes(period) || l === place)
-      ).sort((a, b) => b.periods.length - a.periods.length),
-    [journey, route, period, place],
-  );
-
   const q = query.trim().toLowerCase();
-  const places = LOCATIONS.filter(
-    (l) =>
-      (!period || l.periods.includes(period)) && (!q || `${l.name} ${l.modernName ?? ""}`.toLowerCase().includes(q)),
-  ).sort((a, b) => a.name.localeCompare(b.name));
-  const journeys = JOURNEYS.filter(
-    (j) => (!period || j.period === period) && (!q || `${j.name} ${j.description}`.toLowerCase().includes(q)),
+  const { places, journeys, events } = useMemo(() => {
+    const has = (...text: Array<string | undefined>) => !q || text.join(" ").toLowerCase().includes(q);
+    return {
+      places: LOCATIONS.filter((l) => (!period || l.periods.includes(period)) && has(l.name, l.modernName)).sort(
+        (a, b) => byName(a).localeCompare(byName(b)),
+      ),
+      journeys: JOURNEYS.filter(
+        (j) =>
+          (!period || j.period === period) &&
+          has(j.name, j.description, ...j.routeLocationIds.map((id) => LOCATION_BY_ID.get(id)!.name)),
+      ),
+      events: EVENTS.filter(
+        (e) =>
+          (!period || (e.year >= PERIOD_DATES[period].from && e.year <= PERIOD_DATES[period].to)) &&
+          has(e.name, e.description, LOCATION_BY_ID.get(e.locationId!)!.name),
+      ),
+    };
+  }, [q, period]);
+
+  const items = useMemo((): Item[] => {
+    if (journey)
+      return journey.stops.map((s, i) => {
+        const place = LOCATION_BY_ID.get(s.at)!;
+        return { id: String(i), place, title: place.name, line: s.text, stop: i };
+      });
+    if (tab === "events")
+      return events.map((event) => {
+        const place = LOCATION_BY_ID.get(event.locationId!)!;
+        return { id: event.id, place, title: event.name, line: `${yearLabel(event.year)}, ${place.name}`, event };
+      });
+    return tab === "places" ? places.map((l) => ({ id: l.id, place: l, title: l.name, line: placeLine(l) })) : [];
+  }, [journey, tab, events, places]);
+  const at = items.findIndex((i) => i.id === chosen);
+  const item = at < 0 ? null : items[at];
+
+  const choose = useCallback(
+    (id: string | null) => {
+      setChosen(id);
+      setDetails(false);
+      const to = new URLSearchParams();
+      if (journey) {
+        to.set("journey", journey.id);
+        if (id) to.set("stop", String(Number(id) + 1));
+      } else if (id) to.set(tab === "events" ? "event" : "place", id);
+      history.replaceState(history.state, "", window.location.pathname + (to.size ? `?${to}` : ""));
+    },
+    [journey, tab],
   );
-  const events = EVENTS.filter((e) => {
-    const at = LOCATION_BY_ID.get(e.locationId!)!;
-    const inPeriod = !period || (e.year >= PERIOD_DATES[period].from && e.year <= PERIOD_DATES[period].to);
-    return inPeriod && (!q || `${e.name} ${e.description} ${at.name}`.toLowerCase().includes(q));
-  });
+  const open = (next: { tab: Tab; journey?: Journey | null; chosen?: string | null; period?: Period | "" }) => {
+    setTab(next.tab);
+    setJourney(next.journey ?? null);
+    setChosen(next.chosen ?? null);
+    setDetails(false);
+    if (next.period !== undefined) setPeriod(next.period);
+    const to = new URLSearchParams();
+    if (next.journey) to.set("journey", next.journey.id);
+    else if (next.chosen) to.set(next.tab === "events" ? "event" : "place", next.chosen);
+    history.replaceState(history.state, "", window.location.pathname + (to.size ? `?${to}` : ""));
+    panel.current?.scrollTo({ top: 0 });
+  };
+  const step = useCallback(
+    (by: 1 | -1) => {
+      const to = at < 0 ? items[0] : items[at + by];
+      if (to) choose(to.id);
+    },
+    [at, items, choose],
+  );
+  const closeDetails = () => {
+    setDetails(false);
+    requestAnimationFrame(() => more.current?.focus());
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && details && !document.querySelector("dialog[open]")) return closeDetails();
+      if (!steppingKey(e)) return;
+      if (e.key === "ArrowRight") step(1);
+      else if (e.key === "ArrowLeft") step(-1);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [step, details]);
+
+  // The list follows the map
+  useEffect(() => {
+    if (details) {
+      panel.current?.scrollTo({ top: 0 });
+      panel.current?.querySelector<HTMLElement>("[data-back]")?.focus({ preventScroll: true });
+    } else if (chosen) reveal(panel.current?.querySelector("[data-current]"), panel.current);
+  }, [chosen, details]);
+
+  const route = useMemo((): MapRoute | undefined => {
+    if (!journey) return;
+    const place = (id: string) => LOCATION_BY_ID.get(id)!;
+    return {
+      hub: journey.hub,
+      at: at < 0 ? undefined : at,
+      stops: journey.stops.map((s) => ({
+        place: place(s.at),
+        // The way to a place never reached belongs to that place, not to the leg before it.
+        via: s.toward ? undefined : s.via,
+        toward: s.toward ? { place: place(s.toward), via: s.via } : undefined,
+      })),
+    };
+  }, [journey, at]);
+  const shown = useMemo(() => {
+    if (journey) return [];
+    if (tab === "events") return [...new Set(events.map((e) => LOCATION_BY_ID.get(e.locationId!)!))];
+    // A search names all it finds, however far out the map is.
+    if (q && tab === "places")
+      return places.map((p) => ({ ...p, rank: Math.min(p.rank, places.length < 40 ? 1 : 3) }));
+    return byWeight(places);
+  }, [journey, tab, events, places, q]);
+  const focus = useMemo((): Focus => {
+    if (journey) return journeyFocus(journey);
+    if (!period) return WORLD;
+    return { points: LOCATIONS.filter((l) => l.periods.includes(period)).map((l) => [l.lon, l.lat]), zoom: 0.3 };
+  }, [journey, period]);
+
+  const onMap = (id: string) => {
+    // A place with several visits or events shows the next one with each click.
+    const here = items.map((i, n) => ({ ...i, n })).filter((i) => i.place.id === id);
+    const next = here.find((i) => i.n > at) ?? here[0];
+    if (next) return choose(next.id);
+    if (journey) return;
+    open({ tab: "places", chosen: id, period: "" });
+    setQuery("");
+  };
+
   const count = { places: places.length, journeys: journeys.length, events: events.length };
+  const following = items[at < 0 ? 0 : at + 1];
+  const noun = journey ? "stop" : tab === "events" ? "event" : "place";
 
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-57px)] lg:min-h-[560px] lg:flex-row-reverse">
-      <div className="relative h-[52dvh] min-h-[300px] border-b lg:h-auto lg:flex-1 lg:border-0">
-        <BibleMap
-          ref={map}
-          label="Map of the lands of the Bible. Drag or use the arrow keys to move, plus and minus to zoom."
-          places={shown}
-          selected={place?.id}
-          onSelect={(id) => showPlace(LOCATION_BY_ID.get(id)!)}
-          route={route}
-          focus={focus}
-          layers={layers}
-        />
-        <MapControls map={map} layers={layers} onChange={setLayers} />
+    <div className="atlas flex flex-col lg:h-[calc(100dvh-57px)] lg:min-h-[560px] lg:flex-row-reverse">
+      <div className="atlas-map">
+        <div className="relative min-h-0 flex-1">
+          <BibleMap
+            ref={map}
+            label="Map of the lands of the Bible. Drag or use the arrow keys to move, plus and minus to zoom."
+            places={shown}
+            selected={item?.place.id}
+            onSelect={onMap}
+            route={route}
+            focus={focus}
+            ping={item?.place}
+            tip={
+              item && (
+                <>
+                  <p className="map-tip-title serif">
+                    {item.stop !== undefined && <span className="num">{item.stop + 1}. </span>}
+                    {item.title}
+                  </p>
+                  {item.line && <p className="map-tip-line">{item.line}</p>}
+                  <button ref={more} className="map-tip-more" aria-expanded={details} onClick={() => setDetails(true)}>
+                    More
+                  </button>
+                </>
+              )
+            }
+            layers={layers}
+          />
+          <MapControls map={map} layers={layers} onChange={setLayers} />
+        </div>
+        <div className="atlas-bar">
+          {items.length > 0 && (item || journey) ? (
+            <>
+              <button className="btn" onClick={() => step(-1)} disabled={at <= 0} aria-label={`Previous ${noun}`}>
+                <Chevron back />
+                <span className="max-sm:hidden">Previous</span>
+              </button>
+              <p className="num dim whitespace-nowrap" aria-live="polite">
+                {item ? (
+                  <>
+                    {at + 1} of {items.length}
+                    <span className="sr-only">
+                      : {item.title}. {item.line}
+                    </span>
+                  </>
+                ) : (
+                  `${items.length} stops`
+                )}
+              </p>
+              <button className="btn btn-main step-next" onClick={() => step(1)} disabled={!following}>
+                <span className="truncate">
+                  {following ? `${item ? "Next" : "Start"}: ${following.title}` : `Last ${noun}`}
+                </span>
+                {following && <Chevron />}
+              </button>
+            </>
+          ) : (
+            <p className="small dim">
+              {tab === "journeys"
+                ? "Pick a journey from the list."
+                : `Pick ${tab === "events" ? "an event" : "a place"} on the map or in the list.`}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div
-        ref={panel}
-        className="overflow-y-auto border-[var(--ink)] px-5 pb-10 pt-5 lg:w-[23.5rem] lg:shrink-0 lg:border-r"
-      >
-        {place || journey ? (
+      <div ref={panel} className="atlas-panel">
+        {details && item ? (
           <>
-            <button className="link mb-3 min-h-[40px]" onClick={back}>
-              {place && journey
-                ? journey.name
-                : tab === "places"
-                  ? "All places"
-                  : tab === "journeys"
-                    ? "All journeys"
-                    : "All events"}
+            <button data-back className="link mb-3 min-h-[40px]" onClick={closeDetails}>
+              Back to {journey ? journey.name : tab === "events" ? "the events" : "the places"}
             </button>
-            {place ? (
-              <PlaceEntry place={place} onJourney={showJourney} current={journey} />
-            ) : (
-              <JourneyEntry journey={journey!} onPlace={showPlace} />
-            )}
+            <Details item={item} journey={journey} onJourney={(j) => open({ tab: "journeys", journey: j })} />
+          </>
+        ) : journey ? (
+          <>
+            <button className="link mb-3 min-h-[40px]" onClick={() => open({ tab: "journeys" })}>
+              All journeys
+            </button>
+            <JourneyEntry journey={journey} items={items} at={at} onChoose={choose} onMore={() => setDetails(true)} />
           </>
         ) : (
           <>
@@ -175,7 +340,7 @@ export function Atlas() {
               <Pick
                 label="Period"
                 value={period}
-                onChange={choosePeriod}
+                onChange={(p) => open({ tab, period: p })}
                 options={[["", "All"], ...PERIODS.map((p) => [p, PERIOD_NAME[p]] as const)]}
               />
               <div className="min-w-0 flex-1 [&_input]:!w-full">
@@ -190,42 +355,52 @@ export function Atlas() {
             )}
             <div role="tablist" aria-label="Lists" className="choices mt-3 border-b">
               {TABS.map(([id, name]) => (
-                <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+                <button key={id} role="tab" aria-selected={tab === id} onClick={() => open({ tab: id })}>
                   {name} <span className="num faint">{count[id]}</span>
                 </button>
               ))}
             </div>
             <div role="tabpanel">
-              <ul>
-                {tab === "places" &&
-                  places.map((l) => <Row key={l.id} title={l.name} note={l.modernName} onClick={() => showPlace(l)} />)}
-                {tab === "journeys" &&
-                  journeys.map((j) => (
+              {tab === "journeys" ? (
+                PERIODS.map((p) => [p, journeys.filter((j) => j.period === p)] as const)
+                  .filter(([, list]) => list.length)
+                  .map(([p, list]) => (
+                    <section key={p}>
+                      <h2 className="mt-5 text-[1.2rem] italic">{PERIOD_NAME[p]}</h2>
+                      <ul>
+                        {list.map((j) => (
+                          <Row
+                            key={j.id}
+                            title={j.name}
+                            note={`${j.dateLabel.replace("–", " to ")}, ${j.stops.length} stops`}
+                            onClick={() => open({ tab: "journeys", journey: j })}
+                          />
+                        ))}
+                      </ul>
+                    </section>
+                  ))
+              ) : (
+                <ul>
+                  {items.map((i) => (
                     <Row
-                      key={j.id}
-                      title={j.name}
-                      note={j.dateLabel.replace("–", " to ")}
-                      onClick={() => showJourney(j)}
+                      key={i.id}
+                      title={i.title}
+                      note={i.event ? i.line : [i.place.modernName, doubt(i.place)].filter(Boolean).join(", ")}
+                      current={i === item}
+                      onClick={() => choose(i.id)}
+                      onMore={() => setDetails(true)}
                     />
                   ))}
-                {tab === "events" &&
-                  events.map((e) => (
-                    <Row
-                      key={e.id}
-                      title={e.name}
-                      note={`${yearLabel(e.year)}, ${LOCATION_BY_ID.get(e.locationId!)!.name}`}
-                      onClick={() => showPlace(LOCATION_BY_ID.get(e.locationId!)!)}
-                    />
-                  ))}
-                {!count[tab] && (
-                  <li className="py-4">
-                    Nothing here{q ? ` for “${query}”` : " from this period"}.{" "}
-                    <button className="link" onClick={() => (setQuery(""), choosePeriod(""))}>
-                      Show all
-                    </button>
-                  </li>
-                )}
-              </ul>
+                </ul>
+              )}
+              {!count[tab] && (
+                <p className="py-4">
+                  Nothing here{q ? ` for “${query}”` : " from this period"}.{" "}
+                  <button className="link" onClick={() => (setQuery(""), open({ tab, period: "" }))}>
+                    Show all
+                  </button>
+                </p>
+              )}
             </div>
           </>
         )}
@@ -234,47 +409,210 @@ export function Atlas() {
   );
 }
 
-function Row({ title, note, onClick }: { title: string; note?: string; onClick: () => void }) {
+function Row({
+  title,
+  note,
+  current,
+  onClick,
+  onMore,
+}: {
+  title: string;
+  note?: string;
+  current?: boolean;
+  onClick: () => void;
+  onMore?: () => void;
+}) {
   return (
-    <li className="border-b">
-      <button className="block w-full py-2.5 text-left hover:text-[var(--red)]" onClick={onClick}>
+    <li className="atlas-row" data-current={current || undefined}>
+      <button className="atlas-row-main" aria-current={current || undefined} onClick={onClick}>
         {title}
         {note && <span className="small dim block">{note}</span>}
       </button>
+      {current && onMore && (
+        <button className="atlas-row-more" onClick={onMore} aria-label={`More about ${title}`}>
+          More
+        </button>
+      )}
     </li>
   );
 }
 
-function PlaceEntry({
-  place,
-  onJourney,
-  current,
+function JourneyEntry({
+  journey,
+  items,
+  at,
+  onChoose,
+  onMore,
 }: {
-  place: Location;
-  onJourney: (j: Journey) => void;
-  current: Journey | null;
+  journey: Journey;
+  items: Item[];
+  at: number;
+  onChoose: (id: string) => void;
+  onMore: () => void;
 }) {
-  const events = EVENTS.filter((e) => e.locationId === place.id);
-  const journeys = JOURNEYS.filter((j) => j !== current && j.routeLocationIds.includes(place.id));
+  const first = journey.stops.flatMap((s) => walkthroughAt(s.at, s.passages))[0];
   return (
     <article>
-      <h1 className="text-[1.9rem]">{place.name}</h1>
-      {place.modernName && <p className="dim">Today {place.modernName.replace(" (traditional)", ", by tradition")}</p>}
+      <h1 className="text-[1.9rem]">{journey.name}</h1>
+      <p className="dim">{journey.dateLabel.replace("–", " to ")}</p>
+      <p className="mt-3">{journey.description}</p>
+      <ol className="stops mt-4">
+        {items.map((i, n) => (
+          <li key={i.id} data-current={n === at || undefined} data-passed={n < at || undefined}>
+            <button
+              className="stops-main"
+              aria-current={n === at ? "step" : undefined}
+              onClick={() => onChoose(i.id)}
+            >
+              <span className="stops-number num" aria-hidden="true">
+                {n + 1}
+              </span>
+              <span>
+                <span className="stops-name">{i.title}</span>
+                <span className="small dim block">{i.line}</span>
+              </span>
+            </button>
+            {n === at && (
+              <button className="atlas-row-more" onClick={onMore} aria-label={`More about ${i.title}`}>
+                More
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+      <p className="small dim mt-4">
+        {journey.hub
+          ? "The lines join the places that traded with the first one. They are not the exact routes."
+          : "The lines show the order of the stops, not the exact roads."}
+      </p>
+      <details className="mt-4">
+        <summary className="atlas-summary">All passages</summary>
+        <ul>
+          {journey.stops.map((s, n) => (
+            <li key={n} className="flex gap-3 border-t py-1.5">
+              <span className="num faint w-6 shrink-0 py-1">{n + 1}</span>
+              <span>
+                <Passages refs={s.passages} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <Elsewhere walkthrough={first ? [first] : []} />
+    </article>
+  );
+}
+
+function Passages({ refs }: { refs: Reference[] }) {
+  return refs.map((p, i) => (
+    <span key={i}>
+      {i > 0 && ", "}
+      <Link href={readHref(p)} className="link inline-block py-1">
+        {refLabel(p)}
+      </Link>
+    </span>
+  ));
+}
+
+function Elsewhere({ walkthrough }: { walkthrough: WalkthroughStop[] }) {
+  return (
+    <>
+      <h2 className="mt-6 text-[1.2rem]">See also</h2>
+      <ul>
+        {walkthrough.map((w) => (
+          <li key={w.id}>
+            <Link href={`/walkthrough#${w.id}`} className="link inline-block py-1.5">
+              {w.title} in the walkthrough
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link href="/timeline" className="link inline-block py-1.5">
+            The timeline
+          </Link>
+        </li>
+      </ul>
+    </>
+  );
+}
+
+const SITE: Record<Location["site"], string> = {
+  known: "The site is well established.",
+  likely: "This is most likely the right site, but not certain.",
+  debated: "The site is debated.",
+  unknown: "Nobody knows where this was. The mark is only a guess.",
+};
+const AREA: Record<Location["site"], string> = {
+  known: "The mark is near the middle.",
+  likely: "The mark is near the middle. Its borders are not certain.",
+  debated: "Where it lay is debated.",
+  unknown: "Nobody knows where it lay. The mark is only a guess.",
+};
+
+function Details({
+  item,
+  journey,
+  onJourney,
+}: {
+  item: Item;
+  journey: Journey | null;
+  onJourney: (j: Journey) => void;
+}) {
+  const { place, event, stop } = item;
+  const events = EVENTS.filter((e) => e.locationId === place.id && e !== event);
+  const journeys = JOURNEYS.filter((j) => j !== journey && j.routeLocationIds.includes(place.id));
+  const told = event ? [{ ...event.passage, verse: event.passage.verseStart }] : [];
+  const passages = stop === undefined ? told : journey!.stops[stop].passages;
+  const walkthrough = [
+    ...new Set([
+      ...walkthroughAt(place.id, passages),
+      ...(stop === undefined && !event ? WALKTHROUGH.filter((w) => w.locationId === place.id) : []),
+    ]),
+  ];
+  const area = place.kind === "region" || place.kind === "water";
+  const dates = place.dateRange;
+  const periods = place.periods
+    .map((p) => PERIOD_NAME[p].toLowerCase().replace("new testament", "New Testament").replace("exodus", "the Exodus"))
+    .join(", ");
+  return (
+    <article>
+      {event && (
+        <div className="mb-6 border-b pb-5">
+          <h1 className="text-[1.9rem]">{event.name}</h1>
+          <p className="dim num">{yearLabel(event.year)}</p>
+          <p className="mt-3">{event.description}</p>
+          <p className="mt-2">
+            <Passages refs={told} />
+          </p>
+        </div>
+      )}
+      {stop !== undefined && (
+        <div className="mb-6 border-b pb-5">
+          <p className="dim num">
+            Stop {stop + 1} of {journey!.stops.length}
+          </p>
+          <p className="serif mt-1 text-[1.35rem] leading-snug">{item.line}</p>
+          <p className="mt-2">
+            <Passages refs={passages} />
+          </p>
+        </div>
+      )}
+      {event || stop !== undefined ? (
+        <h2 className="text-[1.6rem]">{place.name}</h2>
+      ) : (
+        <h1 className="text-[1.9rem]">{place.name}</h1>
+      )}
+      {place.modernName && <p className="dim">{today(place)}</p>}
       <p className="mt-3">{place.description}</p>
       <p className="small dim mt-2">
-        In the Bible:{" "}
-        {place.dateRange.from === place.dateRange.to
-          ? yearLabel(place.dateRange.from)
-          : yearSpan(place.dateRange.from, place.dateRange.to)}
-        ,{" "}
-        {place.periods
-          .map((p) =>
-            PERIOD_NAME[p].toLowerCase().replace("new testament", "New Testament").replace("exodus", "the Exodus"),
-          )
-          .join(", ")}
-        .
+        {(area ? AREA : SITE)[place.site]} {place.siteNote}
       </p>
-      <h2 className="mt-6 text-[1.2rem]">Passages</h2>
+      <p className="small dim mt-2">
+        In the Bible:{" "}
+        {dates && (dates.from === dates.to ? `${yearLabel(dates.from)}, ` : `${yearSpan(dates.from, dates.to)}, `)}
+        {periods}.
+      </p>
+      <h2 className="mt-6 text-[1.2rem]">{event || stop !== undefined ? "More passages" : "Passages"}</h2>
       <ul>
         {place.passages.map((p, i) => (
           <li key={i}>
@@ -286,7 +624,7 @@ function PlaceEntry({
       </ul>
       {events.length > 0 && (
         <>
-          <h2 className="mb-1 mt-6 text-[1.2rem]">What happened here</h2>
+          <h2 className="mb-1 mt-6 text-[1.2rem]">{event ? "What else happened here" : "What happened here"}</h2>
           <ul>
             {events.map((e) => (
               <li key={e.id} className="border-t py-2.5">
@@ -302,11 +640,11 @@ function PlaceEntry({
       )}
       {journeys.length > 0 && (
         <>
-          <h2 className="mt-6 text-[1.2rem]">Journeys through here</h2>
+          <h2 className="mt-6 text-[1.2rem]">{journey ? "Other journeys through here" : "Journeys through here"}</h2>
           <ul>
             {journeys.map((j) => (
               <li key={j.id}>
-                <button className="link min-h-[36px] text-left" onClick={() => onJourney(j)}>
+                <button className="link min-h-[40px] text-left" onClick={() => onJourney(j)}>
                   {j.name}
                 </button>
               </li>
@@ -314,47 +652,7 @@ function PlaceEntry({
           </ul>
         </>
       )}
-    </article>
-  );
-}
-
-function JourneyEntry({ journey, onPlace }: { journey: Journey; onPlace: (l: Location) => void }) {
-  return (
-    <article>
-      <h1 className="text-[1.9rem]">{journey.name}</h1>
-      <p className="dim">{journey.dateLabel.replace("–", " to ")}</p>
-      <p className="mt-3">{journey.description}</p>
-      <h2 className="mt-6 text-[1.2rem]">The way</h2>
-      <ol className="route mt-1">
-        {journey.routeLocationIds.map((id, i) => {
-          const at = LOCATION_BY_ID.get(id)!;
-          return (
-            <li key={i}>
-              <button className="min-h-[36px] text-left hover:text-[var(--red)]" onClick={() => onPlace(at)}>
-                {at.name}
-              </button>
-            </li>
-          );
-        })}
-      </ol>
-      <h2 className="mt-6 text-[1.2rem]">Passages</h2>
-      <ul>
-        {journey.keyPassages.map((p) => {
-          const ref = parseReference(p.ref);
-          return (
-            <li key={p.ref} className="py-1.5">
-              {ref ? (
-                <Link href={readHref(ref)} className="link">
-                  {p.ref}
-                </Link>
-              ) : (
-                p.ref
-              )}{" "}
-              <span className="dim">{p.label}</span>
-            </li>
-          );
-        })}
-      </ul>
+      <Elsewhere walkthrough={walkthrough} />
     </article>
   );
 }

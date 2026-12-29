@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { LOCATION_BY_ID } from "@/lib/data/locations";
-import { ERA_ORDER, WALKTHROUGH, type WalkthroughEra, type WalkthroughStop } from "@/lib/data/walkthrough";
+import "@/app/atlas.css";
+import { type Location, LOCATION_BY_ID } from "@/lib/data/locations";
+import { ERA_ORDER, WALKTHROUGH, type WalkthroughEra } from "@/lib/data/walkthrough";
 import { getJson, useJson } from "@/lib/use-json";
 import { parseReference, readHref, refLabel } from "@/lib/reference";
 import { yearLabel } from "@/lib/year";
-import { BibleMap, type Focus, type MapHandle, type MapPlace } from "./BibleMap";
+import { BibleMap, type Focus, type MapHandle, type MapRoute } from "./BibleMap";
 import { MapControls, useMapLayers } from "./MapControls";
+import { Chevron, smoothly, steppingKey } from "./steps";
 
 const PACES = [
   ["Slow", 14000],
@@ -16,41 +18,92 @@ const PACES = [
   ["Fast", 5000],
 ] as const;
 const LAST = WALKTHROUGH.length - 1;
-const NO_PLACE = "somewhere";
+/** Verses shown before the reader asks for the rest */
+const FIRST_VERSES = 6;
 
 type Loaded = { verses: Array<{ verse: number; text: string }> };
 
-function placeOf(stop: WalkthroughStop): MapPlace {
-  const at = LOCATION_BY_ID.get(stop.locationId ?? "");
-  if (at) return at;
-  const [lon, lat] = stop.fallbackLonLat!;
-  return { id: NO_PLACE, name: stop.title, lon, lat };
+/** The stops that have a place, with their number in the whole walkthrough */
+const PLACED = WALKTHROUGH.flatMap((s, index) => {
+  const place = LOCATION_BY_ID.get(s.locationId ?? "");
+  return place ? [{ index, place }] : [];
+});
+const PLACES = [...new Set(PLACED.map((p) => p.place))];
+
+/**
+ * One view for each part of the story, always wide enough to see where in the
+ * Bible lands it plays. The map keeps still from stop to stop and moves when
+ * the story does.
+ */
+const frame = (west: number, south: number, east: number, north: number): Focus => ({
+  points: [
+    [west, south],
+    [east, north],
+  ],
+});
+const NEAR_EAST = frame(29.8, 29.4, 48, 39.5);
+const EGYPT = frame(30, 28.2, 37.5, 33);
+const CANAAN = frame(33, 30.4, 37.6, 33.8);
+const MEDITERRANEAN = frame(11.5, 31, 37.5, 42);
+const FRAMES: Record<WalkthroughEra, Focus> = {
+  Primeval: NEAR_EAST,
+  Patriarchs: NEAR_EAST,
+  "Egypt & Exodus": EGYPT,
+  Conquest: CANAAN,
+  Judges: CANAAN,
+  "United Kingdom": CANAAN,
+  "Divided Kingdom": CANAAN,
+  Exile: NEAR_EAST,
+  Return: NEAR_EAST,
+  Intertestamental: CANAAN,
+  Christ: CANAAN,
+  Church: MEDITERRANEAN,
+};
+
+/** A line of the text, to stand in quotation marks: speech inside it gets single ones. */
+function quoted(line: string) {
+  const speech = line.startsWith("“") && line.indexOf("”") === line.length - 1 ? line.slice(1, -1) : line;
+  return speech.replace(/[,;]$/, "").replaceAll("“", "‘").replaceAll("”", "’");
 }
+
+const today = (at: Location) =>
+  at.modernName && !at.modernName.startsWith(at.name) ? `Today ${at.modernName.replace(" (traditional)", "")}` : "";
 
 export function Walkthrough() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [pace, setPace] = useState<number>(9000);
-  const [era, setEra] = useState<WalkthroughEra | "">("");
+  const [reading, setReading] = useState(false);
+  const [all, setAll] = useState(false);
   const [layers, setLayers] = useMapLayers();
   const map = useRef<MapHandle>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const passage = useRef<HTMLDivElement>(null);
+  const way = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLElement>(null);
 
   const stop = WALKTHROUGH[index];
-  const place = useMemo(() => placeOf(stop), [stop]);
-  const mapPlaces = useMemo(() => (place.id === NO_PLACE ? [] : [place]), [place]);
-  const focus = useMemo<Focus>(
-    () => ({ points: [[place.lon, place.lat]], zoom: place.id === NO_PLACE ? 0.1 : 0.2 }),
-    [place],
-  );
-  const known = LOCATION_BY_ID.get(stop.locationId ?? "");
+  const next = WALKTHROUGH[index + 1];
+  const place = LOCATION_BY_ID.get(stop.locationId ?? "");
   const highlightAt = parseReference(stop.highlightRef);
-  const { data, failed, retry } = useJson<Loaded>(`/api/walkthrough/${stop.id}`);
+  const chapter = { book: stop.passage.book, chapter: stop.passage.chapter };
+  const { data, failed, retry } = useJson<Loaded>(reading ? `/api/walkthrough/${stop.id}` : null);
+  const verses = data?.verses ?? [];
+  const rest = verses.length - FIRST_VERSES;
+
+  const route = useMemo((): MapRoute => {
+    const at = PLACED.findIndex((p) => p.index === index);
+    return {
+      trail: true,
+      // Between two marks while the place of an event is not known
+      at: at >= 0 ? at : PLACED.filter((p) => p.index < index).length - 0.5,
+      stops: PLACED.map((p) => ({ place: p.place, number: p.index + 1 })),
+    };
+  }, [index]);
 
   const go = useCallback((i: number) => {
     const to = Math.max(0, Math.min(LAST, i));
     setIndex(to);
+    setReading(false);
+    setAll(false);
     history.replaceState(history.state, "", `#${WALKTHROUGH[to].id}`);
   }, []);
 
@@ -65,10 +118,21 @@ export function Walkthrough() {
     return () => window.removeEventListener("hashchange", read);
   }, []);
 
+  // The current stop stands near the left, so that what comes next is in view.
+  const placed = useRef(false);
   useEffect(() => {
-    passage.current?.scrollTo({ top: 0 });
-    strip.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });
-    if (index < LAST) getJson(`/api/walkthrough/${WALKTHROUGH[index + 1].id}`).catch(() => {});
+    const line = way.current;
+    const here = line?.querySelector<HTMLElement>("li[data-current]");
+    if (line && here) {
+      const left = here.getBoundingClientRect().left - line.getBoundingClientRect().left + line.scrollLeft;
+      line.scrollTo({ left: left - line.clientWidth * 0.22, behavior: placed.current ? smoothly() : "auto" });
+      placed.current = true;
+    }
+    text.current?.scrollTo({ top: 0 });
+    // On a phone the page scrolls instead of the text, and the new event starts at the top.
+    if (text.current && getComputedStyle(text.current).overflowY !== "auto") window.scrollTo({ top: 0 });
+    // Ready before the reader asks for it
+    getJson(`/api/walkthrough/${WALKTHROUGH[index].id}`).catch(() => {});
   }, [index]);
 
   useEffect(() => {
@@ -83,17 +147,9 @@ export function Walkthrough() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement;
-      if (
-        /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        document.querySelector("dialog[open]")
-      )
-        return;
+      if (!steppingKey(e)) return;
       // Space already presses the button or link that has the focus.
-      if (e.key === " " && /^(BUTTON|A)$/.test(el.tagName)) return;
+      if (e.key === " " && /^(BUTTON|A|SUMMARY)$/.test((e.target as HTMLElement).tagName)) return;
       if (e.key === "ArrowRight" || e.key === "j" || e.key === " ") {
         e.preventDefault();
         go(index + 1);
@@ -106,54 +162,93 @@ export function Walkthrough() {
     return () => window.removeEventListener("keydown", onKey);
   }, [index, go]);
 
+  // The focus goes along when the arrow keys are used on the line of stops.
+  useEffect(() => {
+    if (way.current?.contains(document.activeElement))
+      way.current.querySelector<HTMLElement>("[aria-current]")?.focus({ preventScroll: true });
+  }, [index]);
+
+  /** A click on the map goes to the nearest event at that place, onwards first. */
+  const onMap = (id: string) => {
+    const here = PLACED.filter((p) => p.place.id === id).map((p) => p.index);
+    const to = here.find((i) => i > index) ?? here[here.length - 1];
+    if (to !== undefined) go(to);
+  };
+
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-57px)] lg:min-h-[620px]">
+    <div className="walk" data-playing={playing || undefined}>
       <h1 className="sr-only">Walkthrough: the Bible in the order it happened</h1>
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="relative h-[34dvh] min-h-[230px] border-b lg:h-auto lg:flex-1 lg:border-0">
+      <div className="walk-top">
+        <div className="walk-map">
           <BibleMap
             ref={map}
-            label={`Map, showing ${known ? known.name : "no exact place"}`}
-            places={mapPlaces}
-            selected={place.id}
-            focus={focus}
+            label={`Map, showing ${place ? place.name : "no exact place"}`}
+            places={PLACES}
+            selected={place?.id}
+            onSelect={onMap}
+            route={route}
+            focus={FRAMES[stop.era]}
+            ping={place}
+            tip={
+              place && (
+                <>
+                  <p className="map-tip-title serif">{place.name}</p>
+                  {today(place) && <p className="map-tip-line">{today(place)}</p>}
+                </>
+              )
+            }
             layers={layers}
           />
           <MapControls map={map} layers={layers} onChange={setLayers} />
+          {!place && <p className="walk-note">{stop.placeNote ?? "Nobody knows the place of this event."}</p>}
         </div>
 
-        <section
-          aria-live={playing ? "off" : "polite"}
-          className="flex min-h-0 flex-col border-[var(--ink)] lg:w-[27rem] lg:shrink-0 lg:border-l"
-        >
-          <div ref={passage} className="flex-1 overflow-y-auto px-5 pb-6 pt-5 sm:px-6">
-            <p className="dim">
-              {yearLabel(stop.year)}, {known ? `${known.name}` : "place unknown"}
-              {known?.modernName && !known.modernName.startsWith(known.name) && (
-                <span className="faint"> (today {known.modernName.split(",")[0]})</span>
-              )}
-            </p>
-            <h2 className="mt-1 text-[2rem]">{stop.title}</h2>
-            <p className="mt-2">{stop.summary}</p>
-            <blockquote className="serif red mt-5 text-[1.45rem] leading-[1.4]">
-              “{stop.highlight.replace(/^[“‘]|[”’]$/g, "").replace(/[,;]$/, "")}”{" "}
-              {highlightAt && (
-                <Link
-                  href={readHref(highlightAt)}
-                  className="link small whitespace-nowrap font-[family-name:var(--sans)]"
-                >
+        <section ref={text} aria-live={playing ? "off" : "polite"} className="walk-text">
+          <p className="dim flex justify-between gap-4">
+            <span>
+              {yearLabel(stop.year)}
+              {place && `, ${place.name}`}
+            </span>
+            <span className="num shrink-0 lg:hidden">
+              {index + 1} of {LAST + 1}
+            </span>
+          </p>
+          <h2 className="mt-1 text-[1.9rem]">{stop.title}</h2>
+          <p className="mt-2">{stop.summary}</p>
+          {place && stop.placeNote && <p className="small dim mt-2">{stop.placeNote}</p>}
+          <blockquote className="walk-key">
+            “{quoted(stop.highlight)}”
+            {highlightAt && (
+              <cite>
+                <Link href={readHref(highlightAt)} className="link inline-block py-1">
                   {stop.highlightRef}
                 </Link>
-              )}
-            </blockquote>
-            <div className="serif mt-5 border-t pt-4 text-[1.1rem] leading-[1.6]">
+              </cite>
+            )}
+          </blockquote>
+
+          <button className="btn mt-5" aria-expanded={reading} onClick={() => setReading(!reading)}>
+            {reading ? "Close the passage" : "Read the passage"}
+          </button>
+          {reading && (
+            <div className="walk-verses">
               {data ? (
-                data.verses.map((v) => (
-                  <span key={v.verse}>
-                    <sup className="vn num">{v.verse}</sup>
-                    {v.text}{" "}
-                  </span>
-                ))
+                <>
+                  {verses.slice(0, all || rest < 3 ? undefined : FIRST_VERSES).map((v) => (
+                    <p key={v.verse}>
+                      <sup className="vn num">{v.verse}</sup>
+                      {v.text}
+                    </p>
+                  ))}
+                  {!all && rest >= 3 && (
+                    <button
+                      className="link mt-2 min-h-[40px] font-[family-name:var(--sans)] text-base"
+                      onClick={() => setAll(true)}
+                    >
+                      Show {rest} more verses
+                    </button>
+                  )}
+                </>
               ) : failed ? (
                 <span className="font-[family-name:var(--sans)] text-base">
                   The passage didn’t load.{" "}
@@ -165,76 +260,114 @@ export function Walkthrough() {
                 <span className="faint">Loading</span>
               )}
             </div>
-            <p className="mt-4">
-              <Link href={readHref({ ...stop.passage, verse: stop.passage.verseStart })} className="link py-2">
-                Read all of {refLabel({ book: stop.passage.book, chapter: stop.passage.chapter })}
+          )}
+          <ul className="mt-4">
+            <li>
+              <Link
+                href={readHref({ ...stop.passage, verse: stop.passage.verseStart })}
+                className="link inline-block py-2"
+              >
+                Read all of {refLabel(chapter)}
               </Link>
-            </p>
-          </div>
-          <div className="flex items-center gap-2 border-t bg-[var(--paper)] px-5 py-3 max-lg:sticky max-lg:bottom-0 sm:px-6">
-            <button className="btn" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous event">
-              ‹
-            </button>
-            <button className="btn btn-main min-w-[5.25rem]" onClick={() => setPlaying(!playing)}>
-              {playing ? "Pause" : "Play"}
-            </button>
-            <button className="btn" onClick={() => go(index + 1)} disabled={index === LAST} aria-label="Next event">
-              ›
-            </button>
-            <select aria-label="Pace" value={pace} onChange={(e) => setPace(Number(e.target.value))} className="h-10">
-              {PACES.map(([name, ms]) => (
-                <option key={ms} value={ms}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <span className="num dim ml-auto whitespace-nowrap">
-              {index + 1} of {LAST + 1}
-            </span>
-          </div>
+            </li>
+            {place && (
+              <li>
+                <Link href={`/atlas?place=${place.id}`} className="link inline-block py-2">
+                  {place.name} in the atlas
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link href="/timeline" className="link inline-block py-2">
+                The timeline
+              </Link>
+            </li>
+          </ul>
         </section>
       </div>
 
-      <div className="flex items-stretch border-t border-[var(--ink)]">
-        <label className="shrink-0 self-center px-3 max-sm:hidden">
-          <span className="sr-only">Show only</span>
-          <select
-            value={era}
-            onChange={(e) => setEra(e.target.value as WalkthroughEra | "")}
-            className="h-10 max-w-[10rem]"
+      <div className="walk-foot">
+        <div className="walk-controls">
+          <button className="btn" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous event">
+            <Chevron back />
+            <span className="max-lg:hidden">Previous</span>
+          </button>
+          <button
+            className="btn"
+            onClick={() => (index === LAST && !playing ? (go(0), setPlaying(true)) : setPlaying(!playing))}
+            aria-label={playing ? "Pause" : "Play"}
           >
-            <option value="">All periods</option>
-            {ERA_ORDER.map((name) => (
+            <svg width="13" height="14" viewBox="0 0 13 14" aria-hidden="true">
+              <path d={playing ? "M1 1h4v12H1zM8 1h4v12H8z" : "M1.5 1v12L12 7z"} fill="currentColor" />
+            </svg>
+            <span className="max-lg:hidden">{playing ? "Pause" : "Play"}</span>
+          </button>
+          <select
+            aria-label="Speed"
+            className="walk-speed"
+            value={pace}
+            onChange={(e) => setPace(Number(e.target.value))}
+          >
+            {PACES.map(([name, ms]) => (
+              <option key={ms} value={ms}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Go to a period"
+            value={stop.era}
+            onChange={(e) => go(WALKTHROUGH.findIndex((s) => s.era === e.target.value))}
+            className="max-lg:hidden"
+          >
+            {ERA_ORDER.filter((name) => WALKTHROUGH.some((s) => s.era === name)).map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
-        </label>
-        <div ref={strip} className="flex flex-1 overflow-x-auto">
-          {ERA_ORDER.filter((name) => !era || era === name).map((name) => (
-            <div key={name} className="shrink-0 border-l">
-              <button
-                className={`serif block h-10 w-full lg:h-8 whitespace-nowrap px-2.5 text-left italic hover:text-[var(--red)] ${stop.era === name ? "red" : ""}`}
-                onClick={() => go(WALKTHROUGH.findIndex((s) => s.era === name))}
-              >
-                {name}
-              </button>
-              <ol className="flex">
-                {WALKTHROUGH.map((s, i) =>
-                  s.era === name ? (
-                    <li key={s.id}>
+          <p className="num whitespace-nowrap text-center max-lg:hidden">
+            {index + 1} of {LAST + 1}
+          </p>
+          {next ? (
+            <button className="btn btn-main step-next" onClick={() => go(index + 1)}>
+              <span className="line-clamp-2">Next: {next.title}</span>
+              <Chevron />
+            </button>
+          ) : (
+            <button className="btn btn-main step-next" onClick={() => go(0)}>
+              Back to the start
+            </button>
+          )}
+        </div>
+        <div ref={way} className="way" role="group" aria-label="All events in order">
+          {ERA_ORDER.map((name) => {
+            const stops = WALKTHROUGH.map((s, i) => ({ ...s, i })).filter((s) => s.era === name);
+            if (!stops.length) return null;
+            return (
+              <section key={name} className="way-era" data-current={stop.era === name || undefined}>
+                <h2>{name}</h2>
+                <ol>
+                  {stops.map(({ i, ...s }) => (
+                    <li
+                      key={s.id}
+                      data-passed={i < index || undefined}
+                      data-current={i === index || undefined}
+                      data-next={i === index + 1 || undefined}
+                    >
                       <button
                         onClick={() => go(i)}
+                        tabIndex={i === index ? 0 : -1}
                         aria-current={i === index ? "step" : undefined}
-                        className="small block h-10 whitespace-nowrap border-t px-2.5 hover:text-[var(--red)] aria-[current]:border-[var(--ink)] aria-[current]:bg-[var(--ink)] aria-[current]:text-[var(--paper)]"
                       >
-                        {s.title}
+                        <span className="way-number num">{i + 1}</span>
+                        <span className="way-title">{s.title}</span>
+                        <span className="way-year num">{yearLabel(s.year)}</span>
                       </button>
                     </li>
-                  ) : null,
-                )}
-              </ol>
-            </div>
-          ))}
+                  ))}
+                </ol>
+              </section>
+            );
+          })}
         </div>
       </div>
     </div>
