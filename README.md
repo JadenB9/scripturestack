@@ -12,8 +12,9 @@ A Bible to read, search and study, at
 - **Atlas, walkthrough, timeline, calendar**: 50 places, 12 journeys, 64 events
   in order, and the Hebrew feasts with this year's dates.
 - **Study pages**: prophecies and where they are taken up, five manuscripts,
-  cross-references between books, word counts, book profiles, and how seven New
-  Testament writers differ.
+  word counts, book profiles, and how seven New Testament writers differ.
+- **Cross-references** as one long wall: the 1,189 chapters in a row, an arc
+  between every two that refer to each other, and threads to follow through it.
 
 There are no accounts. Notes, highlights and settings stay in the browser, and
 can be exported and imported on the Notes page.

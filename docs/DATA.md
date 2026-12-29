@@ -8,7 +8,8 @@ are only needed to change it. Each one says at the top which downloads it wants.
 | `data/text/{BSB,KJV,ASV,WEB,YLT}` | `build-text.mjs` | [Berean Bible](https://berean.bible) and [eBible.org](https://ebible.org). Public domain (the KJV outside the United Kingdom) |
 | `data/words` | `build-study.mjs` | Berean translation tables, public domain |
 | `data/lexicon` | `build-study.mjs` | Strong's dictionaries (1890) prepared by [Open Scriptures](https://github.com/openscriptures/strongs), CC BY-SA. Shortened and joined with counts from the Berean tables. **These files are CC BY-SA too** |
-| `data/xrefs`, `public/references` | `build-references.mjs` | [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY. Every reference that readers did not vote down, as of the date in `about.json`, and how often chapters point to each other |
+| `data/xrefs`, `public/references/*.bin`, `*.json` | `build-references.mjs` | [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY. Every reference with at least one vote, as of the date in `about.json`, and how often chapters point to each other |
+| `public/references/books` | by hand | One picture for each book, from Wikimedia Commons. `src/lib/data/book-pictures.ts` has the author, page and license of each |
 | `data/commentary` | `build-commentary.mjs` | Matthew Henry (early 1700s, shortened), Jamieson, Fausset and Brown (1871), Spurgeon (1869 to 1885), public domain, from [CrossWire](https://www.crosswire.org/sword/modules/) |
 | `data/search/verses.i8`, `passages.*` | `build-search.ts` | Vectors of the BSB, made with the model below |
 | `data/search/map.json` | `build-passage-map.ts` | The passage vectors laid out on a plane |

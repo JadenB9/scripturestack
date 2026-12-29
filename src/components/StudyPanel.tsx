@@ -290,6 +290,14 @@ function References(props: Props) {
           <p className="serif mt-0.5 text-[1.05rem] leading-normal">{r.text}</p>
         </li>
       ))}
+      <li>
+        <Link
+          href={`/graph?verse=${encodeURIComponent(`${props.book} ${props.chapter}:${props.range.from}`)}`}
+          className="link"
+        >
+          See them on the wall
+        </Link>
+      </li>
     </ul>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * Hebrew/Greek words per verse, the Strong's dictionary and cross-references.
+ * Hebrew/Greek words per verse and the Strong's dictionary.
  *
  *   node scripts/build-study.mjs <folder>
  *
@@ -7,8 +7,6 @@
  *   bsb-official/bsb_tables.tsv   https://bereanbible.com/bsb_tables.tsv (public domain)
  *   strongs/strongs-{greek,hebrew}-dictionary.js
  *       https://github.com/openscriptures/strongs (CC BY-SA; James Strong, 1890)
- *   xrefs/cross_references.txt
- *       https://www.openbible.info/labs/cross-references/ (CC BY)
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -155,58 +153,3 @@ for (const [letter, file] of [
   const unknown = [...uses.keys()].filter((k) => k[0] === letter && !entries[k.slice(1)]);
   if (unknown.length) console.log("  not in the dictionary:", unknown.length, unknown.slice(0, 10).join(" "));
 }
-
-// --- cross-references ----------------------------------------------------------
-
-// OSIS book ids in Bible order
-const OSIS =
-  "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1John 2John 3John Jude Rev".split(
-    " ",
-  );
-const osis = new Map(OSIS.map((n, i) => [n, i]));
-const parse = (s) => {
-  const [b, c, v] = s.split(".");
-  return [osis.get(b), Number(c), Number(v)];
-};
-const refs = BOOK_CODES.map(() => []);
-let kept = 0;
-const pairs = new Map(); // book-to-book totals, for the graph
-for (const line of readFileSync(join(root, "xrefs/cross_references.txt"), "utf8").split(/\r?\n/).slice(1)) {
-  const [from, to, votes] = line.split("\t");
-  if (!to || Number(votes) < 1) continue;
-  const [b, c, v] = parse(from);
-  const [start, end] = to.split("-").map(parse);
-  const verse = ((refs[b][c - 1] ??= {})[v] ??= []);
-  verse.push([
-    ...start,
-    end && end[0] === start[0] ? end[1] : 0,
-    end && end[0] === start[0] ? end[2] : 0,
-    Number(votes),
-  ]);
-  if (b !== start[0]) {
-    const key = [b, start[0]].sort((x, y) => x - y).join("-");
-    pairs.set(key, (pairs.get(key) ?? 0) + 1);
-  }
-}
-mkdirSync("data/xrefs", { recursive: true });
-let xsize = 0;
-refs.forEach((chapters, b) => {
-  const out = Array.from(chapters, (ch) => ch ?? {});
-  for (const ch of out) {
-    for (const v of Object.keys(ch)) {
-      ch[v] = ch[v]
-        .sort((x, y) => y[5] - x[5])
-        .slice(0, 10)
-        .map((r) => (r[3] ? r : [r[0], r[1], r[2], 0, 0, r[5]]));
-      kept += ch[v].length;
-    }
-  }
-  const json = JSON.stringify(out);
-  xsize += json.length;
-  writeFileSync(`data/xrefs/${BOOK_CODES[b]}.json`, json);
-});
-writeFileSync(
-  "data/xrefs/books.json",
-  JSON.stringify([...pairs].map(([k, n]) => [...k.split("-").map(Number), n]).sort((a, b) => b[2] - a[2])),
-);
-console.log(`${kept} cross-references kept, ${(xsize / 1e6).toFixed(1)} MB`);
