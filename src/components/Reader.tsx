@@ -253,7 +253,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
             <TranslationSelect value={translation} onChange={setTranslation} className="h-(--tap) max-sm:hidden" />
             <div ref={aaRef} className="relative">
               <button
-                className="btn serif min-w-(--tap) !px-2.5"
+                className="btn serif pointer-coarse:min-w-(--tap) !px-2.5"
                 aria-expanded={aaOpen}
                 aria-label="Reading settings"
                 onClick={() => setAaOpen(!aaOpen)}

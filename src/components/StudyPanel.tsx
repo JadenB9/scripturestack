@@ -58,7 +58,7 @@ export function StudyPanel(props: Props) {
   return (
     <aside
       aria-label="Study panel"
-      className="study no-print fixed inset-x-0 bottom-0 z-20 flex max-h-[62dvh] flex-col border-t border-[var(--ink)] bg-[var(--paper)] beside:sticky beside:top-[53px] beside:h-[calc(100dvh-53px)] beside:max-h-none beside:w-[340px] beside:shrink-0 beside:border-l beside:border-t-0 beside:border-[var(--rule-2)] lg:w-[400px]"
+      className="study no-print fixed inset-x-0 bottom-0 z-20 flex max-h-[62dvh] flex-col border-t border-[var(--ink)] bg-[var(--paper)] beside:sticky beside:top-[53px] beside:h-[calc(100dvh-53px)] beside:max-h-none beside:w-[340px] beside:shrink-0 beside:border-l beside:border-t-0 beside:border-[var(--rule-2)] lg:!w-[400px]"
     >
       <div className="study-head flex shrink-0 items-center gap-1 px-4 pt-2">
         <h2 className="mr-auto text-[1.35rem]">{label}</h2>
@@ -90,7 +90,7 @@ export function StudyPanel(props: Props) {
       <div
         role="tablist"
         aria-label="Study"
-        className="choices small shrink-0 !gap-x-3.5 overflow-x-auto border-b px-4 stacked:flex-nowrap"
+        className="choices small shrink-0 !gap-x-3.5 overflow-x-auto border-b px-4 max-lg:flex-nowrap"
       >
         {tabs.map(([id, text]) => (
           <button key={id} role="tab" aria-selected={shown === id} onClick={() => setTab(id)}>
