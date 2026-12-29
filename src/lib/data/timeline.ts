@@ -124,7 +124,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
   {
     id: "enoch",
     name: "Enoch walks with God",
-    year: -3300,
+    year: -3017,
     epochId: "patriarchs",
     importance: 1,
     passage: { book: "Genesis", chapter: 5, verseStart: 24 },
