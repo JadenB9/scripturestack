@@ -283,6 +283,7 @@ main:has(.wall) ~ footer {
   font-size: 0.75rem;
   line-height: 1.05;
   text-align: left;
+  white-space: pre;
   color: var(--ink-2);
   writing-mode: vertical-rl;
   text-orientation: sideways;

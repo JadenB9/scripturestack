@@ -15,7 +15,9 @@ self.onmessage = ({ data }: MessageEvent<{ file: ArrayBuffer } | Piece>) => {
   }
   const { id, x, width, scale, look } = data;
   const canvas = new OffscreenCanvas(Math.ceil(width * scale), Math.ceil(look.height * scale));
-  const ctx = canvas.getContext("2d");
+  // This keeps the drawing on this thread. The graphics card would be faster at
+  // it, but the whole page would stand still for as long as it takes.
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!arcs || !ctx) return;
   ctx.scale(scale, scale);
   drawArcs(ctx, arcs, look, x, width);

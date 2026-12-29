@@ -8,6 +8,7 @@ import { BOOKS, GENRE_COLORS } from "@/lib/data/books";
 import { refLabel } from "@/lib/reference";
 import { type Arcs, arcAt, arcsOf, atLeast, placeCards, type Side } from "@/lib/wall";
 import { type Colors, drawLit, drawNames, type Lit } from "./draw";
+import { fitTitle } from "./fit-title";
 import type { Painter } from "./painter";
 
 export const PAD = 12;
@@ -69,7 +70,7 @@ export const WallChart = forwardRef<WallHandle, Props>(function WallChart(props,
   const low = size.height < 340;
   const mode = low && unit >= PICTURES_FROM ? "labels" : low ? "kinds" : unit >= PICTURES_FROM ? "pictures" : unit * CHAPTERS >= BOOKS.length * NAME ? "names" : "kinds";
   const showTitles = unit >= 19 && size.height > 560;
-  const titleBand = showTitles ? Math.min(132, Math.round(size.height * 0.17)) : 0;
+  const titleBand = showTitles ? Math.min(136, Math.round(size.height * 0.19)) : 0;
   const cardBand = mode === "pictures" ? (size.height > 520 ? 176 : 132) : mode === "names" ? 138 : 26;
   const height = Math.max(90, size.height - STRIP - titleBand - cardBand);
 
@@ -472,7 +473,7 @@ export const WallChart = forwardRef<WallHandle, Props>(function WallChart(props,
                     onBlur={leave}
                   >
                     <b style={{ height: STRIP }}>{number ? n : ""}</b>
-                    {showTitles && <span style={{ height: titleBand }}>{titles[c]}</span>}
+                    {showTitles && <span style={{ height: titleBand }}>{fitTitle(titles[c], titleBand - 14, unit >= 26 ? 2 : 1)}</span>}
                   </button>
                 );
               })}
