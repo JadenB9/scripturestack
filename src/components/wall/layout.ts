@@ -59,7 +59,9 @@ export type PlaceOptions = {
 /** Pictures big enough for their importance, close to their year, never on top of each other. */
 export function place(items: Item[], { ppy, rows, start, room, narrow }: PlaceOptions): Placed[] {
   if (!rows) return [];
-  let beam: State[] = [{ cost: 0, pole: -1e9, until: Array(rows).fill(-1e9), prev: null, pick: null, last: -1 }];
+  // Nothing stands to the left of the first year, where the title is.
+  const edge = start - 6;
+  let beam: State[] = [{ cost: 0, pole: edge - POLE, until: Array(rows).fill(edge), prev: null, pick: null, last: -1 }];
   for (const it of items) {
     const x = start + it.at * ppy;
     const next: State[] = [];
@@ -99,7 +101,7 @@ export function place(items: Item[], { ppy, rows, start, room, narrow }: PlaceOp
   }
   const out: Placed[] = [];
   for (let s: State | null = beam[0]; s?.pick; s = s.prev) out.push(s.pick);
-  return settle(out.reverse());
+  return settle(out.reverse(), edge);
 }
 
 function sizeCost(rank: number, span: number, rows: number) {
@@ -110,7 +112,7 @@ function sizeCost(rank: number, span: number, rows: number) {
 }
 
 /** Slide the pictures as close to their years as the rows allow, all together. */
-function settle(cards: Placed[]) {
+function settle(cards: Placed[], edge: number) {
   type Rule = { a: number; b: number; d: number; pull: number };
   const rules: Rule[] = [];
   for (let b = 1; b < cards.length; b++) {
@@ -136,6 +138,7 @@ function settle(cards: Placed[]) {
       p[r.b] += step;
       worst = Math.max(worst, Math.abs(step));
     }
+    for (let i = 0; i < p.length && p[i] < edge + 400; i++) p[i] = Math.max(p[i], edge);
     if (worst < 0.02) break;
   }
   for (const r of rules) p[r.b] = Math.max(p[r.b], p[r.a] + r.d);

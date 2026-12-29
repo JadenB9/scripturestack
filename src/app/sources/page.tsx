@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PictureCredits } from "@/components/wall/PictureCredits";
 import { COMMENTARIES } from "@/lib/commentary";
 
 export const metadata: Metadata = {
@@ -113,6 +114,7 @@ export default function SourcesPage() {
       />
       <Table title="Words, references and maps" rows={STUDY} />
       <Table title="Search and type" rows={SITE} />
+      <PictureCredits />
       <section className="prose max-w-[42rem]">
         <h2 className="h2">What the site adds</h2>
         <p>

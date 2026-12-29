@@ -8,8 +8,8 @@ export const EXTRAS: Record<string, Extra> = {
   creation: {
     sure: "traditional",
     rank: 3,
-    text: "James Ussher, Archbishop of Armagh, added up the ages in Genesis and the reigns of the kings and came to 4004 BC. Other counts of the same numbers give other years: the Jewish calendar begins in 3761 BC. The chart starts here because the site has always used Ussher's years for Genesis.",
-    refs: ["Genesis 2:1-3", "Psalm 33:6", "John 1:1-3"],
+    text: "Other counts of the same numbers give other years: the Jewish calendar begins in 3761 BC. The chart starts here because the site has always used Ussher's years for Genesis.",
+    refs: ["Genesis 1:1-31", "Genesis 2:1-3", "Psalm 33:6", "John 1:1-3"],
     wiki: "Ussher chronology",
   },
   fall: {
@@ -121,7 +121,7 @@ export const EXTRAS: Record<string, Extra> = {
   exodus: {
     sure: "debated",
     rank: 3,
-    text: "1 Kings 6:1 counts 480 years from here to Solomon's temple, which gives 1446 BC. The city of Rameses in Exodus 1:11 points many historians to about 1260 BC, under Ramesses II, and some doubt a single exodus. The chart uses the first date, as the site does.",
+    text: "Counting 480 years back from Solomon's temple gives 1446 BC. The city of Rameses in Exodus 1:11 points others to about 1260 BC, under Ramesses II, and some doubt a single exodus. The chart uses the first date, as the site does.",
     refs: ["Exodus 12:31-42", "1 Kings 6:1"],
     wiki: "The Exodus",
   },

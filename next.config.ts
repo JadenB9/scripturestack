@@ -52,7 +52,14 @@ const nextConfig: NextConfig = {
     "/lexicon/**": ["data/lexicon/**", "data/text/BSB/**"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The pictures of the timeline change rarely, and one visit shows many of them.
+      {
+        source: "/timeline/:size(s|l)/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
+      },
+    ];
   },
 };
 

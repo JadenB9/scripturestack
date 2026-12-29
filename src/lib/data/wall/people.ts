@@ -144,7 +144,6 @@ export const LINES: Line[] = [
   L("ruler", "herod", "Herod the Great", -37, -4, "King of Judea by the favor of Rome.", ["Matthew 2:1"]),
   L("ruler", "herod-antipas", "Herod Antipas", -4, 39, "Herod's son, ruler of Galilee. He has John the Baptist killed and mocks Jesus.", ["Mark 6:14-29", "Luke 23:6-12"]),
   L("ruler", "agrippa-1", "Herod Agrippa I", 41, 44, "Herod's grandson, king of all Judea for three years.", ["Acts 12:1-23"]),
-  L("ruler", "agrippa-2", "Herod Agrippa II", 50, 93, "The last of the Herods. Paul speaks before him. The year of his death is uncertain.", ["Acts 25:13", "Acts 26:28"], true),
 
   // New Testament and church
   L("church", "john-baptist", "John the Baptist", -5, 29, "He prepares the way.", ["Luke 1:13-17"], true),
@@ -219,8 +218,7 @@ export const LINES: Line[] = [
   L("book", "b-chronicles", "Chronicles, Ezra, Nehemiah, Esther, Malachi", -450, -400, "The last books of the Old Testament in the traditional count.", ["Nehemiah 12:22"], true),
   L("book", "b-septuagint", "The Septuagint, in Greek", -250, -130, "The first translation of the Hebrew Bible.", undefined, true),
   L("book", "b-paul", "Paul's letters", 49, 66, "First Thessalonians or Galatians is the oldest. Seven letters are accepted by nearly all scholars; the others are debated.", ["1 Thessalonians 5:27", "2 Peter 3:15-16"], true),
-  L("book", "b-gospels", "Mark, Matthew, Luke, Acts", 60, 85, "Mark is usually thought to be the oldest, from the 60s or about 70. Some date all four before 65, others later.", ["Luke 1:1-4"], true),
-  L("book", "b-hebrews", "Hebrews, James, Peter, Jude", 62, 90, "The traditional dates are in the 60s, and James perhaps in the 40s; many scholars put some of them later.", ["Hebrews 1:1-2"], true),
+  L("book", "b-gospels", "Mark, Matthew, Luke, Acts, Hebrews, other letters", 60, 90, "Mark is usually thought to be the oldest Gospel, from the 60s or about 70. Some date all of these books before 70 and James in the 40s, others put several later.", ["Luke 1:1-4", "Hebrews 1:1-2"], true),
   L("book", "b-john", "John, his letters, Revelation", 85, 96, "The last writings of the New Testament on the usual dating.", ["John 20:30-31", "Revelation 1:9-11"], true),
   L("book", "b-vulgate", "The Latin Vulgate", 382, 405, "Jerome's translation."),
   L("book", "b-kjv", "King James Version", 1604, 1611, "Planned at Hampton Court in January 1604 and printed in 1611."),

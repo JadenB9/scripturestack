@@ -16,10 +16,16 @@ are only needed to change it. Each one says at the top which downloads it wants.
 | `src/lib/map/base.json`, `relief.webp` | `build-map.mjs` | [Natural Earth](https://www.naturalearthdata.com), public domain |
 | `src/lib/data/author-*.json` | `build-style.ts` | Counted from the BSB |
 | `src/lib/data/daily-verses.json` | `build-daily.ts` | A list of verses for the front page, text from the BSB |
+| `public/timeline` | `timeline-picture.mjs`, one picture at a time | [Wikimedia Commons](https://commons.wikimedia.org). Public domain, CC0, CC BY and CC BY-SA. `src/lib/data/wall/pictures.json` has the title, maker, year, license and page of each one, and `/sources` lists them. **The pictures under CC BY-SA stay under it** |
 | `src/fonts`, `data/og` | download, cut down to Latin and Greek | Gentium Book Plus (served as "Stack Serif", because the licence reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
 
 The other files in `src/lib/data` (places, journeys, events, prophecies,
-manuscripts, feasts) are written by hand. `quotes.test.ts` checks that every Bible
+manuscripts, feasts) are written by hand. So is the timeline, in
+`src/lib/data/wall`: `bible.ts`, `church.ts` and `world-*.ts` hold the events,
+`people.ts` the lives, reigns and books, and `rivers.ts` how much land each empire
+held at which time. The events of `timeline.ts` are part of it, and
+`bible-known.ts` adds to them. An event needs an id, a year, a band, a name, a text,
+a note on how sure the date is, and a picture; `wall.test.ts` says what is missing. `quotes.test.ts` checks that every Bible
 quotation in them matches the BSB, and that every reference exists.
 
 ## Changing the text of the BSB

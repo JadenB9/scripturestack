@@ -229,7 +229,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
       drag.current = null;
       document.body.classList.remove("wall-dragging");
       if (d?.moved) {
-        if (Math.abs(d.v) > 0.15 && performance.now() - d.t < 60) glide(view.current!.scrollLeft + d.v * 320);
+        if (Math.abs(d.v) > 0.15 && performance.now() - d.t < 60) glide(view.current!.scrollLeft + Math.max(-2.5, Math.min(2.5, d.v)) * 260);
         // The click that ends a drag is not a click on a picture.
         const eat = (ev: MouseEvent) => {
           ev.stopPropagation();
@@ -260,7 +260,12 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
       waiting = 0;
       strip.current?.move(el.scrollLeft);
       setLeft((was) => (Math.abs(el.scrollLeft - was) > 320 ? el.scrollLeft : was));
-      if (el.scrollLeft > 240) setHint(false);
+      if (el.scrollLeft > 240) {
+        setHint(false);
+        try {
+          localStorage.setItem("wall-hint", "seen");
+        } catch {}
+      }
     };
     const onScroll = () => {
       if (!waiting) waiting = requestAnimationFrame(seen);
@@ -324,7 +329,6 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     let known = false;
     try {
       known = localStorage.getItem("wall-hint") === "seen";
-      localStorage.setItem("wall-hint", "seen");
     } catch {}
     setHint(!known);
     const get = () =>

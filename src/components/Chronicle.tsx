@@ -210,7 +210,7 @@ function Scale() {
                 stroke="var(--rule-2)"
                 className="group-hover:fill-[var(--red-wash)]"
               />
-              {width > 60 && (
+              {width > (p.id === "intertestamental" ? 60 : p.name.length * 7) && (
                 <text x={left + width / 2} y="62" textAnchor="middle" className="serif fill-[var(--ink)]" fontSize="14">
                   {p.id === "intertestamental" ? "Between" : p.name}
                 </text>
@@ -254,7 +254,7 @@ function Scale() {
         {[-4000, -3000, -2000, -1000, 1, 1000, 2000].map((y) => (
           <g key={y}>
             <path d={`M${x(y)} 82v5`} stroke="var(--ink-3)" />
-            <text x={x(y)} y="102" textAnchor={y === -4000 ? "start" : "middle"} fill="var(--ink-2)">
+            <text x={x(y)} y="102" textAnchor={y === -4000 ? "start" : y === 2000 ? "end" : "middle"} fill="var(--ink-2)">
               {yearLabel(y)}
             </text>
           </g>

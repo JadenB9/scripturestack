@@ -605,6 +605,12 @@ html.dark {
   color: var(--ink-2);
   white-space: nowrap;
 }
+.wall-strip span:last-of-type {
+  transform: translateX(-100%);
+  padding: 0 3px 0 0;
+  border-left: 0;
+  border-right: 1px solid var(--rule-2);
+}
 .wall-win {
   position: absolute;
   top: 1px;

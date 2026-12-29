@@ -34,8 +34,8 @@ export const PLACES_AND_TIMES: SitePage[] = [
   {
     label: "Timeline",
     href: "/timeline",
-    about: "Events, periods and covenants",
-    keywords: "epochs eras history covenants dates",
+    about: "The Bible and the world, year by year",
+    keywords: "epochs eras history covenants dates chart kings empires world events",
   },
   {
     label: "Hebrew calendar",

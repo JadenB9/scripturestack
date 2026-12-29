@@ -374,7 +374,7 @@ export const CHURCH_EVENTS: WallEvent[] = [
   },
   {
     id: "bede",
-    name: "Bede writes the history of the English church",
+    name: "Bede's history of the English church",
     year: 731,
     sure: "year",
     band: "church",
@@ -446,7 +446,7 @@ export const CHURCH_EVENTS: WallEvent[] = [
   },
   {
     id: "waldo",
-    name: "Waldo has the Gospels put into the people's language",
+    name: "The Gospels in the people's language",
     year: 1173,
     sure: "about",
     band: "church",
