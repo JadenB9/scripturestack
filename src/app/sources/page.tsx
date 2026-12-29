@@ -68,7 +68,7 @@ const STUDY: Source[] = [
   {
     name: "OpenBible.info Bible geocoding",
     what: "Where the places in the atlas lie, and how sure each site is",
-    licence: "CC BY 4.0. Some sites, names and notes are our own choice",
+    license: "CC BY 4.0. Some sites, names and notes are our own choice",
     href: "https://www.openbible.info/geo/",
   },
   {
