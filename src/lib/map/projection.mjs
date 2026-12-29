@@ -3,8 +3,8 @@
  * 0,0 in the north-west corner, 400 to a degree of longitude.
  */
 
-/** west, south, east, north */
-export const BOUNDS = [7, 22, 53, 46];
+/** west, south, east, north: from Tarshish in Spain to Susa, and from the Black Sea down to Sheba and Cush */
+export const BOUNDS = [-11, 12, 56, 47];
 
 const UNITS = 400;
 const mercator = (lat) => (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
