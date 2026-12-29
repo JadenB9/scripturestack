@@ -98,9 +98,13 @@ function loadMeaning(): Promise<Meaning> {
   return meaning;
 }
 
-const PASSAGE_WEIGHT = 0.35;
-const WORDS_WEIGHT = 0.15;
-const KNOWN_WEIGHT = 0.08;
+// Fitted on 30 questions and checked on 61 others. They belong to the model:
+// fit them again when it changes.
+const PASSAGE_WEIGHT = 0.5;
+const WORDS_WEIGHT = 0.062;
+const KNOWN_WEIGHT = 0.124;
+/** What a passage scores on average, for the verses that belong to none. */
+const NO_PASSAGE = 0.23;
 
 /** Takes the best, then the best that isn't nearly the same verse again (MMR). */
 function pickVaried(pool: number[], score: Float32Array, v: Vectors, limit: number): number[] {
@@ -116,8 +120,8 @@ function pickVaried(pool: number[], score: Float32Array, v: Vectors, limit: numb
     let best = 0;
     let bestValue = -Infinity;
     left.forEach((r, i) => {
-      // Two verses about one subject sit around 0.75; parallels are above 0.9.
-      const value = score[r] - 0.8 * Math.max(0, closest.get(r)! - 0.85);
+      // Two verses about one subject sit between 0.75 and 0.87; parallels are above 0.9.
+      const value = score[r] - 0.8 * Math.max(0, closest.get(r)! - 0.88);
       if (value > bestValue) {
         bestValue = value;
         best = i;
@@ -145,7 +149,7 @@ export async function search(query: string, limit: number, diversify: boolean): 
     const score = new Float32Array(verses.length);
     for (let r = 0; r < score.length; r++) {
       const p = m.passageOf[r];
-      score[r] = byVerse[r] + PASSAGE_WEIGHT * (p < 0 ? 0.4 : byPassage[p]) + (KNOWN_WEIGHT * m.known[r]) / 255;
+      score[r] = byVerse[r] + PASSAGE_WEIGHT * (p < 0 ? NO_PASSAGE : byPassage[p]) + (KNOWN_WEIGHT * m.known[r]) / 255;
     }
     for (const [r, s] of matched) score[r] += WORDS_WEIGHT * (s / top);
 

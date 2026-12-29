@@ -1,43 +1,46 @@
 import type { Metadata } from "next";
 import { COMMENTARIES } from "@/lib/commentary";
+import { BOOK_PICTURES } from "@/lib/data/book-pictures";
+import { BOOKS } from "@/lib/data/books";
+import about from "../../../data/xrefs/about.json";
 
 export const metadata: Metadata = {
   title: "Sources",
   description:
-    "Where the Bible texts, commentaries, dictionaries, maps and fonts on ScriptureStack come from, and their licences.",
+    "Where the Bible texts, commentaries, dictionaries, maps and fonts on ScriptureStack come from, and their licenses.",
 };
 
-type Source = { name: string; what: string; licence: string; href: string };
+type Source = { name: string; what: string; license: string; href: string };
 
 const TEXTS: Source[] = [
   {
     name: "Berean Standard Bible",
     what: "The text the site opens with, searches and quotes",
-    licence: "Public domain since 30 April 2023",
+    license: "Public domain since April 30, 2023",
     href: "https://berean.bible/licensing.htm",
   },
   {
     name: "King James Version",
     what: "The 1769 text",
-    licence: "Public domain outside the United Kingdom, where the Crown holds rights to print it",
+    license: "Public domain outside the United Kingdom, where the Crown holds rights to print it",
     href: "https://ebible.org/find/details.php?id=eng-kjv2006",
   },
   {
     name: "American Standard Version",
     what: "1901",
-    licence: "Public domain",
+    license: "Public domain",
     href: "https://ebible.org/find/details.php?id=eng-asv",
   },
   {
     name: "World English Bible",
-    what: "2020",
-    licence: "Public domain. The name is a trademark of eBible.org for the unchanged text",
+    what: "The Updated edition, which writes LORD for the name of God",
+    license: "Public domain. The name is a trademark of eBible.org for the unchanged text",
     href: "https://ebible.org/find/details.php?id=engwebp",
   },
   {
     name: "Young's Literal Translation",
     what: "1898",
-    licence: "Public domain",
+    license: "Public domain",
     href: "https://ebible.org/find/details.php?id=engylt",
   },
 ];
@@ -46,20 +49,20 @@ const STUDY: Source[] = [
   {
     name: "Berean translation tables",
     what: "The Hebrew and Greek words of each verse with their English",
-    licence: "Public domain",
+    license: "Public domain",
     href: "https://berean.bible/downloads.htm",
   },
   {
     name: "Strong's dictionaries",
     what: "James Strong, 1890, prepared by Open Scriptures",
-    licence:
-      "CC BY-SA. Shortened and joined with the counts from the Berean tables; the changed files are under the same licence",
+    license:
+      "CC BY-SA. Shortened and joined with the counts from the Berean tables; the changed files are under the same license",
     href: "https://github.com/openscriptures/strongs",
   },
   {
     name: "OpenBible.info cross-references",
-    what: "The references and how readers voted on them",
-    licence: "CC BY. The ten best for each verse are kept",
+    what: `${about.references.toLocaleString("en-US")} references and how readers voted on them, as of ${new Date(about.date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}`,
+    license: "CC BY. The ones without support are left out",
     href: "https://www.openbible.info/labs/cross-references/",
   },
   {
@@ -71,28 +74,28 @@ const STUDY: Source[] = [
   {
     name: "Natural Earth",
     what: "Coastlines, rivers, hills, borders and cities on the maps",
-    licence: "Public domain",
+    license: "Public domain",
     href: "https://www.naturalearthdata.com",
   },
 ];
 
 const SITE: Source[] = [
   {
-    name: "bge-small-en-v1.5",
-    what: "The small language model behind the search",
-    licence: "MIT, by BAAI. ONNX version by Xenova",
-    href: "https://huggingface.co/BAAI/bge-small-en-v1.5",
+    name: "mdbr-leaf-ir",
+    what: "The small language model behind the search, by MongoDB (2025)",
+    license: "Apache License 2.0",
+    href: "https://huggingface.co/MongoDB/mdbr-leaf-ir",
   },
   {
     name: "Gentium Book Plus",
-    what: "The reading typeface, by SIL. The site serves a smaller cut under another name, as the licence asks",
-    licence: "SIL Open Font License",
+    what: "The reading typeface, by SIL. The site serves a smaller cut under another name, as the license asks",
+    license: "SIL Open Font License",
     href: "https://software.sil.org/gentium/",
   },
   {
     name: "Atkinson Hyperlegible Next",
     what: "The typeface of the menus, by the Braille Institute",
-    licence: "SIL Open Font License",
+    license: "SIL Open Font License",
     href: "https://www.brailleinstitute.org/freefont/",
   },
 ];
@@ -113,12 +116,13 @@ export default function SourcesPage() {
         rows={COMMENTARIES.map((c) => ({
           name: c.author,
           what: `${c.work}, ${c.year}`,
-          licence: "Public domain",
+          license: "Public domain",
           href: c.source,
         }))}
       />
       <Table title="Words, references and maps" rows={STUDY} />
       <Table title="Search and type" rows={SITE} />
+      <BookPictures />
       <section className="prose max-w-[42rem]">
         <h2 className="h2">What the site adds</h2>
         <p>
@@ -142,6 +146,46 @@ export default function SourcesPage() {
   );
 }
 
+function BookPictures() {
+  return (
+    <section className="mb-10" id="pictures">
+      <h2 className="h2 mb-3">Pictures of the books</h2>
+      <p className="max-w-[42rem]">
+        The wall of cross-references has a picture for each of the 66 books: old art, manuscripts and photos of the
+        places. They come from Wikimedia Commons. Each link goes to the page of the picture there.
+      </p>
+      <details className="mt-3">
+        <summary className="link flex min-h-[40px] cursor-pointer items-center">Show all {BOOK_PICTURES.length}</summary>
+        <table className="table max-sm:block">
+          <tbody className="max-sm:block">
+            {BOOK_PICTURES.map((p, i) => (
+              <tr key={p.file} className="max-sm:block max-sm:border-b max-sm:py-2">
+                <td className="max-sm:block max-sm:!border-0 max-sm:!py-0 sm:w-[18%]">{BOOKS[i].name}</td>
+                <td className="max-sm:block max-sm:!border-0 max-sm:!py-0">
+                  <a href={p.page} className="link">
+                    {p.title}
+                  </a>
+                  , {p.author}, {p.year}
+                </td>
+                <td className="dim max-sm:block max-sm:!border-0 max-sm:!py-0 sm:w-[24%]">
+                  {p.licenseUrl ? (
+                    <a href={p.licenseUrl} className="link">
+                      {p.license}
+                    </a>
+                  ) : (
+                    p.license
+                  )}
+                  {p.cropped && ", cropped"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+  );
+}
+
 function Table({ title, rows }: { title: string; rows: Source[] }) {
   return (
     <section className="mb-10">
@@ -156,7 +200,7 @@ function Table({ title, rows }: { title: string; rows: Source[] }) {
                 </a>
               </td>
               <td className="max-sm:block max-sm:!border-0 max-sm:!py-0 sm:w-[37%]">{r.what}</td>
-              <td className="dim max-sm:block max-sm:!border-0 max-sm:!py-0">{r.licence}</td>
+              <td className="dim max-sm:block max-sm:!border-0 max-sm:!py-0">{r.license}</td>
             </tr>
           ))}
         </tbody>

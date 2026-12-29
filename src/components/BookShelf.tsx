@@ -80,11 +80,12 @@ export function BookShelf() {
           <h2 className="text-[1.9rem]">{picked.name}</h2>
           <p className="mt-1">{picked.theme}</p>
           <p className="small dim mt-3">
-            {about(picked)}
+            By tradition: {about(picked)}
             <br />
             {picked.chapters} {picked.chapters === 1 ? "chapter" : "chapters"}, {picked.verses.toLocaleString("en-US")}{" "}
             verses
           </p>
+          {picked.scholars && <p className="small dim mt-2">{picked.scholars}</p>}
         </div>
         <nav
           aria-label={`Chapters of ${picked.name}`}

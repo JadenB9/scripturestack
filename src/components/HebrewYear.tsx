@@ -134,7 +134,7 @@ export function HebrewYear() {
             ))}
             {HEBREW_MONTHS.flatMap((m) =>
               m.feasts.map((f) => {
-                const [x, y] = at(dayAngle(m.index, f.starts ?? 17), f.id === "firstfruits" ? 172 : 190);
+                const [x, y] = at(dayAngle(m.index, f.starts ?? 1), f.id === "firstfruits" ? 172 : 190);
                 return <Mark key={f.id} type={f.type} x={x} y={y} />;
               }),
             )}
@@ -222,7 +222,7 @@ export function HebrewYear() {
                   </button>
                 </td>
                 <td className="num">
-                  {date ? long(date) : now ? <span className="dim">Within Passover week</span> : ""}
+                  {date && long(date)}
                 </td>
                 <td className="dim max-sm:hidden">{feast.dayRange}</td>
                 <td className="dim max-md:hidden">{feast.leviticalReference}</td>
@@ -231,7 +231,7 @@ export function HebrewYear() {
           </tbody>
         </table>
         <p className="small dim mt-3">
-          Each begins at sundown the evening before. The minor fasts are shown on Sunday when their day is a Sabbath.
+          Each begins at sundown the evening before. A fast that would fall on a Sabbath is kept, and shown, on the Sunday. Only the Day of Atonement stays where it is.
         </p>
       </section>
 

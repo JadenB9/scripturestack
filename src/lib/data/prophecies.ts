@@ -42,7 +42,8 @@ export const PROPHECIES: Prophecy[] = [
     ntText: "For it is clear that our Lord descended from Judah, a tribe as to which Moses said nothing about priests.",
     status: "fulfilled",
     category: "Messianic",
-    notes: "Hebrews points out that Jesus came from the tribe of Judah, the tribe of the kings.",
+    notes:
+      "Hebrews points out that Jesus came from the tribe of Judah, the tribe of the kings. What Shiloh means is uncertain. Another translation is “until the one to whom tribute belongs.”",
   },
   {
     id: "prophet-like-moses",
@@ -81,7 +82,8 @@ export const PROPHECIES: Prophecy[] = [
       "All this took place to fulfill what the Lord had said through the prophet: “Behold, the virgin will be with child and will give birth to a son, and they will call Him Immanuel” (which means, “God with us”).",
     status: "fulfilled",
     category: "Messianic",
-    notes: "Matthew quotes Isaiah's sign in his account of the birth of Jesus.",
+    notes:
+      "Matthew quotes Isaiah's sign in his account of the birth of Jesus. The Hebrew word means a young woman, and the Greek translation Matthew follows says virgin. Many scholars think the sign was first about a child in the days of King Ahaz.",
   },
   {
     id: "bethlehem-birth",
@@ -108,7 +110,8 @@ export const PROPHECIES: Prophecy[] = [
       "He Himself bore our sins in His body on the tree, so that we might die to sin and live to righteousness. “By His stripes you are healed.”",
     status: "fulfilled",
     category: "Messianic",
-    notes: "The New Testament quotes this chapter again and again. Peter uses this verse about the cross.",
+    notes:
+      "The New Testament quotes this chapter again and again. Peter uses this verse about the cross. Most Jewish interpreters since the Middle Ages have read the Servant as the people of Israel.",
   },
   {
     id: "triumphal-entry",

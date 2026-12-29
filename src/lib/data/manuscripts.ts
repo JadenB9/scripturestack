@@ -17,7 +17,7 @@ export const MANUSCRIPTS: Manuscript[] = [
     name: "Dead Sea Scrolls",
     dateRange: "c. 250 BC to AD 68",
     description:
-      "More than 900 scrolls, most of them in fragments, found in caves near Qumran from 1947 on. About a quarter are books of the Hebrew Bible. The Great Isaiah Scroll has all 66 chapters and is about a thousand years older than the Leningrad Codex.",
+      "More than 900 scrolls, most of them in fragments, found in caves near Qumran from 1947 on. About a quarter are books of the Hebrew Bible. The Great Isaiah Scroll has all 66 chapters and is more than a thousand years older than the Leningrad Codex.",
     locationToday: "Mostly the Israel Museum and the Israel Antiquities Authority, Jerusalem",
     digitizationUrl: "https://www.deadseascrolls.org.il",
     language: "Hebrew, Aramaic and Greek",
@@ -44,12 +44,13 @@ export const MANUSCRIPTS: Manuscript[] = [
     locationToday: "Vatican Library",
     digitizationUrl: "https://digi.vatlib.it/view/MSS_Vat.gr.1209",
     language: "Greek",
-    contains: "Nearly all of the Old Testament, and the New as far as Hebrews 9:14",
+    contains:
+      "Nearly all of the Old Testament, and the New as far as Hebrews 9:14, without Timothy, Titus, Philemon and Revelation",
   },
   {
     id: "masoretic",
     name: "Leningrad Codex",
-    dateRange: "AD 1008",
+    dateRange: "AD 1008 or 1009",
     description:
       "The oldest complete manuscript of the Hebrew Bible. It has the text of the Masoretes, the scribes who added vowel signs, accents and marginal counts to the consonants. Most printed Hebrew Bibles used by scholars follow it.",
     locationToday: "National Library of Russia, Saint Petersburg",
@@ -64,7 +65,7 @@ export const MANUSCRIPTS: Manuscript[] = [
     description:
       "Not a manuscript but a line of printed Greek New Testaments, starting with the one Erasmus made in Basel from a handful of late copies. Tyndale and the King James translators worked from it. The name comes from the preface of the 1633 Elzevir edition.",
     locationToday: "In print. The link goes to the 1516 first edition in Basel University Library.",
-    digitizationUrl: "https://www.e-rara.ch/bau_1/content/titleinfo/895554",
+    digitizationUrl: "https://doi.org/10.3931/e-rara-100603",
     language: "Greek",
     contains: "The whole New Testament",
   },
@@ -196,7 +197,7 @@ export const VARIANTS: TextualVariant[] = [
         label: "Short",
         text: "Therefore, there is now no condemnation for those who are in Christ Jesus.",
         quotedFrom: { translation: "BSB", ref: "Romans 8:1" },
-        witnesses: ["Codex Sinaiticus", "Codex Vaticanus"],
+        witnesses: ["Codex Sinaiticus as first written", "Codex Vaticanus"],
       },
       {
         label: "Long",
@@ -205,7 +206,7 @@ export const VARIANTS: TextualVariant[] = [
         witnesses: ["Most later manuscripts", "Textus Receptus"],
       },
     ],
-    note: "The extra words match the end of verse 4. A copyist's eye or memory probably carried them up.",
+    note: "The extra words match the end of verse 4. A copyist's eye or memory probably carried them up. A few manuscripts, Codex Alexandrinus among them, have only the first half.",
   },
   {
     id: "acts-8-37",

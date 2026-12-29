@@ -41,7 +41,7 @@ export const DOCTRINES: Doctrine[] = [
     label: "Judgment & Wrath",
     keywords: ["judgment", "judge", "judged", "wrath", "condemnation", "condemned", "hell"],
   },
-  { id: "hope", label: "Hope & Return", keywords: ["hope", "coming", "return", "appear", "appearing", "lord's day"] },
+  { id: "hope", label: "Hope & Return", keywords: ["hope", "coming", "return", "appear", "appearing"] },
 ];
 
 export const ENGLISH_STOPWORDS = new Set([

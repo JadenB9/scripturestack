@@ -3,44 +3,36 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { PLACES_AND_TIMES, READING, SOURCES, STUDY, type SitePage } from "@/lib/places";
+import "@/styles/menu.css";
+import { GROUPS, isHere } from "@/lib/places";
 import { useShell } from "./AppShell";
+import { PageIcon } from "./PageIcon";
 import { useTheme } from "./ThemeProvider";
-
-const BAR = [...READING, PLACES_AND_TIMES[0], PLACES_AND_TIMES[1]];
-const MORE = [PLACES_AND_TIMES[2], ...STUDY, SOURCES];
 
 export function Header() {
   const pathname = usePathname();
   const { openCommand } = useShell();
   const { theme, toggle } = useTheme();
-  const [open, setOpen] = useState<"more" | "all" | null>(null);
+  const [all, setAll] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setOpen(null), [pathname]);
+  useEffect(() => setAll(false), [pathname]);
   useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(null);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    if (!all) return;
+    const away = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setAll(false);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAll(false);
+      menuButton.current?.focus();
+    };
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
     return () => {
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", esc);
     };
-  }, [open]);
-
-  const isHere = (href: string) => pathname === href || (href === "/books" && pathname.startsWith("/read/"));
-  const item = (p: SitePage) => (
-    <Link
-      key={p.href}
-      href={p.href}
-      aria-current={isHere(p.href) ? "page" : undefined}
-      className="flex min-h-[40px] items-center px-4 hover:bg-[var(--raised)] aria-[current]:text-[var(--red)]"
-    >
-      {p.label}
-    </Link>
-  );
+  }, [all]);
 
   return (
     <header ref={ref} className="no-print relative z-30 border-b border-[var(--ink)]">
@@ -49,60 +41,204 @@ export function Header() {
           <Mark />
           ScriptureStack
         </Link>
-        <nav aria-label="Main" className="hidden items-center lg:flex">
-          {BAR.map((p) => (
-            <Link
-              key={p.href}
-              href={p.href}
-              aria-current={isHere(p.href) ? "page" : undefined}
-              className="px-2.5 py-2 hover:text-[var(--red)] aria-[current]:underline aria-[current]:decoration-[var(--red)] aria-[current]:decoration-2 aria-[current]:underline-offset-[0.5em]"
-            >
-              {p.label}
-            </Link>
-          ))}
-          <div className="relative">
-            <button
-              className="px-2.5 py-2 hover:text-[var(--red)]"
-              aria-expanded={open === "more"}
-              onClick={() => setOpen(open === "more" ? null : "more")}
-            >
-              More
-              <Caret />
-            </button>
-            {open === "more" && <div className="menu left-0 top-[calc(100%+0.4rem)] w-56 py-1">{MORE.map(item)}</div>}
-          </div>
-        </nav>
+        <Folders pathname={pathname} />
         <button
           onClick={openCommand}
-          className="ml-auto flex h-10 items-center gap-2 border border-[var(--rule-2)] px-3 text-[var(--ink-2)] hover:border-[var(--ink)] max-sm:w-10 max-sm:justify-center max-sm:px-0"
+          className="ml-auto flex h-10 items-center gap-2 border border-[var(--rule-2)] px-3 text-[var(--ink-2)] hover:border-[var(--ink)] max-lg:w-10 max-lg:justify-center max-lg:px-0"
           aria-label="Go to a passage, or search"
         >
           <Glass />
-          <span className="max-sm:hidden">Find a passage</span>
+          <span className="max-lg:hidden">Find a passage</span>
           <kbd className="small faint font-[inherit] max-lg:hidden">Ctrl K</kbd>
         </button>
         <button
           onClick={toggle}
           className="plain-btn w-10 px-0"
-          aria-label={theme === "dark" ? "Use light colours" : "Use dark colours"}
+          aria-label={theme === "dark" ? "Use light colors" : "Use dark colors"}
           title={theme === "dark" ? "Light" : "Dark"}
         >
           <HalfMoon />
         </button>
         <button
-          className="plain-btn lg:hidden"
-          aria-expanded={open === "all"}
-          onClick={() => setOpen(open === "all" ? null : "all")}
+          ref={menuButton}
+          className="plain-btn md:hidden"
+          aria-expanded={all}
+          aria-controls="all-pages"
+          onClick={() => setAll(!all)}
         >
           Menu
         </button>
       </div>
-      {open === "all" && (
-        <nav aria-label="All pages" className="menu inset-x-0 top-full grid grid-cols-2 border-x-0 py-2 lg:hidden">
-          {[...READING, ...PLACES_AND_TIMES, ...STUDY, SOURCES].map(item)}
-        </nav>
-      )}
+      <nav id="all-pages" aria-label="All pages" hidden={!all} className="all-pages md:hidden">
+        {GROUPS.map((g) => (
+          <section key={g.id} aria-labelledby={`all-${g.id}`}>
+            <h2 id={`all-${g.id}`}>{g.label}</h2>
+            <ul>
+              {g.pages.map((p) => (
+                <li key={p.href}>
+                  <Link
+                    href={p.href}
+                    aria-current={isHere(p, pathname) ? "page" : undefined}
+                    onClick={() => setAll(false)}
+                  >
+                    <PageIcon name={p.icon} />
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
     </header>
+  );
+}
+
+/**
+ * The folders in the bar. They open on a click and under a mouse. A click on one
+ * that the mouse opened keeps it open, so hovering and clicking don't fight.
+ */
+function Folders({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState<number | null>(null);
+  const kept = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const nav = useRef<HTMLElement>(null);
+
+  const later = (next: number | null, ms: number) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      kept.current = false;
+      setOpen(next);
+    }, ms);
+  };
+  const close = () => {
+    clearTimeout(timer.current);
+    kept.current = false;
+    setOpen(null);
+  };
+  const button = (i: number) => nav.current?.querySelectorAll<HTMLButtonElement>(".folder-button")[i];
+  const links = (i: number) => [
+    ...(nav.current?.querySelectorAll<HTMLAnchorElement>(`#folder-${GROUPS[i].id} a`) ?? []),
+  ];
+
+  useEffect(() => {
+    clearTimeout(timer.current);
+    kept.current = false;
+    setOpen(null);
+  }, [pathname]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (open === null) return;
+    const away = (e: PointerEvent) => !nav.current?.contains(e.target as Node) && close();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (nav.current?.contains(document.activeElement)) button(open)?.focus();
+      close();
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+
+  /** Opens a folder with the keyboard and goes to its first or last page. */
+  const enter = (i: number, last = false) => {
+    clearTimeout(timer.current);
+    kept.current = true;
+    setOpen(i);
+    // The panel has to be on the page before one of its links can take the focus.
+    requestAnimationFrame(() => links(i).at(last ? -1 : 0)?.focus());
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent, i: number) => {
+    const all = links(i);
+    const at = all.indexOf(document.activeElement as HTMLAnchorElement);
+    const beside = (step: number) => {
+      const next = (i + step + GROUPS.length) % GROUPS.length;
+      if (at >= 0) enter(next);
+      else {
+        if (open !== null) {
+          kept.current = true;
+          setOpen(next);
+        }
+        button(next)?.focus();
+      }
+    };
+    if (e.key === "ArrowDown") at < 0 ? enter(i) : all[(at + 1) % all.length].focus();
+    else if (e.key === "ArrowUp") at < 0 ? enter(i, true) : all[(at - 1 + all.length) % all.length].focus();
+    else if (e.key === "ArrowRight") beside(1);
+    else if (e.key === "ArrowLeft") beside(-1);
+    else if (e.key === "Home" && at >= 0) all[0].focus();
+    else if (e.key === "End" && at >= 0) all[all.length - 1].focus();
+    else return;
+    e.preventDefault();
+  };
+
+  return (
+    <nav
+      ref={nav}
+      aria-label="Main"
+      className="hidden md:flex"
+      onBlur={(e) => {
+        // Tab went on to something outside the folders.
+        if (e.relatedTarget && !nav.current?.contains(e.relatedTarget as Node)) close();
+      }}
+    >
+      {GROUPS.map((g, i) => (
+        <div
+          key={g.id}
+          className="folder"
+          onPointerEnter={(e) => {
+            if (e.pointerType !== "mouse") return;
+            if (open === i) clearTimeout(timer.current);
+            // The first one waits a moment, so a pointer on its way past opens nothing.
+            else later(i, open === null ? 90 : 60);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType !== "mouse") return;
+            if (kept.current) clearTimeout(timer.current);
+            else later(null, 220);
+          }}
+          onKeyDown={(e) => onKeyDown(e, i)}
+        >
+          <button
+            className="folder-button"
+            aria-expanded={open === i}
+            aria-controls={`folder-${g.id}`}
+            data-here={g.pages.some((p) => isHere(p, pathname)) || undefined}
+            onClick={() => {
+              clearTimeout(timer.current);
+              if (open === i && kept.current) close();
+              else {
+                kept.current = true;
+                setOpen(i);
+              }
+            }}
+          >
+            <span>{g.label}</span>
+            <Caret />
+          </button>
+          <ul id={`folder-${g.id}`} hidden={open !== i} className="folder-panel">
+            {g.pages.map((p) => (
+              <li key={p.href}>
+                <Link
+                  href={p.href}
+                  className="folder-page"
+                  aria-current={isHere(p, pathname) ? "page" : undefined}
+                  onClick={close}
+                >
+                  <PageIcon name={p.icon} />
+                  <span>{p.label}</span>
+                  <small>{p.about}</small>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
 }
 
@@ -124,7 +260,7 @@ export function Mark({ size = 26 }: { size?: number }) {
 }
 function Caret() {
   return (
-    <svg width="10" height="10" viewBox="0 0 10 10" className="ml-1 inline" aria-hidden="true">
+    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
       <path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
     </svg>
   );

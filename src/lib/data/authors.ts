@@ -66,7 +66,7 @@ const PROFILES: Array<Omit<AuthorProfile, "metrics">> = [
     id: "mark",
     name: "Mark",
     books: ["Mark"],
-    signature: "Moves fast: 'immediately' (euthys) 43 times, more often than Matthew and Luke's Gospel together.",
+    signature: "Moves fast: 'immediately' (euthys) 42 times, more often than Matthew and Luke's Gospel together.",
   },
   {
     id: "james",
