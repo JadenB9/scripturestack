@@ -197,7 +197,9 @@ export function Atlas() {
     return () => window.removeEventListener("keydown", onKey);
   }, [step, details]);
 
-  useEffect(() => toTop(panel.current), [journey, tab, period]);
+  useEffect(() => {
+    toTop(panel.current);
+  }, [journey, tab, period]);
   // The list follows the map
   useEffect(() => {
     if (details) {

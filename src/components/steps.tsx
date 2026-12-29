@@ -35,7 +35,10 @@ const scrollsItself = (panel: HTMLElement) => getComputedStyle(panel).overflowY 
 /** Goes to the start of a panel that has new contents. On a phone it lies on the page, below the map. */
 export function toTop(panel: HTMLElement | null) {
   if (!panel) return;
-  if (scrollsItself(panel)) return panel.scrollTo({ top: 0 });
+  if (scrollsItself(panel)) {
+    panel.scrollTo({ top: 0 });
+    return;
+  }
   const map = document.querySelector(".atlas-map")?.getBoundingClientRect();
   const past = panel.getBoundingClientRect().top - (map?.height ?? 0);
   if (past < 0) window.scrollBy({ top: past });

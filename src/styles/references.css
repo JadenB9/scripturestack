@@ -143,6 +143,9 @@ main:has(.wall) ~ footer {
   top: 100%;
   right: 0;
   width: min(25rem, 88vw);
+  max-height: calc(100dvh - 230px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.9rem 1.1rem;
   background: var(--paper);
   border: 1px solid var(--ink);
@@ -676,6 +679,7 @@ main:has(.wall) ~ footer {
   align-content: start;
   gap: 2rem 3rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 1.25rem 1.25rem 3rem;
 }
 .list-books,
@@ -710,6 +714,9 @@ main:has(.wall) ~ footer {
 /* --- smaller screens ------------------------------------------------------------ */
 
 @media (max-width: 860px) {
+  .wall {
+    min-height: min(420px, calc(100dvh - 57px));
+  }
   .wall-bar {
     padding: 0.5rem 0.9rem;
   }
@@ -752,14 +759,6 @@ main:has(.wall) ~ footer {
     padding: 0.35rem 0.9rem;
     font-size: 0.75rem;
   }
-  .wall-main {
-    flex-direction: column;
-  }
-  .wall-card-open {
-    flex: 0 0 62%;
-    border-left: 0;
-    border-top: 1px solid var(--ink);
-  }
   .wall-card-open > header {
     padding: 0.5rem 0.3rem 0.5rem 0.9rem;
   }
@@ -779,6 +778,123 @@ main:has(.wall) ~ footer {
   .wall-card-open > nav button {
     min-height: 46px;
     padding: 0.25rem 0.9rem;
+  }
+}
+/* The card opens below the chart. The bar makes room for the two of them. */
+@media (max-width: 639px), (max-width: 860px) and (min-height: 501px) {
+  .wall-main {
+    flex-direction: column;
+  }
+  .wall-card-open {
+    flex: 0 0 56%;
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+  }
+  .wall:has(.wall-card-open) .wall-bar {
+    display: none;
+  }
+}
+@media (max-width: 639px) and (max-height: 600px) {
+  .wall:has(.wall-card-open) .wall-guide {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .wall-bar {
+    gap: 0.4rem 0.5rem;
+  }
+  .wall-bar h1 {
+    font-size: 1.15rem;
+  }
+  .wall-more {
+    padding-inline: 0.6rem;
+    font-size: 0.8125rem;
+  }
+  .wall-zoom .wall-seg button {
+    padding: 0 0.35rem;
+    font-size: 0.8125rem;
+  }
+}
+/* A phone held sideways: one line of buttons, and the card beside the chart */
+@media (min-width: 640px) and (max-height: 500px) {
+  .wall {
+    min-height: 0;
+  }
+  .wall-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0.25rem 0.9rem;
+  }
+  .wall-bar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wall-more {
+    display: inline-flex;
+    margin: 0;
+  }
+  .wall-filters {
+    display: none;
+  }
+  .wall[data-filters] .wall-bar {
+    flex-wrap: wrap;
+  }
+  .wall[data-filters] .wall-filters {
+    display: flex;
+    order: 3;
+    width: 100%;
+  }
+  .wall-zoom {
+    width: auto;
+    margin-left: auto;
+  }
+  .wall-steps {
+    display: none;
+  }
+  .wall-guide details > div {
+    max-height: calc(100dvh - 165px);
+  }
+  .wall-card-open {
+    flex: 0 0 46%;
+  }
+  .wall:has(.wall-card-open) :is(.wall-bar, .wall-guide) {
+    display: none;
+  }
+}
+
+/* Under a thumb the small links and rows of the cards are 44px high. */
+@media (pointer: coarse) {
+  .card-links .link,
+  .card-votes button,
+  .card-partners button,
+  .card-steps button,
+  .list-books button {
+    min-height: var(--tap);
+  }
+  .card-ends button {
+    min-height: var(--tap);
+  }
+  .card-body > .card-links:first-child {
+    margin-top: -0.6rem;
+  }
+  .card-body > button.link,
+  .card-body figcaption .link,
+  .card-body blockquote .link {
+    padding-block: 0.6rem;
+  }
+  .card-two .link,
+  .card-one .link {
+    position: relative;
+    display: inline-block;
+  }
+  .card-two .link::after,
+  .card-one div .link::after {
+    content: "";
+    position: absolute;
+    inset: -0.7rem -0.3rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

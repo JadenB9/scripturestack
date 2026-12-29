@@ -87,14 +87,22 @@ export function between(from: number, to: number, unit: number, height: number) 
 export const shape = (arcs: Arcs, i: number, unit: number, height: number) =>
   between(arcs.a[i] + arcs.footA[i], arcs.b[i] + arcs.footB[i], unit, height);
 
-/** The arc nearest to a point, measured from the left end and up from the line. */
-export function arcAt(arcs: Arcs, shown: (i: number) => boolean, x: number, y: number, unit: number, height: number) {
+/** The arc nearest to a point, measured from the left end and up from the line, and no farther than `reach`. */
+export function arcAt(
+  arcs: Arcs,
+  shown: (i: number) => boolean,
+  x: number,
+  y: number,
+  unit: number,
+  height: number,
+  reach = 5,
+) {
   let best = -1;
-  let nearest = 5;
+  let nearest = reach;
   for (let i = 0; i < arcs.n.length; i++) {
     if (!shown(i)) continue;
     const s = shape(arcs, i, unit, height);
-    if (x < s.from - 2 || x > s.to + 2) continue;
+    if (x < s.from + 3 - reach || x > s.to - 3 + reach) continue;
     const t = Math.min(1, Math.abs(x - s.middle) / s.half);
     const top = s.rise * Math.sqrt(1 - t * t);
     // Up or down to the arc, or sideways where it is steep.

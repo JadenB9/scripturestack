@@ -65,7 +65,10 @@ export function HebrewYear() {
   /** What a month holds stands beside the wheel, but below it on a phone. There it comes into view. */
   const show = (m: number, fromList = false) => {
     setMonth(m);
-    if (window.innerWidth >= 1024) return fromList ? window.scrollTo({ top: 0 }) : undefined;
+    if (window.innerWidth >= 1024) {
+      if (fromList) window.scrollTo({ top: 0 });
+      return;
+    }
     const top = details.current!.getBoundingClientRect().top;
     const room = fromList ? 16 : window.innerHeight * 0.55;
     if (fromList || top > room) window.scrollBy({ top: top - room, behavior: smoothly() });

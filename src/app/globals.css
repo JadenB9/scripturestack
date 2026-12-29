@@ -747,6 +747,11 @@ html.dark {
   }
 }
 
+/* A short list has to go up too, out from under the keyboard. */
+html[data-keyboard] main {
+  padding-bottom: calc(100vh - var(--seen));
+}
+
 /* ---- The finder on a phone: at the top, and no longer than the keyboard allows ---- */
 
 @media (pointer: coarse) {
@@ -789,6 +794,7 @@ html.dark {
 @media (max-width: 1023px) {
   html[data-keyboard] .study:has(textarea, input) {
     position: fixed;
+    z-index: 60;
     inset: calc(var(--seen-top) + 8px) 0 auto;
     width: auto;
     height: calc(var(--seen) - 8px);
