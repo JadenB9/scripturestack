@@ -810,7 +810,7 @@ export const CHURCH_EVENTS: WallEvent[] = [
     band: "church",
     rank: 3,
     text: "Sebastian C. Adams, a teacher and minister in Oregon, publishes a chart more than twenty feet long with Bible and world history side by side, starting in 4004 BC. The page you are looking at is built in its manner.",
-    wiki: "Adams Synchronological Chart",
+    wiki: "Adams Synchronological Chart or Map of History",
   },
   {
     id: "revised-version",

@@ -221,7 +221,7 @@ export const MODERN_EVENTS: WallEvent[] = [
     rank: 2,
     science: true,
     text: "James Watson and Francis Crick publish the double helix. An X-ray picture from Rosalind Franklin's laboratory, shown to Watson without her knowing, gave them a key clue.",
-    wiki: "Discovery of the DNA Double Helix",
+    wiki: "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
   },
   {
     id: "sputnik",

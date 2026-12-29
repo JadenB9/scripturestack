@@ -302,7 +302,7 @@ export const EXTRAS: Record<string, Extra> = {
     rank: 2,
     text: "Hosea's city holds out for three years. Shalmaneser V began the siege, and Sargon II claims to have led away 27,290 people. Settlers from other lands are brought in.",
     refs: ["2 Kings 17:5-6", "2 Kings 17:24"],
-    wiki: "Fall of Samaria",
+    wiki: "Kingdom of Israel (Samaria)",
   },
   "hezekiah-sennacherib": {
     sure: "year",

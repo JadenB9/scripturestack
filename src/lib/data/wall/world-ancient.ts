@@ -90,7 +90,7 @@ export const ANCIENT_EVENTS: WallEvent[] = [
     rank: 3,
     refs: ["Genesis 37:25", "Genesis 42:5"],
     text: "A tomb painting shows thirty-seven men, women and children from the east arriving with donkeys, a lyre and eye paint. Their leader is called Abisha. It gives an idea of how people from Canaan looked in the time in which this chart places Jacob.",
-    wiki: "Tomb of Khnumhotep II",
+    wiki: "Khnumhotep II",
   },
   {
     id: "hyksos",
