@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
-import { Chronicle } from "@/components/Chronicle";
+import { Wall } from "@/components/wall/Wall";
+import "@/components/wall/wall.css";
+import { wallData } from "@/lib/data/wall/light";
+import { JUMPS, PERIODS } from "@/lib/data/wall/periods";
 
 export const metadata: Metadata = {
   title: "Timeline",
-  description: "The events of the Bible in order, by period, with the covenants and where each is told.",
+  description:
+    "A wall chart of the Bible and the world side by side, from Creation to today: events, lives, reigns, books and empires, all to one scale.",
 };
 
 export default function TimelinePage() {
-  return (
-    <div className="page">
-      <header className="page-head">
-        <h1>Timeline</h1>
-        <p>
-          Years are the traditional ones. Before David most are approximate, and those before Abraham are Archbishop
-          Ussher’s, added up from the ages in Genesis.
-        </p>
-      </header>
-      <Chronicle />
-    </div>
-  );
+  return <Wall data={wallData()} periods={PERIODS} jumps={JUMPS} />;
 }

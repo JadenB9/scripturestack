@@ -1,0 +1,462 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { BandId } from "@/lib/data/wall/types";
+import type { WallData, WallItem } from "@/lib/data/wall/light";
+import type { Period } from "@/lib/data/wall/periods";
+import type { WallTexts } from "@/lib/data/wall/texts";
+import { flow, riverLabels } from "./flow";
+import { frameFor } from "./frame";
+import { gaps, lanes, place, thin, type Placed } from "./layout";
+import { Overview } from "./Overview";
+import { LinePopup, Popup } from "./Popup";
+import { Sheet } from "./Sheet";
+import { Tools } from "./Tools";
+
+export const LAST = 6030;
+/** Pixels in a year at each zoom step */
+export const ZOOMS = [5, 18, 45, 120] as const;
+
+export type Show = { bible: boolean; church: boolean; science: boolean; people: boolean } & Record<
+  Exclude<BandId, "bible" | "church">,
+  boolean
+>;
+
+const yearsIn = (year: number) => (year < 0 ? year : year - 1) + 4004;
+/** Years from the left end → the calendar year, with no year 0 */
+export const yearOf = (at: number) => {
+  const y = Math.floor(at) - 4004;
+  return y < 0 ? y : y + 1;
+};
+
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isUp = (e: WallItem) => e.band === "bible" || e.band === "church" || (e.science && e.year > 1400);
+
+export function Wall({ data, periods, jumps }: { data: WallData; periods: Period[]; jumps: ReadonlyArray<readonly [string, number]> }) {
+  const view = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 1440, h: 700 });
+  const [zoom, setZoom] = useState(1);
+  const [show, setShow] = useState<Show>(
+    () =>
+      ({
+        bible: true,
+        church: true,
+        science: true,
+        people: true,
+        ...Object.fromEntries(data.rivers.map((r) => [r.band, true])),
+      }) as Show,
+  );
+  const [open, setOpen] = useState<string | null>(null);
+  const [hint, setHint] = useState(false);
+  const [texts, setTexts] = useState<WallTexts | null>(null);
+  const [left, setLeft] = useState(0);
+
+  const phone = size.w < 700;
+  const ppy = ZOOMS[zoom];
+  const pad = phone ? size.w - 56 : 470;
+  const end = phone ? 260 : 640;
+  const width = pad + LAST * ppy + end;
+  const px = useCallback((at: number) => pad + at * ppy, [pad, ppy]);
+
+  const long = useMemo(() => {
+    const spans = data.lines.map((l) => ({ id: l.id, from: l.from, to: l.to, group: KIND_ORDER.indexOf(l.kind) }));
+    return lanes(spans, 6 / ppy + 1);
+  }, [data.lines, ppy]);
+  const frame = useMemo(() => frameFor(size.h, phone, show, long.count), [size.h, phone, show, long.count]);
+
+  const cards = useMemo(() => {
+    const shown = data.items.filter(
+      (e) => show[e.band] || (e.science && show.science && e.band !== "bible" && e.band !== "church"),
+    ).filter((e) => !e.science || show.science || e.band === "bible");
+    const run = (list: WallItem[], rows: number, room?: (left: number, right: number) => number) =>
+      place(ppy < 10 ? thin(list, ppy, rows) : list, { ppy, rows, start: pad, room, narrow: phone });
+    // Where many lives overlap, the lanes take the top row of pictures.
+    const busy = frame.deep
+      ? data.lines.filter((l) => long.lane.get(l.id)! >= frame.lanes).map((l) => [px(l.from), px(l.to)])
+      : [];
+    const room = busy.length
+      ? (l: number, r: number) => (busy.some(([a, b]) => r > a && l < b) ? frame.up - 1 : frame.up)
+      : undefined;
+    return {
+      up: run(shown.filter(isUp), frame.up, room),
+      down: run(shown.filter((e) => !isUp(e)), frame.down),
+    };
+  }, [data, show, ppy, pad, phone, frame, long, px]);
+
+  const items = useMemo(() => new Map(data.items.map((e) => [e.id, e])), [data.items]);
+  const empty = useMemo(() => {
+    const at = (id: string) => items.get(id)!.at;
+    return { up: gaps(cards.up, ppy, at), down: gaps(cards.down, ppy, at) };
+  }, [cards, items, ppy]);
+
+  const order = useMemo(() => data.rivers.map((r) => r.band).filter((b) => show[b as keyof Show]), [data.rivers, show]);
+  const rivers = useMemo(() => flow(data.powers, order, frame.rivers, yearsIn), [data.powers, order, frame.rivers]);
+  const names = useMemo(() => riverLabels(rivers, ppy), [rivers, ppy]);
+
+  /* Moving about */
+
+  const goal = useRef<number | null>(null);
+  const raf = useRef(0);
+  const centre = useRef<number | null>(null);
+
+  const stop = () => {
+    goal.current = null;
+    cancelAnimationFrame(raf.current);
+    raf.current = 0;
+  };
+  const glide = useCallback((to: number) => {
+    const el = view.current;
+    if (!el) return;
+    const most = el.scrollWidth - el.clientWidth;
+    goal.current = Math.max(0, Math.min(most, to));
+    if (calm()) {
+      el.scrollLeft = goal.current;
+      return stop();
+    }
+    if (raf.current) return;
+    let at = el.scrollLeft;
+    let then = performance.now();
+    const step = (now: number) => {
+      if (goal.current === null) return;
+      const k = 1 - Math.exp(-Math.min(50, now - then) / 95);
+      then = now;
+      at += (goal.current - at) * k;
+      if (Math.abs(goal.current - at) < 0.6) {
+        el.scrollLeft = goal.current;
+        return stop();
+      }
+      el.scrollLeft = at;
+      raf.current = requestAnimationFrame(step);
+    };
+    raf.current = requestAnimationFrame(step);
+  }, []);
+
+  /** Go far: land close by, then glide the rest. */
+  const travel = useCallback(
+    (to: number) => {
+      const el = view.current;
+      if (!el) return;
+      stop();
+      const far = to - el.scrollLeft;
+      const near = el.clientWidth * 0.9;
+      if (Math.abs(far) > near) el.scrollLeft = to - Math.sign(far) * near;
+      glide(to);
+    },
+    [glide],
+  );
+  const showYear = useCallback((at: number, share = 0.12) => travel(at <= 0 ? 0 : px(at) - size.w * share), [travel, px, size.w]);
+
+  const zoomTo = useCallback(
+    (next: number, clientX?: number) => {
+      const el = view.current;
+      const z = Math.max(0, Math.min(ZOOMS.length - 1, next));
+      if (!el || z === zoom) return;
+      stop();
+      const offset = clientX === undefined ? el.clientWidth / 2 : clientX - el.getBoundingClientRect().left;
+      const at = (el.scrollLeft + offset - pad) / ppy;
+      centre.current = pad + at * ZOOMS[z] - offset;
+      setZoom(z);
+    },
+    [zoom, pad, ppy],
+  );
+  useLayoutEffect(() => {
+    if (centre.current === null || !view.current) return;
+    view.current.scrollLeft = centre.current;
+    setLeft(view.current.scrollLeft);
+    centre.current = null;
+  }, [zoom]);
+
+  useLayoutEffect(() => {
+    const el = view.current!;
+    const measure = () => {
+      const box = { w: el.clientWidth, h: el.clientHeight };
+      setSize((s) => (s.w === box.w && s.h === box.h ? s : box));
+    };
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const el = view.current!;
+    let turned = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        turned += e.deltaY;
+        if (Math.abs(turned) > 40) {
+          zoomTo(zoom + (turned < 0 ? 1 : -1), e.clientX);
+          turned = 0;
+        }
+        return;
+      }
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return stop();
+      e.preventDefault();
+      const by = e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? el.clientWidth : 1);
+      if (Math.abs(by) < 40) {
+        // A trackpad is smooth already.
+        stop();
+        el.scrollLeft += by * 1.4;
+      } else glide((goal.current ?? el.scrollLeft) + by * 2.2);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [glide, zoomTo, zoom]);
+
+  // Drag with a mouse. Fingers scroll by themselves.
+  const drag = useRef<{ x: number; from: number; moved: boolean; v: number; last: number; t: number } | null>(null);
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    stop();
+    drag.current = { x: e.clientX, from: view.current!.scrollLeft, moved: false, v: 0, last: e.clientX, t: performance.now() };
+  };
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      if (!d.moved && Math.abs(e.clientX - d.x) < 5) return;
+      d.moved = true;
+      document.body.classList.add("wall-dragging");
+      const now = performance.now();
+      d.v = 0.7 * d.v + (0.3 * (d.last - e.clientX)) / Math.max(1, now - d.t);
+      d.last = e.clientX;
+      d.t = now;
+      view.current!.scrollLeft = d.from + d.x - e.clientX;
+    };
+    const up = () => {
+      const d = drag.current;
+      drag.current = null;
+      document.body.classList.remove("wall-dragging");
+      if (d?.moved) {
+        if (Math.abs(d.v) > 0.15 && performance.now() - d.t < 60) glide(view.current!.scrollLeft + d.v * 320);
+        // The click that ends a drag is not a click on a picture.
+        const eat = (ev: MouseEvent) => {
+          ev.stopPropagation();
+          ev.preventDefault();
+        };
+        window.addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", eat, true), 0);
+      }
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      document.body.classList.remove("wall-dragging");
+    };
+  }, [glide]);
+
+  /* What is drawn: the window and most of a screen on each side */
+
+  const strip = useRef<{ move: (left: number) => void }>(null);
+  useEffect(() => {
+    const el = view.current!;
+    let waiting = 0;
+    const seen = () => {
+      waiting = 0;
+      strip.current?.move(el.scrollLeft);
+      setLeft((was) => (Math.abs(el.scrollLeft - was) > 320 ? el.scrollLeft : was));
+      if (el.scrollLeft > 240) setHint(false);
+    };
+    const onScroll = () => {
+      if (!waiting) waiting = requestAnimationFrame(seen);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    seen();
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(waiting);
+    };
+  }, [width]);
+
+  /* The address keeps the event, or the year at the left edge */
+
+  const sheetFocus = useRef<string | null>(null);
+  const show1 = useCallback((id: string | null) => {
+    setOpen(id);
+    history.replaceState(null, "", id ? `#e=${id}` : location.pathname);
+  }, []);
+  const close = useCallback(() => {
+    sheetFocus.current = open;
+    show1(null);
+  }, [open, show1]);
+
+  const cardOf = useMemo(() => new Map([...cards.up, ...cards.down].map((c) => [c.id, c])), [cards]);
+  const bringIn = useCallback(
+    (c: Placed | undefined, id: string) => {
+      const el = view.current;
+      const e = items.get(id);
+      if (!el || !e) return;
+      const [a, b] = c ? [Math.min(c.left, c.x), c.left + c.width] : [px(e.at), px(e.at)];
+      if (a < el.scrollLeft + 24 || b > el.scrollLeft + el.clientWidth - 24) travel((a + b - el.clientWidth) / 2);
+    },
+    [items, px, travel],
+  );
+
+  const ready = useRef(false);
+  useEffect(() => {
+    const read = () => {
+      const h = decodeURIComponent(location.hash.slice(1));
+      const id = h.startsWith("e=") ? h.slice(2) : h.startsWith("covenant-") ? COVENANT[h.slice(9)] : h;
+      if (id && items.has(id)) {
+        setOpen(id);
+        bringIn(cardOf.get(id), id);
+      } else if (id && data.lines.some((l) => l.id === id)) {
+        setOpen(id);
+        showYear(data.lines.find((l) => l.id === id)!.from);
+      } else if (/^y=-?\d+$/.test(h)) showYear(yearsIn(Number(h.slice(2))));
+    };
+    // The first time only once the size is known
+    if (!ready.current && size.h !== view.current!.clientHeight) return;
+    if (!ready.current) {
+      ready.current = true;
+      read();
+    }
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [items, data.lines, cardOf, bringIn, showYear, size.h]);
+
+  useEffect(() => {
+    let known = false;
+    try {
+      known = localStorage.getItem("wall-hint") === "seen";
+      localStorage.setItem("wall-hint", "seen");
+    } catch {}
+    setHint(!known);
+    const get = () =>
+      fetch("/timeline/events.json")
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(setTexts)
+        .catch(() => setTexts(null));
+    const t = setTimeout(get, 500);
+    return () => clearTimeout(t);
+  }, []);
+
+  const step = (by: number) => {
+    const i = data.items.findIndex((e) => e.id === open);
+    const e = data.items[i + by];
+    if (!e) return;
+    show1(e.id);
+    bringIn(cardOf.get(e.id), e.id);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const el = view.current!;
+    const from = goal.current ?? el.scrollLeft;
+    const page = el.clientWidth * 0.85;
+    const to: Record<string, number> = {
+      ArrowRight: from + 220,
+      ArrowLeft: from - 220,
+      ArrowDown: from + 220,
+      ArrowUp: from - 220,
+      PageDown: from + page,
+      PageUp: from - page,
+    };
+    if (e.key in to) glide(to[e.key]);
+    else if (e.key === "Home") travel(0);
+    else if (e.key === "End") travel(el.scrollWidth);
+    else if (e.key === "+" || e.key === "=") zoomTo(zoom + 1);
+    else if (e.key === "-") zoomTo(zoom - 1);
+    else return;
+    e.preventDefault();
+  };
+
+  const from = Math.max(0, left - Math.min(1100, size.w));
+  const to = left + size.w + Math.min(1300, size.w * 1.2);
+
+  return (
+    <div className="wall" data-phone={phone || undefined}>
+      <Tools
+        items={data.items}
+        jumps={jumps}
+        rivers={data.rivers}
+        show={show}
+        setShow={setShow}
+        zoom={zoom}
+        zoomTo={zoomTo}
+        goYear={(y) => (y >= 2026 ? travel(1e9) : showYear(yearsIn(y)))}
+        goEvent={(id) => {
+          show1(id);
+          bringIn(cardOf.get(id), id);
+        }}
+      />
+      <div className="wall-body">
+        <div
+          ref={view}
+          className="wall-view"
+          tabIndex={0}
+          role="group"
+          aria-label="Timeline from 4004 BC to today. Arrow keys move through time."
+          onKeyDown={onKeyDown}
+          onPointerDown={onPointerDown}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          <Sheet
+            data={data}
+            periods={periods}
+            items={items}
+            frame={frame}
+            cards={cards}
+            empty={empty}
+            lane={long.lane}
+            rivers={rivers}
+            names={names}
+            show={show}
+            from={from}
+            to={to}
+            width={width}
+            pad={pad}
+            ppy={ppy}
+            phone={phone}
+            open={open}
+            focus={sheetFocus}
+            onOpen={show1}
+          />
+        </div>
+        {hint && (
+          <p className="wall-hint" role="status">
+            {phone ? "Swipe to travel through time" : "Scroll to travel through time"}
+            <svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true">
+              <path d="M0 5h32M28 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+          </p>
+        )}
+        <p className="wall-print">
+          This chart is too long for paper. The list of all events prints well: scripturestack.j4den.com/timeline/list
+        </p>
+      </div>
+      <Overview ref={strip} data={data} periods={periods} pad={pad} ppy={ppy} width={width} view={size.w} go={(x, smooth) => (smooth ? travel(x) : (stop(), (view.current!.scrollLeft = x)))} step={(by) => glide((goal.current ?? view.current!.scrollLeft) + by)} />
+      {open && items.has(open) && (
+        <Popup
+          id={open}
+          data={data}
+          items={items}
+          texts={texts}
+          close={close}
+          step={step}
+          go={(id) => {
+            show1(id);
+            bringIn(cardOf.get(id), id);
+          }}
+        />
+      )}
+      {open && data.lines.some((l) => l.id === open) && (
+        <LinePopup id={open} data={data} texts={texts} close={close} go={show1} />
+      )}
+    </div>
+  );
+}
+
+const COVENANT: Record<string, string> = {
+  noahic: "rainbow",
+  abrahamic: "abraham-covenant",
+  mosaic: "sinai",
+  davidic: "davidic-covenant",
+  new: "last-supper",
+};
+const KIND_ORDER = ["patriarch", "leader", "judah", "israel", "prophet", "ruler", "church", "book"];

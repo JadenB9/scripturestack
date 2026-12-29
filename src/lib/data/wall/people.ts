@@ -143,7 +143,6 @@ export const LINES: Line[] = [
   L("ruler", "hasmoneans", "Hasmonean rulers", -141, -37, "The family of the Maccabees, first as high priests and then as kings, after 63 BC under Rome."),
   L("ruler", "herod", "Herod the Great", -37, -4, "King of Judea by the favor of Rome.", ["Matthew 2:1"]),
   L("ruler", "herod-antipas", "Herod Antipas", -4, 39, "Herod's son, ruler of Galilee. He has John the Baptist killed and mocks Jesus.", ["Mark 6:14-29", "Luke 23:6-12"]),
-  L("ruler", "pilate", "Pontius Pilate", 26, 36, "Roman governor of Judea.", ["Luke 3:1"]),
   L("ruler", "agrippa-1", "Herod Agrippa I", 41, 44, "Herod's grandson, king of all Judea for three years.", ["Acts 12:1-23"]),
   L("ruler", "agrippa-2", "Herod Agrippa II", 50, 93, "The last of the Herods. Paul speaks before him. The year of his death is uncertain.", ["Acts 25:13", "Acts 26:28"], true),
 
@@ -195,7 +194,6 @@ export const LINES: Line[] = [
   L("church", "crowther", "Samuel Ajayi Crowther", 1809, 1891, "Freed from a slave ship as a boy, he becomes the first African Anglican bishop and translates the Bible into Yoruba.", undefined, true),
   L("church", "spurgeon", "Charles Spurgeon", 1834, 1892, "The London preacher whose notes on the Psalms are on this site."),
   L("church", "moody", "D. L. Moody", 1837, 1899, "A shoe salesman who became the best-known evangelist of his century."),
-  L("church", "barth", "Karl Barth", 1886, 1968, "Swiss theologian."),
   L("church", "lewis", "C. S. Lewis", 1898, 1963, "Author of Mere Christianity and the Narnia books. He dies on the same day as President Kennedy."),
   L("church", "bonhoeffer", "Dietrich Bonhoeffer", 1906, 1945, "German pastor, executed for resisting Hitler."),
   L("church", "mother-teresa", "Mother Teresa", 1910, 1997, "Founder of the Missionaries of Charity."),

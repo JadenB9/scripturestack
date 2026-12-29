@@ -1,0 +1,31 @@
+import { EPOCHS } from "../timeline";
+
+export type Period = { id: string; name: string; from: number; to: number };
+
+/** The ribbon along the top. The Bible's own periods come from timeline.ts. */
+export const PERIODS: Period[] = [
+  { id: "primeval", name: "Creation to the patriarchs", from: -4004, to: EPOCHS[0].startYear },
+  ...EPOCHS.map((e) => ({ id: e.id, name: e.name, from: e.startYear, to: e.endYear })),
+  { id: "early-church", name: "Early church", from: 100, to: 476 },
+  { id: "middle-ages", name: "Middle Ages", from: 476, to: 1500 },
+  { id: "reformation", name: "Reformation", from: 1500, to: 1650 },
+  { id: "revivals", name: "Revivals and revolutions", from: 1650, to: 1900 },
+  { id: "modern", name: "Modern times", from: 1900, to: 2027 },
+];
+
+/** The places the buttons go to. */
+export const JUMPS: ReadonlyArray<readonly [name: string, year: number]> = [
+  ["Creation", -4004],
+  ["Flood", -2360],
+  ["Abraham", -2172],
+  ["Exodus", -1452],
+  ["Judges", -1350],
+  ["David", -1054],
+  ["Exile", -612],
+  ["Jesus", -8],
+  ["Early church", 100],
+  ["Middle Ages", 476],
+  ["Reformation", 1500],
+  ["1800s", 1800],
+  ["Today", 2026],
+];

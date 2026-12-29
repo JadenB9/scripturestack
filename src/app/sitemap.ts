@@ -6,7 +6,7 @@ import { readHref } from "@/lib/reference";
 const SITE = "https://scripturestack.j4den.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["/", ...[...READING, ...PLACES_AND_TIMES, ...STUDY].map((p) => p.href), "/sources"];
+  const pages = ["/", ...[...READING, ...PLACES_AND_TIMES, ...STUDY].map((p) => p.href), "/timeline/list", "/sources"];
   const chapters = BOOKS.flatMap((b) =>
     Array.from({ length: b.chapters }, (_, i) => readHref({ book: b.name, chapter: i + 1 })),
   );
