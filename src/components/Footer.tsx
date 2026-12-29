@@ -14,7 +14,7 @@ export function Footer() {
         <p>
           The Bible texts are in the public domain.{" "}
           <Link href="/sources" className="link inline-block py-2">
-            Sources and licences
+            Sources and licenses
           </Link>
         </p>
         <nav aria-label="Site information" className="flex flex-wrap gap-x-5">

@@ -3,19 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS } from "@/lib/data/books";
-import { PLACES_AND_TIMES, READING, SOURCES, STUDY } from "@/lib/places";
+import { type PageIconName, PAGES as SITE_PAGES } from "@/lib/places";
 import { parseReference, readHref, refLabel } from "@/lib/reference";
 import { useShell } from "./AppShell";
+import { PageIcon } from "./PageIcon";
 
-type Item = { label: string; about?: string; href: string; keywords: string };
+type Item = { label: string; about?: string; href: string; keywords: string; icon?: PageIconName };
 
-const PAGES: Item[] = [
-  { label: "Home", href: "/", keywords: "start" },
-  ...READING,
-  ...PLACES_AND_TIMES,
-  ...STUDY,
-  SOURCES,
-];
+const PAGES: Item[] = [...SITE_PAGES, { label: "Home", href: "/", keywords: "start" }];
 const BOOK_ITEMS: Item[] = BOOKS.map((b) => ({
   label: b.name,
   about: `${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}`,
@@ -127,6 +122,11 @@ function Finder({ onDone }: { onDone: () => void }) {
             onClick={() => go(item)}
             className={`flex min-h-[40px] cursor-pointer items-baseline gap-3 px-4 py-2 ${i === picked ? "bg-[var(--raised)]" : ""}`}
           >
+            {item.icon && (
+              <span className="dim self-center">
+                <PageIcon name={item.icon} size={18} />
+              </span>
+            )}
             <span className="shrink-0">{item.label}</span>
             {item.about && <span className="small faint truncate">{item.about}</span>}
           </li>

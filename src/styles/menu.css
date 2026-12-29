@@ -1,0 +1,128 @@
+/* The folders in the bar at the top. */
+
+.folder {
+  position: relative;
+}
+.folder-button {
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 0.7rem;
+  white-space: nowrap;
+}
+.folder-button:hover,
+.folder-button[aria-expanded="true"] {
+  color: var(--red);
+}
+.folder-button span {
+  padding: 0.35rem 0;
+  border: solid transparent;
+  border-width: 2px 0;
+}
+.folder-button[data-here] span {
+  border-bottom-color: var(--red);
+}
+.folder-button svg {
+  margin: 1px 0 0 0.35rem;
+}
+.folder-button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+/* It starts right at the button, so the pointer never crosses a gap. */
+.folder-panel {
+  position: absolute;
+  z-index: 40;
+  top: 100%;
+  left: 0;
+  width: 25rem;
+  padding: 0.4rem 0;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-top-width: 0;
+}
+@media (max-width: 1100px) {
+  .folder:nth-last-child(-n + 2) .folder-panel {
+    left: auto;
+    right: 0;
+  }
+}
+.folder-page {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0 0.85rem;
+  align-items: start;
+  padding: 0.6rem 1rem;
+}
+.folder-page svg {
+  margin-top: 0.15rem;
+  color: var(--ink-2);
+}
+.folder-page small {
+  grid-column: 2;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.folder-page:hover,
+.folder-page:focus-visible {
+  background: var(--raised);
+}
+.folder-page:focus-visible {
+  outline-offset: -2px;
+}
+.folder-page[aria-current] > span,
+.folder-page[aria-current] svg {
+  color: var(--red);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folder-panel {
+    animation: folder 0.12s ease-out;
+  }
+  @keyframes folder {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* The same folders on a phone, all open. */
+.all-pages {
+  position: absolute;
+  z-index: 40;
+  inset: 100% 0 auto;
+  max-height: calc(100dvh - 57px);
+  overflow-y: auto;
+  padding: 0.25rem 1rem 1.25rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.all-pages h2 {
+  padding: 0.9rem 0 0.2rem;
+  font-size: 1.15rem;
+  font-style: italic;
+}
+.all-pages ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1rem;
+}
+.all-pages a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+}
+.all-pages a svg {
+  color: var(--ink-2);
+}
+.all-pages a[aria-current],
+.all-pages a[aria-current] svg {
+  color: var(--red);
+}
+@media (max-width: 339px) {
+  .all-pages ul {
+    grid-template-columns: 1fr;
+  }
+}
