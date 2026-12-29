@@ -45,7 +45,9 @@ The timeline is written by hand too, in `src/lib/data/wall`: `bible.ts`,
 books, and `rivers.ts` how much land each empire held at which time. The events of
 `timeline.ts` are part of it, and `bible-known.ts` adds to them. An event needs an
 id, a year, a band, a name, a text, a note on how sure the date is, and a picture.
-`wall.test.ts` says what is missing.
+`wall.test.ts` says what is missing. After a new picture run
+`scripts/timeline-sheet.mjs`: it puts all of them on one sheet, `all.webp`, for the
+zoom steps that show every event at once.
 
 ## Changing the text of the BSB
 

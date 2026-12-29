@@ -35,6 +35,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   // Safari would turn years and Strong's numbers into phone numbers
   formatDetection: { telephone: false, date: false, address: false, email: false },
+  // The site has a dark look of its own. The Dark Reader extension would paint over its colors.
+  other: { "darkreader-lock": "true" },
 };
 
 export const viewport: Viewport = {

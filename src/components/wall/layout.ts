@@ -73,7 +73,7 @@ export function place(items: Item[], { ppy, rows, start, room, narrow }: PlaceOp
           for (let r = 0; r < row + span; r++) low = Math.max(low, s.until[r]);
           for (const slack of low < x ? [0, 40, 110] : [0]) {
             const left = Math.max(low, x - slack);
-            if (room && row + span > 1 && row + span > room(left - 40, left + w + 40)) continue;
+            if (room && tooHigh(room, row + span, left, w)) continue;
             const off = Math.abs(left - x);
             const kind = row * 4 + span;
             const cost =
@@ -101,8 +101,26 @@ export function place(items: Item[], { ppy, rows, start, room, narrow }: PlaceOp
   }
   const out: Placed[] = [];
   for (let s: State | null = beam[0]; s?.pick; s = s.prev) out.push(s.pick);
-  return settle(out.reverse(), edge);
+  out.reverse();
+  if (!room) return settle(out, edge);
+  // Whatever slid under the long lines goes back to the side it came from.
+  const low = out.map(() => edge);
+  const high = out.map(() => Infinity);
+  for (let turn = 0; ; turn++) {
+    const cards = turn < 6 ? settle(out, edge, low, high) : out;
+    let wrong = 0;
+    cards.forEach((c, i) => {
+      if (!tooHigh(room, c.row + c.span, c.left, c.width)) return;
+      wrong++;
+      if (c.left < out[i].left) low[i] = out[i].left;
+      else high[i] = out[i].left;
+    });
+    if (!wrong || cards === out) return cards;
+  }
 }
+
+const tooHigh = (room: (left: number, right: number) => number, top: number, left: number, width: number) =>
+  top > 1 && top > room(left - 40, left + width + 40);
 
 function sizeCost(rank: number, span: number, rows: number) {
   const best = Math.min(rank >= 3 ? 3 : rank === 1 ? 1 : 2, rows);
@@ -112,7 +130,7 @@ function sizeCost(rank: number, span: number, rows: number) {
 }
 
 /** Slide the pictures as close to their years as the rows allow, all together. */
-function settle(cards: Placed[], edge: number) {
+function settle(cards: Placed[], edge: number, low?: number[], high?: number[]) {
   type Rule = { a: number; b: number; d: number; pull: number };
   const rules: Rule[] = [];
   for (let b = 1; b < cards.length; b++) {
@@ -139,39 +157,159 @@ function settle(cards: Placed[], edge: number) {
       worst = Math.max(worst, Math.abs(step));
     }
     for (let i = 0; i < p.length && p[i] < edge + 400; i++) p[i] = Math.max(p[i], edge);
+    if (low && high) for (let i = 0; i < p.length; i++) p[i] = Math.min(high[i], Math.max(low[i], p[i]));
     if (worst < 0.02) break;
   }
   for (const r of rules) p[r.b] = Math.max(p[r.b], p[r.a] + r.d);
   return cards.map((c, i) => ({ ...c, left: Math.round(p[i] * 2) / 2 }));
 }
 
-/** At the far zooms only so many pictures fit. The most important ones stay. */
-export function thin(items: Item[], ppy: number, rows: number, wide = 240) {
-  const cap = Math.max(1, Math.floor((wide / SMALL) * rows * 0.8));
-  const reach = wide / 2 / ppy;
-  const kept: Item[] = [];
-  for (const rank of [3, 2, 1, 0]) {
-    for (const it of items) {
-      if (it.rank !== rank) continue;
-      if (kept.filter((k) => Math.abs(k.at - it.at) < reach).length < cap) kept.push(it);
-    }
+export type CrowdOptions = {
+  ppy: number;
+  rows: number;
+  /** Height of a row */
+  unit: number;
+  start: number;
+  /** Right end of the chart */
+  right: number;
+  /** Whether the smallest pictures have their name beside them */
+  names: boolean;
+};
+
+/** Lines of a name under a picture, and the height of the picture above them */
+export const crowdText = (unit: number) => Math.max(7, Math.min(11, unit * 0.27));
+export function crowdSize(span: number, aspect: number, unit: number, names: boolean) {
+  const text = crowdText(unit);
+  if (span === 1) {
+    const w = Math.round((unit - 3) * (names ? 0.8 : 1.1));
+    return { w: names ? Math.round(w + 3 + text * 5) : w, pw: w, ph: unit - 3 };
   }
-  return kept.sort((a, b) => a.at - b.at);
+  const ph = Math.round(span * unit - 3 - text * 2.3);
+  const w = Math.round(Math.max(text * 6.5, ph * Math.max(0.8, Math.min(1.5, aspect))));
+  return { w, pw: w, ph };
 }
 
-export type Span = { id: string; from: number; to: number; group: number };
+/**
+ * Every event at once, for the far zoom steps: pictures as large as the room allows, and where
+ * there is none left they lie over each other, the more important ones on top.
+ */
+export function crowd(items: Item[], { ppy, rows, unit, start, right, names }: CrowdOptions): Placed[] {
+  if (!rows) return [];
+  const COL = 6;
+  const cols = Math.ceil(right / COL) + 1;
+  const full = new Float32Array(rows * cols);
+  const mark = (c: Placed, by: number) => {
+    const [a, b] = [Math.floor(c.left / COL), Math.ceil((c.left + c.width) / COL)];
+    for (let r = c.row; r < c.row + c.span; r++) for (let i = a; i < b; i++) full[r * cols + i] += by;
+  };
+  const weight = (rank: number) => 0.7 + rank * 0.25;
+  // The steps away from the exact year, the near ones first
+  const steps = [0];
+  for (let d = 8; d <= 200; d += 8) steps.push(-d, d);
+  for (let d = 224; d <= 700; d += 28) steps.push(-d, d);
 
-/** Lives and reigns in as few lanes as will hold them. A king follows the king before him in the same lane. */
-export function lanes(spans: Span[], gapYears: number) {
-  const ends: { to: number; group: number }[] = [];
-  const lane = new Map<string, number>();
-  for (const s of [...spans].sort((a, b) => a.from - b.from || a.group - b.group)) {
-    const free = ends.flatMap((e, i) => (e.to + gapYears <= s.from ? [i] : []));
-    const best = free.find((i) => ends[i].group === s.group && s.from - ends[i].to < 40) ?? free[0] ?? ends.length;
-    ends[best] = { to: s.to, group: s.group };
-    lane.set(s.id, best);
+  const best = (it: Item): Placed => {
+    const x = start + it.at * ppy;
+    let least = Infinity;
+    let pick: Placed | null = null;
+    const most = Math.min(rows, it.rank >= 3 ? 4 : it.rank === 2 ? 3 : 2);
+    for (let span = 1; span <= most; span++) {
+      const { w } = crowdSize(span, it.aspect, unit, names);
+      const wish = it.rank >= 3 ? Math.min(3, rows) : it.rank === 2 ? 2 : 1;
+      const size = span < wish ? (wish - span) * (0.55 + it.rank * 0.15) : (wish - span) * 0.12;
+      const area = COL * unit;
+      for (const step of steps) {
+        const away = Math.abs(step);
+        const off = size + (away / 110) ** 2 + away / 260;
+        if (off >= least) break;
+        const left = Math.max(start + 2, Math.min(right - w - 2, x - w / 2 + step));
+        const [a, b] = [Math.floor(left / COL), Math.ceil((left + w) / COL)];
+        for (let row = 0; row + span <= rows; row++) {
+          let over = 0;
+          for (let r = row; r < row + span; r++) for (let i = a; i < b; i++) over += full[r * cols + i];
+          // What is hidden counts against the size of a small picture with its name.
+          const cost = off + ((over * area) / 1100) * 1.5 + row * 0.012;
+          if (cost < least) {
+            least = cost;
+            pick = { id: it.id, x, left: Math.round(left * 2) / 2, width: w, row, span };
+          }
+        }
+      }
+    }
+    return pick!;
+  };
+
+  const at = new Map<string, Placed>();
+  const put = (it: Item) => {
+    const c = best(it);
+    at.set(it.id, c);
+    mark(c, weight(it.rank));
+  };
+  for (const it of [...items].sort((a, b) => b.rank - a.rank || a.at - b.at)) put(it);
+  // Each one once more, now that all the others are there
+  for (let turn = 0; turn < 2; turn++) {
+    for (const it of items) {
+      mark(at.get(it.id)!, -weight(it.rank));
+      put(it);
+    }
   }
-  return { lane, count: ends.length };
+  return items.map((it) => at.get(it.id)!);
+}
+
+export type Span = { id: string; name: string; from: number; to: number; group: number };
+/** A life in its lane. `name` is the room its name has, in pixels, and 0 where there is none. */
+export type Bar = { id: string; lane: number; name: number; beside?: "before" | "after" };
+
+const NARROW = /[iljtfrI.,'’ ]/;
+const WIDE = /[mwMW]/;
+/** About how wide a word is, in pixels, for letters of this size */
+export function wordWidth(s: string, size: number) {
+  let w = 0;
+  for (const c of s) w += NARROW.test(c) ? 0.31 : WIDE.test(c) ? 0.87 : /[A-Z0-9]/.test(c) ? 0.66 : 0.555;
+  return w * size;
+}
+
+/**
+ * Lives and reigns in as few lanes as will hold them with their names. A king follows the king
+ * before him in the same lane, and a name longer than its bar stands
+ * behind it, or in front of it where the chart ends.
+ */
+export function lanes(spans: Span[], { ppy, base, most, size, right = Infinity }: { ppy: number; base: number; most: number; size: number; right?: number }) {
+  type Lane = { to: number; text: number; group: number; last: Bar; need: number; name: number };
+  const all: Lane[] = [];
+  const bars = new Map<string, Bar>();
+  const space = 4 / ppy;
+  for (const s of [...spans].sort((a, b) => a.from - b.from || a.group - b.group || b.to - a.to)) {
+    const need = wordWidth(s.name, size) + 9;
+    const wide = (s.to - s.from) * ppy;
+    const beyond = s.from * ppy + Math.max(3, wide) + 3 + need;
+    const beside = wide >= need ? undefined : beyond > right ? "before" : "after";
+    const text = beside === "after" ? beyond / ppy : s.to;
+    const from = beside === "before" ? s.from - need / ppy : s.from;
+    const free = all.flatMap((l, i) => (Math.max(l.to, l.text) + space <= from ? [i] : []));
+    let i = free.find((k) => all[k].group === s.group && s.from - all[k].to < 40) ?? free[0] ?? -1;
+    if (i < 0 && all.length < base) i = all.length;
+    if (i < 0) {
+      // Take the room of the name before, where that loses the least
+      const cut = all
+        .map((l, k) => ({ k, room: (s.from - l.name) * ppy - 4 }))
+        .filter(({ k }) => all[k].to + Math.min(space, 1) <= s.from)
+        .sort((a, b) => b.room - a.room)[0];
+      if (cut && (cut.room > 60 || all.length >= most)) {
+        const { last, need: whole } = all[cut.k];
+        last.name = Math.min(last.name, cut.room);
+        // Half a word is worse than none.
+        if (last.name < 60 && last.name < whole - 4) last.name = 0;
+        i = cut.k;
+      } else if (all.length < most) i = all.length;
+    }
+    if (i < 0) continue;
+    // Without a free lane there is no room in front of the bar.
+    const bar: Bar = { id: s.id, lane: i, name: beside === "before" && all[i] && !free.includes(i) ? 0 : need, beside };
+    all[i] = { to: s.to, text, group: s.group, last: bar, need, name: s.from + (beside === "after" ? Math.max(3, wide) + 3 : 0) / ppy };
+    bars.set(s.id, bar);
+  }
+  return { bars, count: all.length };
 }
 
 export type Gap = { from: number; to: number; years: number };

@@ -139,7 +139,7 @@ export function current(s: { top: Float32Array; bottom: Float32Array }, share: n
 export type RiverLabel = { id: string; name: string; band: BandId; at: number; y: number; size: number };
 
 /** Names along the streams, where they are wide enough and not too close to the last one. */
-export function riverLabels(f: Flow, ppy: number, every = 760): RiverLabel[] {
+export function riverLabels(f: Flow, ppy: number, every = 760, least = 10): RiverLabel[] {
   const out: RiverLabel[] = [];
   for (const s of f.streams) {
     const chars = s.name.length;
@@ -148,8 +148,8 @@ export function riverLabels(f: Flow, ppy: number, every = 760): RiverLabel[] {
     for (let i = i0; i <= i1; i++) {
       if ((i - last) * STEP * ppy < every) continue;
       const w = s.bottom[i] - s.top[i];
-      if (w < 10.5) continue;
-      const size = Math.min(15, Math.max(10, w * 0.62));
+      if (w < least + 0.5) continue;
+      const size = Math.min(15, Math.max(least, w * 0.62));
       const half = (chars * size * 0.27) / ppy / STEP;
       const [a, b] = [Math.round(i - half), Math.round(i + half)];
       if (a < i0 || b > i1) continue;

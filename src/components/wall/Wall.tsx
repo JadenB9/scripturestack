@@ -7,7 +7,7 @@ import type { Period } from "@/lib/data/wall/periods";
 import type { WallTexts } from "@/lib/data/wall/texts";
 import { flow, riverLabels } from "./flow";
 import { frameFor } from "./frame";
-import { gaps, lanes, place, thin, type Placed } from "./layout";
+import { crowd, gaps, lanes, place, type Placed } from "./layout";
 import { Overview } from "./Overview";
 import { LinePopup, Popup } from "./Popup";
 import { Sheet } from "./Sheet";
@@ -16,8 +16,9 @@ import { Tools, Zoom } from "./Tools";
 export const LAST = 6030;
 /** On a smaller screen the chart keeps this height, and a finger moves it up and down as well. */
 const LEAST = 410;
-/** Pixels in a year at each zoom step */
-export const ZOOMS = [5, 18, 45, 120] as const;
+/** Pixels in a year at each zoom step. One more comes before them: all of the years in one window. */
+const ZOOMS = [0.25, 0.75, 1.8, 5, 18, 45, 120];
+const START = 18;
 
 export type Show = { bible: boolean; church: boolean; science: boolean; people: boolean } & Record<
   Exclude<BandId, "bible" | "church">,
@@ -37,7 +38,8 @@ const isUp = (e: WallItem) => e.band === "bible" || e.band === "church" || (e.sc
 export function Wall({ data, periods, jumps }: { data: WallData; periods: Period[]; jumps: ReadonlyArray<readonly [string, number]> }) {
   const view = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 1440, h: 700 });
-  const [zoom, setZoom] = useState(1);
+  /** Pixels in a year, or 0 for the whole chart in the window */
+  const [level, setLevel] = useState(START);
   const [show, setShow] = useState<Show>(
     () =>
       ({
@@ -55,48 +57,55 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   const [left, setLeft] = useState(0);
 
   const phone = size.w < 700;
-  const ppy = ZOOMS[zoom];
-  const pad = phone ? Math.max(330, size.w - 56) : 470;
+  // Room for the names beside the lines
+  const pad = phone ? 62 : 86;
+  const all = (size.w - pad - 12) / LAST;
+  const steps = useMemo(() => [all, ...ZOOMS.filter((z) => z > all * 1.8)], [all]);
+  const zoom = level ? Math.max(0, steps.indexOf(level)) : 0;
+  const ppy = steps[zoom];
   const tall = Math.max(size.h, LEAST);
   const small = phone || size.h < 440;
-  const end = phone ? 260 : 640;
+  const frame = useMemo(() => frameFor(tall, small, show, ppy), [tall, small, show, ppy]);
+  const end = !zoom ? 12 : frame.crowd ? (phone ? 60 : 150) : phone ? 260 : 640;
   const width = pad + LAST * ppy + end;
   const px = useCallback((at: number) => pad + at * ppy, [pad, ppy]);
 
-  const long = useMemo(() => {
-    const spans = data.lines.map((l) => ({ id: l.id, from: l.from, to: l.to, group: KIND_ORDER.indexOf(l.kind) }));
-    return lanes(spans, 6 / ppy + 1);
-  }, [data.lines, ppy]);
-  const frame = useMemo(() => frameFor(tall, small, show, long.count), [tall, small, show, long.count]);
+  const { bars } = useMemo(() => {
+    const spans = data.lines.map((l) => ({ id: l.id, name: l.name, from: l.from, to: l.to, group: KIND_ORDER.indexOf(l.kind) }));
+    return lanes(spans, { ppy, base: frame.lanes, most: frame.lanes + frame.deep, size: frame.letter, right: LAST * ppy + end });
+  }, [data.lines, ppy, end, frame.lanes, frame.deep, frame.letter]);
 
   const cards = useMemo(() => {
     const shown = data.items.filter(
       (e) => show[e.band] || (e.science && show.science && e.band !== "bible" && e.band !== "church"),
     ).filter((e) => !e.science || show.science || e.band === "bible");
-    const run = (list: WallItem[], rows: number, room?: (left: number, right: number) => number) =>
-      place(ppy < 10 ? thin(list, ppy, rows) : list, { ppy, rows, start: pad, room, narrow: phone });
+    const [above, below] = [shown.filter(isUp), shown.filter((e) => !isUp(e))];
+    if (frame.crowd) {
+      const o = { ppy, unit: frame.unit, start: pad, right: width, names: !phone || ppy > 0.5 };
+      return { up: crowd(above, { ...o, rows: frame.up }), down: crowd(below, { ...o, rows: frame.down }) };
+    }
     // Where many lives overlap, the lanes take the top row of pictures.
-    const busy = frame.deep
-      ? data.lines.filter((l) => long.lane.get(l.id)! >= frame.lanes).map((l) => [px(l.from), px(l.to)])
-      : [];
+    const busy = data.lines.flatMap((l) => {
+      const bar = bars.get(l.id);
+      return bar && bar.lane >= frame.lanes ? [[px(l.from), px(l.to) + (bar.beside ? bar.name + 6 : 0)]] : [];
+    });
     const room = busy.length
       ? (l: number, r: number) => (busy.some(([a, b]) => r > a && l < b) ? frame.up - 1 : frame.up)
       : undefined;
-    return {
-      up: run(shown.filter(isUp), frame.up, room),
-      down: run(shown.filter((e) => !isUp(e)), frame.down),
-    };
-  }, [data, show, ppy, pad, phone, frame, long, px]);
+    const o = { ppy, start: pad, narrow: phone };
+    return { up: place(above, { ...o, rows: frame.up, room }), down: place(below, { ...o, rows: frame.down }) };
+  }, [data, show, ppy, pad, phone, frame, bars, px, width]);
 
   const items = useMemo(() => new Map(data.items.map((e) => [e.id, e])), [data.items]);
   const empty = useMemo(() => {
     const at = (id: string) => items.get(id)!.at;
+    if (frame.crowd) return { up: [], down: [] };
     return { up: gaps(cards.up, ppy, at), down: gaps(cards.down, ppy, at) };
-  }, [cards, items, ppy]);
+  }, [cards, items, ppy, frame.crowd]);
 
   const order = useMemo(() => data.rivers.map((r) => r.band).filter((b) => show[b as keyof Show]), [data.rivers, show]);
   const rivers = useMemo(() => flow(data.powers, order, frame.rivers, yearsIn), [data.powers, order, frame.rivers]);
-  const names = useMemo(() => riverLabels(rivers, ppy), [rivers, ppy]);
+  const names = useMemo(() => riverLabels(rivers, ppy, ppy < 3 ? 420 : 760, ppy < 1 ? 8 : 10), [rivers, ppy]);
 
   /* Moving about */
 
@@ -149,27 +158,35 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     },
     [glide],
   );
-  const showYear = useCallback((at: number, share = 0.12) => travel(at <= 0 ? 0 : px(at) - size.w * share), [travel, px, size.w]);
+  const showYear = useCallback(
+    (at: number, share = 0.12) => {
+      if (zoom) return travel(at <= 0 ? 0 : px(at) - size.w * share);
+      // All of it is in the window already, so come closer.
+      centre.current = at <= 0 ? 0 : pad + at * START - size.w * share;
+      setLevel(START);
+    },
+    [travel, px, pad, zoom, size.w],
+  );
 
   const zoomTo = useCallback(
     (next: number, clientX?: number) => {
       const el = view.current;
-      const z = Math.max(0, Math.min(ZOOMS.length - 1, next));
+      const z = Math.max(0, Math.min(steps.length - 1, next));
       if (!el || z === zoom) return;
       stop();
       const offset = clientX === undefined ? el.clientWidth / 2 : clientX - el.getBoundingClientRect().left;
       const at = (el.scrollLeft + offset - pad) / ppy;
-      centre.current = pad + at * ZOOMS[z] - offset;
-      setZoom(z);
+      centre.current = pad + at * steps[z] - offset;
+      setLevel(z ? steps[z] : 0);
     },
-    [zoom, pad, ppy],
+    [zoom, pad, ppy, steps],
   );
   useLayoutEffect(() => {
     if (centre.current === null || !view.current) return;
     view.current.scrollLeft = centre.current;
     setLeft(view.current.scrollLeft);
     centre.current = null;
-  }, [zoom]);
+  }, [level]);
 
   useLayoutEffect(() => {
     const el = view.current!;
@@ -299,12 +316,14 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   /* What is drawn: the window and most of a screen on each side */
 
   const strip = useRef<{ move: (left: number) => void }>(null);
+  const beside = useRef<{ move: (left: number) => void }>(null);
   useEffect(() => {
     const el = view.current!;
     let waiting = 0;
     const seen = () => {
       waiting = 0;
       strip.current?.move(el.scrollLeft);
+      beside.current?.move(el.scrollLeft);
       setLeft((was) => (Math.abs(el.scrollLeft - was) > 320 ? el.scrollLeft : was));
       if (el.scrollLeft > 240) {
         setHint(false);
@@ -428,12 +447,13 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         rivers={data.rivers}
         show={show}
         setShow={setShow}
-        goYear={(y) => (y >= 2026 ? travel(1e9) : showYear(yearsIn(y)))}
+        goYear={(y) => (y >= 2026 && zoom ? travel(1e9) : showYear(yearsIn(y)))}
         goEvent={(id) => {
           show1(id);
           bringIn(cardOf.get(id), id);
         }}
       />
+      <h1 className="sr-only">Timeline: the Bible and the world, side by side</h1>
       <div className="wall-body">
         <div
           ref={view}
@@ -444,6 +464,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
           aria-label="Timeline from 4004 BC to today. Arrow keys move through time."
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
+          onDoubleClick={(e) => !(e.target as HTMLElement).closest("button") && zoomTo(zoom + 1, e.clientX)}
           onDragStart={(e) => e.preventDefault()}
         >
           <Sheet
@@ -453,7 +474,9 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
             frame={frame}
             cards={cards}
             empty={empty}
-            lane={long.lane}
+            bars={bars}
+            beside={beside}
+            view={size.w}
             rivers={rivers}
             names={names}
             show={show}
@@ -481,7 +504,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         </p>
       </div>
       <Overview ref={strip} data={data} periods={periods} pad={pad} ppy={ppy} width={width} view={size.w} go={(x, smooth) => (smooth ? travel(x) : (stop(), (view.current!.scrollLeft = x)))} step={(by) => glide((goal.current ?? view.current!.scrollLeft) + by)}>
-        <Zoom zoom={zoom} zoomTo={zoomTo} />
+        <Zoom zoom={zoom} last={steps.length - 1} zoomTo={zoomTo} />
       </Overview>
       {open && items.has(open) && (
         <Popup

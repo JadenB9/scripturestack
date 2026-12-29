@@ -141,27 +141,50 @@ html.dark {
   user-select: none;
 }
 
+/* What each line is, beside it */
+.wall-names {
+  position: sticky;
+  left: 0;
+  z-index: 8;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.wall-names span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 6px 0 9px;
+  background: linear-gradient(to right, var(--w-paper) 82%, transparent);
+  color: var(--ink-b);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.wall-names span[hidden] {
+  display: none;
+}
+
 /* Periods */
 .wall-period {
   position: absolute;
   top: 0;
-  border-bottom: 1px solid var(--w-ink);
-  border-left: 1px solid var(--w-ink);
   background: var(--w-ruler);
+  border-bottom: 1px solid var(--w-line);
+  overflow: clip;
 }
-.wall-period[data-odd] {
-  background: var(--w-paper);
+.wall-period + .wall-period {
+  border-left: 1px solid var(--w-ink-2);
 }
 .wall-period span {
   position: sticky;
   left: 0;
   display: inline-block;
-  max-width: 100%;
-  padding: 0 0.6rem;
-  overflow: clip;
-  font-family: var(--serif);
-  font-size: 14px;
-  line-height: 22px;
+  padding: 0 6px;
+  font-weight: 600;
+  vertical-align: top;
   white-space: nowrap;
 }
 
@@ -172,31 +195,41 @@ html.dark {
   padding: 0;
   text-align: left;
   cursor: inherit;
-  background: color-mix(in srgb, var(--k) 26%, var(--w-paper));
-  border-left: 2px solid var(--k);
-  font-size: 10px;
   white-space: nowrap;
+}
+.wall-life i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--k) 30%, var(--w-paper));
+  box-shadow: inset 3px 0 0 var(--k);
+}
+.wall-life span {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 2px 0 7px;
   overflow: clip;
+  text-overflow: ellipsis;
+  color: var(--w-ink);
+  vertical-align: top;
+}
+.wall-life[data-beside] span {
+  position: relative;
+  max-width: none;
+  padding: 0 2px;
 }
 @media (hover: hover) {
-  .wall-life:hover {
-    background: color-mix(in srgb, var(--k) 45%, var(--w-paper));
+  .wall-life:hover i {
+    background: color-mix(in srgb, var(--k) 52%, var(--w-paper));
   }
   .wall-card:hover .wall-cap {
     text-decoration: underline;
     text-underline-offset: 2px;
   }
-}
-.wall-life span {
-  position: sticky;
-  left: 6px;
-  display: inline-block;
-  max-width: 100%;
-  overflow: clip;
-  text-overflow: ellipsis;
-  padding: 0 4px;
-  color: var(--w-ink);
-  vertical-align: top;
 }
 .wall-life[data-kind="patriarch"] { --k: var(--w-bible); }
 .wall-life[data-kind="leader"] { --k: var(--w-bible); }
@@ -205,16 +238,12 @@ html.dark {
 .wall-life[data-kind="prophet"] { --k: var(--w-eastasia); }
 .wall-life[data-kind="ruler"] { --k: var(--w-rome); }
 .wall-life[data-kind="church"] { --k: var(--w-church); }
-.wall-life[data-kind="book"] {
-  --k: var(--w-ink-2);
-  background: none;
-  border-left-width: 1px;
-  border-bottom: 1px dashed var(--w-ink-2);
+.wall-life[data-kind="book"] { --k: var(--w-ink-2); }
+.wall-life[data-kind="book"] i {
+  background: color-mix(in srgb, var(--k) 16%, var(--w-paper));
 }
 .wall-life[data-kind="book"] span {
-  font-family: var(--serif);
   font-style: italic;
-  font-size: 11.5px;
 }
 
 /* The years */
@@ -369,6 +398,92 @@ html.dark {
   font-size: 12.5px;
 }
 
+/* From far away: everything at once, small and over each other */
+.wall-lead[data-far] path {
+  stroke-width: 0.7;
+  opacity: 0.3;
+}
+.wall-lead[data-far].hot path {
+  stroke-width: 2;
+  opacity: 1;
+}
+.wall-card[data-far] {
+  padding: 0;
+  border: 0;
+  background: var(--w-paper);
+  outline: 1px solid var(--w-paper);
+  line-height: 1.1;
+}
+.wall-card[data-far="small"] {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 2px;
+}
+.wall-card[data-far] .wall-pic {
+  border: 0;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink-b) 75%, transparent);
+}
+.wall-card[data-far] .wall-pic img {
+  border: 1px solid color-mix(in srgb, var(--ink-b) 75%, transparent);
+}
+.wall-pic-sheet {
+  background-image: url("/timeline/all.webp");
+  background-repeat: no-repeat;
+}
+.wall-card[data-far] .wall-cap {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 1em;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  -webkit-line-clamp: var(--lines, 3);
+}
+.wall-card[data-far="large"] .wall-cap {
+  margin-top: 1px;
+  -webkit-line-clamp: 2;
+}
+.wall-card[data-far] .wall-cap b {
+  font-size: 1em;
+}
+.wall-card[data-far]:is(:hover, :focus-visible) {
+  z-index: 7 !important;
+}
+.wall-peek {
+  position: absolute;
+  z-index: 12;
+  padding: 0 0 6px;
+  background: var(--paper);
+  border: 1px solid var(--ink-b);
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+}
+.wall-peek img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.wall-peek img[data-tall] {
+  object-position: 50% 22%;
+}
+.wall-peek span {
+  display: block;
+  padding: 6px 9px 0;
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.25;
+}
+.wall-peek b {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-b);
+}
+
 /* Time in which nothing is told */
 .wall-gap {
   position: absolute;
@@ -406,59 +521,13 @@ html.dark {
   transform: translateY(-11px);
 }
 
-/* The title at the left end */
-.wall-title {
-  position: absolute;
-  left: 0;
-  padding: 0.75rem 1.5rem 0.5rem 1.75rem;
-  overflow: hidden;
-  cursor: auto;
-}
-.wall-title h1 {
-  font-size: 2.05rem;
-  line-height: 1.12;
-  max-width: 24rem;
-}
-.wall-title p {
-  margin-top: 0.8rem;
-  max-width: 25rem;
-  font-size: 0.95rem;
-  line-height: 1.45;
-}
-.wall-title .wall-note {
-  font-size: 0.85rem;
-  color: var(--w-ink-2);
-}
-.wall-key {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
-  justify-content: start;
-  gap: 0.15rem 1.1rem;
-  margin-top: 0.9rem;
-  font-size: 0.85rem;
-}
-.wall-key li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.wall-key li::before,
 .wall i[data-band] {
-  content: "";
   display: inline-block;
   flex: none;
   width: 11px;
   height: 11px;
   background: var(--fill-b);
   border: 1px solid var(--ink-b);
-}
-.wall-links a {
-  margin-right: 1.25rem;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.wall-links a:hover {
-  color: var(--w-bible);
 }
 .wall-end {
   position: absolute;
@@ -563,6 +632,17 @@ html.dark {
 .wall-menu hr {
   margin: 0.35rem 0;
 }
+.wall-menu a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.wall-menu a:hover {
+  color: var(--red);
+}
 .wall-zoom {
   display: flex;
   flex: none;
@@ -575,6 +655,9 @@ html.dark {
 }
 .wall-zoom button:disabled {
   opacity: 0.35;
+}
+.wall-zoom .wall-all {
+  font-size: 14px;
 }
 
 /* All the years in one strip */
@@ -851,6 +934,11 @@ html.dark {
     padding: 0 0.4rem;
   }
 }
+@media (max-width: 360px) {
+  .wall-strip span:nth-of-type(5) {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .wall-tools {
     padding: 0 0.4rem;
@@ -891,23 +979,10 @@ html.dark {
   .wall-strip span:nth-of-type(2n) {
     display: none;
   }
-  .wall-period span {
-    font-size: 12.5px;
-    line-height: 19px;
-  }
-  .wall-title {
-    padding: 0.25rem 0.5rem 0 1rem;
-  }
-  .wall-title h1 {
-    font-size: 1.6rem;
-  }
-  .wall-title p {
-    font-size: 0.875rem;
-    line-height: 1.4;
-    margin-top: 0.6rem;
-  }
-  .wall-title .wall-note {
-    font-size: 0.8rem;
+  .wall-names span {
+    padding-left: 5px;
+    font-size: 11px;
+    line-height: 11px;
   }
   .wall-pop-back {
     padding: 0;
@@ -1030,12 +1105,9 @@ html.dark {
     align-items: center;
     min-height: 44px;
   }
-  .wall-menu label {
+  .wall-menu label,
+  .wall-menu a {
     min-height: 44px;
-  }
-  .wall-links a {
-    display: inline-block;
-    padding: 0.75rem 0;
   }
   .wall-pop-bar {
     order: 2;

@@ -1,12 +1,13 @@
 "use client";
 
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import { type CSSProperties, memo, type Ref, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { WallData, WallItem, WallLine } from "@/lib/data/wall/light";
 import type { Period } from "@/lib/data/wall/periods";
+import SHEET from "@/lib/data/wall/sheet.json";
 import { band, current, type Flow, type RiverLabel, valueAt } from "./flow";
 import type { Frame } from "./frame";
-import { type Gap, pictureHeight, type Placed, ROW } from "./layout";
+import { type Bar, crowdSize, crowdText, type Gap, pictureHeight, type Placed, ROW, wordWidth } from "./layout";
+import { Names } from "./Names";
 import type { Show } from "./Wall";
 
 const TILE = 960;
@@ -19,7 +20,10 @@ type Props = {
   frame: Frame;
   cards: { up: Placed[]; down: Placed[] };
   empty: { up: Gap[]; down: Gap[] };
-  lane: Map<string, number>;
+  bars: Map<string, Bar>;
+  /** The names beside the lines, which move with the chart */
+  beside: Ref<{ move: (left: number) => void }>;
+  view: number;
   rivers: Flow;
   names: RiverLabel[];
   show: Show;
@@ -45,7 +49,10 @@ export function Sheet(p: Props) {
     return out;
   }, [from, to, width]);
   const inside = (a: number, b: number) => b >= from && a <= to;
-  const [hot, setHot] = useState<string | null>(null);
+  const [hot, setHot] = useState<{ id: string; left: number } | null>(null);
+  const { onOpen } = p;
+  // The larger picture stays inside the window.
+  const onHot = useCallback((id: string | null) => setHot(id ? { id, left: root.current?.parentElement?.scrollLeft ?? 0 } : null), []);
   const root = useRef<HTMLDivElement>(null);
 
   const up = p.cards.up.filter((c) => inside(Math.min(c.x, c.left), c.left + c.width));
@@ -53,6 +60,9 @@ export function Sheet(p: Props) {
   const drawn = [...up.map((c) => ({ c, side: "up" as const })), ...down.map((c) => ({ c, side: "down" as const }))].sort(
     (a, b) => a.c.x - b.c.x,
   );
+
+  const topOf = (c: Placed, side: "up" | "down") => (side === "up" ? frame.y.up + (frame.up - c.row - c.span) * frame.unit : frame.y.down + c.row * frame.unit);
+  const peek = frame.crowd && hot ? drawn.find(({ c }) => c.id === hot.id) : undefined;
 
   // Back to the picture that was open
   useLayoutEffect(() => {
@@ -69,22 +79,22 @@ export function Sheet(p: Props) {
 
       {p.periods.map((e, i) => {
         const [a, b] = [i ? pad + yearsIn(e.from) * ppy : 0, i === p.periods.length - 1 ? width : pad + yearsIn(e.to) * ppy];
+        if (!inside(a, b)) return null;
+        const letter = ppy < 1 ? 11 : p.phone ? 12 : 13;
+        const name = [e.name, e.short].find((n) => n && wordWidth(n, letter) * 1.06 + 12 <= b - a);
         return (
-          inside(a, b) && (
-            <div key={e.id} className="wall-period" data-odd={i % 2 || undefined} style={{ left: a, width: b - a, height: frame.ribbon }}>
-              <span>{e.name}</span>
-            </div>
-          )
+          <div key={e.id} className="wall-period" title={name === e.name ? undefined : e.name} style={{ left: a, width: b - a, height: frame.ribbon, lineHeight: `${frame.ribbon - 1}px`, fontSize: letter }}>
+            {name && <span>{name}</span>}
+          </div>
         );
       })}
 
       {frame.lanes > 0 &&
         p.data.lines.map((l) => {
-          const n = p.lane.get(l.id)!;
+          const bar = p.bars.get(l.id);
           const [a, b] = [pad + l.from * ppy, pad + l.to * ppy];
-          if (!inside(a, b) || (n >= frame.lanes && !frame.deep)) return null;
-          if (n >= frame.lanes + Math.floor((ROW - 8) / frame.lane)) return null;
-          return <Life key={l.id} l={l} left={a} width={b - a} top={frame.y.lanes + n * frame.lane} height={frame.lane - 2} onOpen={p.onOpen} />;
+          if (!bar || !inside(a - (bar.beside === "before" ? bar.name : 0), b + (bar.beside ? bar.name + 4 : 0))) return null;
+          return <Life key={l.id} l={l} bar={bar} left={a} width={b - a} top={frame.y.lanes + bar.lane * frame.lane} height={frame.lane - 2} letter={frame.letter} onOpen={onOpen} />;
         })}
 
       <svg
@@ -93,7 +103,7 @@ export function Sheet(p: Props) {
         aria-hidden="true"
       >
         {drawn.map(({ c, side }) => (
-          <Lead key={c.id} c={c} side={side} frame={frame} e={p.items.get(c.id)!} rivers={p.rivers} ox={from} at={p.items.get(c.id)!.at} hot={hot === c.id} />
+          <Lead key={c.id} c={c} side={side} frame={frame} e={p.items.get(c.id)!} rivers={p.rivers} ox={from} at={p.items.get(c.id)!.at} hot={hot?.id === c.id} />
         ))}
       </svg>
 
@@ -105,6 +115,8 @@ export function Sheet(p: Props) {
               key={`${n.id}-${n.at}`}
               className="wall-river-name"
               data-band={n.band}
+              data-from={Math.round(x - n.name.length * n.size * 0.24)}
+              data-to={Math.round(x + n.name.length * n.size * 0.24)}
               style={{ left: x, top: frame.y.rivers + n.y, fontSize: n.size }}
             >
               {n.name}
@@ -137,19 +149,34 @@ export function Sheet(p: Props) {
           key={c.id}
           c={c}
           e={p.items.get(c.id)!}
-          top={side === "up" ? frame.y.up + (frame.up - c.row - c.span) * ROW : frame.y.down + c.row * ROW}
+          top={topOf(c, side)}
           side={side}
+          far={frame.crowd ? frame.unit : 0}
+          sheet={ppy < 3}
           open={p.open === c.id}
-          onOpen={p.onOpen}
-          onHot={setHot}
+          onOpen={onOpen}
+          onHot={onHot}
         />
       ))}
+      {peek && <Peek e={p.items.get(peek.c.id)!} c={peek.c} top={topOf(peek.c, peek.side)} height={peek.c.span * frame.unit} from={hot!.left} view={p.view} room={frame.height} />}
 
-      {from < pad && <Title frame={frame} pad={pad} phone={p.phone} rivers={p.data.rivers} />}
+      <Names ref={p.beside} regions={p.data.rivers} rivers={p.rivers} frame={frame} show={p.show} pad={pad} ppy={ppy} phone={p.phone} span={p.view / ppy} />
       <div className="wall-end" style={{ left: pad + LAST * ppy, top: frame.y.ruler, height: frame.ruler }} />
     </div>
   );
 }
+
+/** From so many pixels in a year on: years between two ticks, two labels and two large labels */
+const STEPS: ReadonlyArray<readonly [number, readonly [number, number, number]]> = [
+  [70, [1, 1, 10]],
+  [25, [1, 5, 50]],
+  [8, [1, 10, 100]],
+  [3, [10, 50, 100]],
+  [1.2, [10, 50, 500]],
+  [0.6, [50, 100, 500]],
+  [0.14, [100, 500, 1000]],
+  [0, [500, 1000, 1000]],
+];
 
 const Tile = memo(function Tile({
   i,
@@ -174,19 +201,22 @@ const Tile = memo(function Tile({
   const shift = pad + y0 * ppy - x0;
 
   // Ticks far enough apart to read
-  const [small, mid, big] = ppy < 8 ? [10, 50, 100] : ppy < 25 ? [1, 10, 100] : ppy < 70 ? [1, 5, 50] : [1, 1, 10];
+  const [small, mid, big] = STEPS.find(([least]) => ppy >= least)![1];
   const ticks = [];
   // A label begun in the last tile goes on in this one.
-  for (let y = Math.max(-4004, Math.floor((y0 - 90 / ppy - 4004) / small) * small); ; y += small) {
-    const year = y >= 0 ? y + 0 : y;
-    if (year === 0) continue;
+  for (let y = Math.max(Math.ceil(-4004 / small), Math.floor((y0 - 90 / ppy - 4004) / small)) * small; ; y += small) {
+    // There is no year 0, and the first year is worth a mark.
+    if (y === 1 && small === 1) continue;
+    const year = y || 1;
     const at = yearsIn(year);
     if (at > y1 + 1) break;
     if (at < 0 || year > 2026) continue;
     const x = pad + at * ppy - x0;
-    ticks.push({ year, x, k: year % big === 0 ? 2 : year % mid === 0 ? 1 : 0 });
+    ticks.push({ year, x, k: year % big === 0 || year === 1 ? 2 : year % mid === 0 ? 1 : 0 });
   }
   const { ruler } = frame;
+  const tight = big * ppy < 90;
+  const by = tight ? 2 : 4;
   return (
     <svg className="wall-tile" style={{ left: x0, width: w, height: frame.height }} aria-hidden="true">
       {ticks.map(
@@ -196,7 +226,7 @@ const Tile = memo(function Tile({
           ),
       )}
       {frame.rivers > 0 && (
-        <g transform={`translate(${shift} ${frame.y.rivers})`}>
+        <svg x={shift} y={frame.y.rivers} width={(y1 - y0) * ppy} height={frame.rivers}>
           {rivers.rivers.map((r) => (
             <path key={r.band} className="wall-thread" data-band={r.band} d={band(r, y0, y1, ppy)} />
           ))}
@@ -206,13 +236,13 @@ const Tile = memo(function Tile({
               s.from - 12 < y1 && (
                 <g key={s.id} data-band={s.band} data-tone={n % 3}>
                   <path className="wall-stream" d={band(s, Math.max(y0, s.from - 14), Math.min(y1, s.to + 14), ppy)} transform={`translate(${(Math.max(y0, s.from - 14) - y0) * ppy} 0)`} />
-                  {[0.2, 0.4, 0.6, 0.8].map((f) => (
+                  {(ppy < 1 ? [] : ppy < 8 ? [0.33, 0.67] : [0.2, 0.4, 0.6, 0.8]).map((f) => (
                     <path key={f} className="wall-current" d={current(s, f, Math.max(y0, s.from - 6), Math.min(y1, s.to + 6), ppy)} transform={`translate(${(Math.max(y0, s.from - 6) - y0) * ppy} 0)`} />
                   ))}
                 </g>
               ),
           )}
-        </g>
+        </svg>
       )}
       <g transform={`translate(0 ${frame.y.ruler})`}>
         <rect className="wall-ruler" x={Math.max(0, shift)} width={(y1 - y0) * ppy + 0.5} height={ruler} />
@@ -221,8 +251,16 @@ const Tile = memo(function Tile({
         ))}
         {ticks.map(
           (t) =>
-            t.k > 0 && (
-              <text key={t.year} className={t.k === 2 ? "wall-year wall-year-big" : "wall-year"} x={t.x + 4} y={ruler / 2 + 4.5}>
+            t.k > 0 &&
+            !(t.year === 2000 && big * ppy < 48) && (
+              <text
+                key={t.year}
+                className={t.k === 2 ? "wall-year wall-year-big" : "wall-year"}
+                // The last year of the chart has its number on the left.
+                {...(pad + LAST * ppy - x0 - t.x < 38 ? { x: t.x - by, textAnchor: "end" as const } : { x: t.x + by })}
+                style={tight ? { fontSize: 10 } : undefined}
+                y={ruler / 2 + 4.5}
+              >
                 {yearText(t.year)}
               </text>
             ),
@@ -237,7 +275,13 @@ function Lead({ c, side, frame, e, rivers, ox, at, hot }: { c: Placed; side: "up
   const { y } = frame;
   let d: string;
   let dot = y.ruler;
-  if (side === "up") {
+  if (frame.crowd) {
+    // Straight to the middle of the picture, and on behind it
+    const m = l + c.width / 2;
+    if (side === "down") dot += frame.ruler;
+    const edge = side === "up" ? y.up + (frame.up - c.row) * frame.unit - 4 : y.down + c.row * frame.unit + 2;
+    d = `M${x} ${dot}L${m} ${edge}`;
+  } else if (side === "up") {
     const foot = y.up + (frame.up - c.row) * ROW - 6;
     d = `M${x} ${y.ruler}L${l} ${y.upBend}V${foot}`;
   } else {
@@ -247,100 +291,122 @@ function Lead({ c, side, frame, e, rivers, ox, at, hot }: { c: Placed; side: "up
   }
   const river = side === "down" ? rivers.rivers.find((r) => r.band === e.band) : undefined;
   return (
-    <g data-band={e.band} className={hot ? "wall-lead hot" : "wall-lead"}>
+    <g data-band={e.band} data-far={frame.crowd || undefined} className={hot ? "wall-lead hot" : "wall-lead"}>
       <path d={d} />
-      <circle cx={x} cy={dot} r="2.6" />
-      {river && <circle className="wall-spot" cx={x} cy={y.rivers + (valueAt(river.top, at) + valueAt(river.bottom, at)) / 2} r="3.6" />}
+      <circle cx={x} cy={dot} r={frame.crowd ? 1.6 : 2.6} />
+      {river && (!frame.crowd || hot) && <circle className="wall-spot" cx={x} cy={y.rivers + (valueAt(river.top, at) + valueAt(river.bottom, at)) / 2} r="3.6" />}
     </g>
   );
 }
 
-const Card = memo(function Card({ c, e, top, side, open, onOpen, onHot }: { c: Placed; e: WallItem; top: number; side: "up" | "down"; open: boolean; onOpen: (id: string) => void; onHot: (id: string | null) => void }) {
-  const ph = pictureHeight(c.span);
+type CardProps = {
+  c: Placed;
+  e: WallItem;
+  top: number;
+  side: "up" | "down";
+  /** Height of a row where the pictures lie over each other, else 0 */
+  far: number;
+  /** Take the picture from the one sheet with all of them */
+  sheet: boolean;
+  open: boolean;
+  onOpen: (id: string) => void;
+  onHot: (id: string | null) => void;
+};
+
+const Card = memo(function Card({ c, e, top, side, far, sheet, open, onOpen, onHot }: CardProps) {
+  const size = far ? crowdSize(c.span, e.aspect, far, c.width > far * 1.15) : { pw: c.width, ph: pictureHeight(c.span) };
+  // The square in the sheet, a little larger than its frame, so that nothing of its neighbors shows
+  const q = Math.max(size.pw, size.ph) * 1.05;
+  const [col, row] = [e.cell % SHEET.cols, Math.floor(e.cell / SHEET.cols)];
   return (
     <button
       className="wall-card"
       data-id={c.id}
       data-band={e.band}
-      data-span={c.span}
-      data-slim={(c.span === 2 && c.width < 170) || undefined}
+      data-span={far ? undefined : c.span}
+      data-far={far ? (c.span > 1 ? "large" : "small") : undefined}
+      data-slim={(!far && c.span === 2 && c.width < 170) || undefined}
       data-side={side}
       aria-label={`${e.name}, ${e.label}`}
       aria-haspopup="dialog"
       aria-expanded={open}
-      style={{ left: c.left, top, width: c.width, height: c.span * ROW - 5 }}
+      style={{ left: c.left, top, width: c.width, height: far ? c.span * far - 2 : c.span * ROW - 5, ...(far && { zIndex: 1 + e.rank, fontSize: crowdText(far) }), ...(far && c.span === 1 && { "--lines": Math.floor((far - 3) / (crowdText(far) * 1.1)) }) } as CSSProperties}
       onClick={() => onOpen(c.id)}
       onPointerEnter={() => onHot(c.id)}
       onPointerLeave={() => onHot(null)}
       onFocus={() => onHot(c.id)}
       onBlur={() => onHot(null)}
     >
-      <span className="wall-pic" style={{ height: ph }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={`/timeline/s/${c.id}.webp`}
-          srcSet={c.span > 1 ? `/timeline/s/${c.id}.webp 360w, /timeline/l/${c.id}.webp 800w` : undefined}
-          sizes={c.span > 1 ? `${c.width}px` : undefined}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          data-tall={e.aspect < 0.95 || undefined}
+      {far && sheet ? (
+        <span
+          className="wall-pic wall-pic-sheet"
+          style={{
+            width: size.pw,
+            height: size.ph,
+            backgroundSize: `${SHEET.cols * q}px ${SHEET.rows * q}px`,
+            backgroundPosition: `${-col * q - (q - size.pw) / 2}px ${-row * q - (q - size.ph) * 0.3}px`,
+          }}
         />
-      </span>
-      <span className="wall-cap">
-        <b>{e.label}</b> {e.name}
-      </span>
+      ) : (
+        <span className="wall-pic" style={far ? { width: size.pw, height: size.ph } : { height: size.ph }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/timeline/s/${c.id}.webp`}
+            srcSet={!far && c.span > 1 ? `/timeline/s/${c.id}.webp 360w, /timeline/l/${c.id}.webp 800w` : undefined}
+            sizes={!far && c.span > 1 ? `${c.width}px` : undefined}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            data-tall={e.aspect < 0.95 || undefined}
+          />
+        </span>
+      )}
+      {(!far || c.span > 1 || c.width > size.pw + 8) && (
+        <span className="wall-cap">
+          <b>{e.label}</b> {e.name}
+        </span>
+      )}
     </button>
   );
 });
 
-function Life({ l, left, width, top, height, onOpen }: { l: WallLine; left: number; width: number; top: number; height: number; onOpen: (id: string) => void }) {
+/** The picture under the pointer, large enough to see, while the chart is far away */
+function Peek({ e, c, top, height, from, view, room }: { e: WallItem; c: Placed; top: number; height: number; from: number; view: number; room: number }) {
+  const w = 230;
+  const ph = Math.round(Math.min(210, w / e.aspect));
+  const h = ph + 58;
+  const left = Math.max(from + 8, Math.min(from + view - w - 8, c.left + c.width / 2 - w / 2));
+  const y = top - h - 8 > 0 ? top - h - 8 : Math.min(room - h - 4, top + height + 8);
+  return (
+    <div className="wall-peek" data-band={e.band} style={{ left, top: y, width: w }} aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/timeline/s/${e.id}.webp`} alt="" width={w} height={ph} style={{ height: ph }} data-tall={e.aspect < 0.95 || undefined} />
+      <span>
+        <b>{e.label}</b> {e.name}
+      </span>
+    </div>
+  );
+}
+
+function Life({ l, bar, left, width, top, height, letter, onOpen }: { l: WallLine; bar: Bar; left: number; width: number; top: number; height: number; letter: number; onOpen: (id: string) => void }) {
   const text = `${l.name}, ${yearText(l.year)} to ${yearText(l.end)}`;
+  const long = Math.max(3, width - 1);
+  const [before, after] = [bar.beside === "before" ? bar.name : 0, bar.beside === "after" ? bar.name : 0];
   return (
     <button
       className="wall-life"
       data-id={l.id}
       data-kind={l.kind}
-      style={{ left, width: Math.max(3, width - 1), top, height, lineHeight: `${height}px` }}
+      data-beside={bar.beside || undefined}
+      style={{ left: left - before, width: before + long + (after && after + 3), top, height, lineHeight: `${height}px`, fontSize: letter }}
       title={text}
       aria-label={text}
       aria-haspopup="dialog"
       onClick={() => onOpen(l.id)}
     >
-      {width > 26 && <span>{l.name}</span>}
+      <i style={{ width: long, left: before }} />
+      {bar.name > 0 && <span style={after ? { left: long + 2, maxWidth: after } : before ? { maxWidth: before } : undefined}>{l.name}</span>}
     </button>
-  );
-}
-
-function Title({ frame, pad, phone, rivers }: { frame: Frame; pad: number; phone: boolean; rivers: WallData["rivers"] }) {
-  return (
-    <div className="wall-title" style={{ width: pad - 34, top: frame.ribbon + 14, height: frame.height - frame.ribbon - 28 }}>
-      <h1>The Bible and the world, side by side</h1>
-      <p>
-        Every year has the same width, from 4004 BC to today, so an empty stretch is as long as the time that passed.
-        Above the years stand the Bible and the church. Below them flow the empires, wider where they held more land.
-      </p>
-      <p className="wall-note">
-        The years before Abraham are Archbishop Ussher’s, added up from the ages in Genesis. World history before about
-        2300 BC has the usual dates of archaeology, so the two do not agree there. For the Exodus the chart uses 1446 BC.
-        Others place it near 1260 BC.
-      </p>
-      {!phone && (
-        <ul className="wall-key">
-          <li data-band="bible">The Bible</li>
-          <li data-band="church">The church</li>
-          {rivers.map((r) => (
-            <li key={r.band} data-band={r.band}>
-              {r.name}
-            </li>
-          ))}
-        </ul>
-      )}
-      <p className="wall-links">
-        <Link href="/timeline/list">All events as a list</Link>
-        <Link href="/sources#timeline-pictures">Where the pictures are from</Link>
-      </p>
-    </div>
   );
 }

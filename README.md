@@ -12,7 +12,8 @@ A Bible to read, search and study, at
 - **Timeline**: one long wall chart from Creation to today that scrolls
   sideways. More than 600 events with pictures, the Bible and the church above the
   years and the rest of the world below, with lives, reigns and empires to scale.
-  The same events are at `/timeline/list` as a plain list.
+  Zoomed out, all of it fits in one window. The same events are at
+  `/timeline/list` as a plain list.
 - **Atlas**: 305 places and 55 journeys to click through stop by stop, on one map
   from Spain to Persia, with how sure each site is.
 - **Walkthrough, calendar**: 64 events in order on the map, and the

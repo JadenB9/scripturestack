@@ -1,8 +1,10 @@
+import { createHash } from "node:crypto";
+import sheet from "./sheet.json";
 import assert from "node:assert/strict";
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { gaps, lanes, place, thin } from "../../../components/wall/layout";
+import { crowd, gaps, lanes, place } from "../../../components/wall/layout";
 import { flow } from "../../../components/wall/flow";
 import { loadVerses } from "../../bible";
 import { parseReference } from "../../reference";
@@ -145,8 +147,47 @@ test("pictures never cover each other, and none is lost", () => {
       });
     }
   }
-  const few = thin(items, 5, 3);
-  for (const e of items) if (e.rank === 3 && !few.includes(e)) assert.ok(few.length > 100, e.id);
+});
+
+test("pictures leave the top row to the lives where those need it", () => {
+  const { items } = wallData();
+  const up = items.filter((e) => e.band === "bible" || e.band === "church");
+  const [from, to] = [86 + 4009 * 18, 86 + 4102 * 18];
+  for (const rows of [2, 3]) {
+    const room = (l: number, r: number) => (r > from && l < to ? rows - 1 : rows);
+    const cards = place(up, { ppy: 18, rows, start: 86, room });
+    assert.equal(cards.length, up.length);
+    for (const c of cards) assert.ok(c.row + c.span < rows || c.row + c.span === 1 || c.left >= to || c.left + c.width <= from, `${c.id} with ${rows} rows`);
+    cards.forEach((c, i) => {
+      for (const o of cards.slice(i + 1, i + 40)) {
+        assert.ok(c.left + c.width <= o.left + 0.5 || c.row + c.span <= o.row || o.row + o.span <= c.row, `${c.id} and ${o.id}`);
+      }
+    });
+  }
+});
+
+test("from far away every event is still there, near its year and mostly to be seen", () => {
+  const { items } = wallData();
+  const right = 1890;
+  for (const [ppy, unit, rows] of [[0.3, 29, 18], [1.8, 40, 12]] as const) {
+    const cards = crowd(items, { ppy, unit, rows, start: 86, right: Math.max(right, 86 + 6030 * ppy + 150), names: true });
+    assert.equal(cards.length, items.length);
+    const cells = new Map<string, number>();
+    for (const c of cards) {
+      assert.ok(c.left >= 86 && c.row >= 0 && c.row + c.span <= rows, c.id);
+      for (let r = c.row; r < c.row + c.span; r++) {
+        for (let x = Math.floor(c.left / 6); x < (c.left + c.width) / 6; x++) cells.set(`${r},${x}`, (cells.get(`${r},${x}`) ?? 0) + 1);
+      }
+    }
+    const all = [...cells.values()].reduce((a, b) => a + b, 0);
+    assert.ok(cells.size / all > 0.6, `${Math.round((100 * cells.size) / all)}% of the pictures is on top at ${ppy}`);
+  }
+});
+
+test("the sheet with all pictures has the events of today", () => {
+  const ids = WALL_EVENTS.map((e) => e.id).sort();
+  assert.equal(sheet.count, ids.length, "run scripts/timeline-sheet.mjs");
+  assert.equal(sheet.mark, createHash("sha256").update(ids.join()).digest("hex").slice(0, 8), "run scripts/timeline-sheet.mjs");
 });
 
 test("an empty stretch says how many years it lasts", () => {
@@ -157,11 +198,22 @@ test("an empty stretch says how many years it lasts", () => {
   assert.deepEqual(gaps(cards, 20, (id) => (id === "a" ? 0 : 250)), [{ from: 100, to: 5000, years: 250 }]);
 });
 
-test("two reigns in one lane never overlap", () => {
-  const spans = LINES.map((l) => ({ id: l.id, from: yearsIn(l.from), to: yearsIn(l.to), group: 0 }));
-  const { lane } = lanes(spans, 1);
-  for (const a of spans) {
-    for (const b of spans) if (a !== b && lane.get(a.id) === lane.get(b.id)) assert.ok(a.to < b.from || b.to < a.from, `${a.id} ${b.id}`);
+test("two reigns in one lane never overlap, nor do their names", () => {
+  const spans = LINES.map((l) => ({ id: l.id, name: l.name, from: yearsIn(l.from), to: yearsIn(l.to), group: 0 }));
+  for (const [ppy, base, most] of [[0.3, 10, 10], [5, 9, 9], [18, 6, 9], [120, 6, 9]] as const) {
+    const { bars, count } = lanes(spans, { ppy, base, most, size: 12, right: 6030 * ppy + 12 });
+    assert.ok(count <= most);
+    const drawn = spans.flatMap((s) => {
+      const b = bars.get(s.id);
+      const [from, to] = [s.from * ppy, Math.max(s.to * ppy, s.from * ppy + 3)];
+      return b ? [{ id: s.id, lane: b.lane, from: from - (b.beside === "before" ? b.name : 0), to: to + (b.beside === "after" ? b.name : 0) }] : [];
+    });
+    assert.equal(drawn.length, spans.length, "somebody is left out");
+    // The pictures of the New Testament keep all of their rows.
+    if (ppy >= 18) assert.deepEqual(drawn.filter((d) => d.lane >= 6 && d.to > 4028 * ppy && d.from < 4115 * ppy), []);
+    for (const a of drawn) {
+      for (const b of drawn) if (a !== b && a.lane === b.lane) assert.ok(a.to <= b.from + 3 || b.to <= a.from + 3, `${a.id} ${b.id} at ${ppy}`);
+    }
   }
 });
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { WallData, WallItem } from "@/lib/data/wall/light";
-import { type Show, ZOOMS } from "./Wall";
+import type { Show } from "./Wall";
 
 type Props = {
   items: WallItem[];
@@ -78,6 +78,9 @@ export function Tools({ items, jumps, rivers, show, setShow, goYear, goEvent }: 
             {box1("science", "Science and inventions")}
             <hr />
             {rivers.map((r) => box1(r.band as keyof Show, r.name, r.band))}
+            <hr />
+            <Link href="/timeline/list">How the years are counted</Link>
+            <Link href="/sources#timeline-pictures">Where the pictures are from</Link>
           </fieldset>
         )}
       </div>
@@ -88,15 +91,18 @@ export function Tools({ items, jumps, rivers, show, setShow, goYear, goEvent }: 
   );
 }
 
-export function Zoom({ zoom, zoomTo }: { zoom: number; zoomTo: (z: number) => void }) {
+export function Zoom({ zoom, last, zoomTo }: { zoom: number; last: number; zoomTo: (z: number) => void }) {
   return (
     <div className="wall-zoom" role="group" aria-label="Zoom">
+      <button className="wall-all" onClick={() => zoomTo(0)} disabled={zoom === 0} aria-label="All of the timeline at once">
+        All
+      </button>
       <button onClick={() => zoomTo(zoom - 1)} disabled={zoom === 0} aria-label="Zoom out">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
           <path d="M2 7h10" stroke="currentColor" strokeWidth="1.5" />
         </svg>
       </button>
-      <button onClick={() => zoomTo(zoom + 1)} disabled={zoom === ZOOMS.length - 1} aria-label="Zoom in">
+      <button onClick={() => zoomTo(zoom + 1)} disabled={zoom === last} aria-label="Zoom in">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
           <path d="M2 7h10M7 2v10" stroke="currentColor" strokeWidth="1.5" />
         </svg>

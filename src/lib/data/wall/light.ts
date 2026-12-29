@@ -18,6 +18,8 @@ export type WallItem = {
   rank: number;
   science: boolean;
   aspect: number;
+  /** Which square of /timeline/all.webp */
+  cell: number;
 };
 export type WallLine = { id: string; name: string; from: number; to: number; year: number; end: number; kind: LineKind };
 export type WallData = {
@@ -32,6 +34,8 @@ const pictures = PICTURES as Record<string, Picture | undefined>;
 export const shortYear = (y: number) => (y < 0 ? `${-y} BC` : y < 1000 ? `AD ${y}` : String(y));
 
 export function wallData(): WallData {
+  // The order of scripts/timeline-sheet.mjs
+  const cells = new Map(WALL_EVENTS.map((e) => e.id).sort().map((id, i) => [id, i]));
   return {
     items: WALL_EVENTS.map((e) => {
       const p = pictures[e.id];
@@ -45,6 +49,7 @@ export function wallData(): WallData {
         rank: e.rank ?? 0,
         science: !!e.science,
         aspect: p ? Math.round((p.w / p.h) * 100) / 100 : 1.3,
+        cell: cells.get(e.id)!,
       };
     }),
     lines: LINES.map((l) => ({
