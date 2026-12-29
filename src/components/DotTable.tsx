@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 export type Dot = { value: number; title: string };
 
 const R = 11;
@@ -16,8 +20,11 @@ export function DotTable({
   picked?: string;
   onPick?: (row: string, column: string) => void;
 }) {
+  /** A title shows under a mouse only. Where a circle leads nowhere, a tap says it. */
+  const [said, setSaid] = useState("");
   const most = Math.max(...rows.flatMap((r) => r.dots.map((d) => d.value)), 0.001);
   return (
+    <>
     <div className="relative overflow-x-auto" tabIndex={0} role="group" aria-label={caption}>
       <table className="border-collapse">
         <caption className="sr-only">{caption}</caption>
@@ -63,13 +70,16 @@ export function DotTable({
                       <button
                         aria-label={dot.title}
                         aria-pressed={on}
-                        className={`block w-full min-w-[40px] py-1.5 hover:text-[var(--red)] ${on ? "red" : ""}`}
+                        className={`block w-full min-w-[40px] py-1.5 hover:text-[var(--red)] pointer-coarse:min-w-11 pointer-coarse:py-[11px] ${on ? "red" : ""}`}
                         onClick={() => onPick(row.name, columns[i])}
                       >
                         {circle}
                       </button>
                     ) : (
-                      <span className="block py-1.5 hover:text-[var(--red)]">
+                      <span
+                        className={`block py-1.5 hover:text-[var(--red)] ${said === dot.title ? "red" : ""}`}
+                        onClick={() => setSaid(dot.title)}
+                      >
                         {circle}
                         <span className="sr-only">{dot.title}</span>
                       </span>
@@ -82,5 +92,11 @@ export function DotTable({
         </tbody>
       </table>
     </div>
+    {!onPick && (
+      <p className={`small dim mt-2 min-h-[1.5em] ${said ? "" : "hidden pointer-coarse:block"}`} role="status">
+        {said ? `${said}.` : "Tap a circle for its number."}
+      </p>
+    )}
+    </>
   );
 }

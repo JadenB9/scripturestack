@@ -235,7 +235,8 @@ export function downloadFile(content: string, filename: string, mime: string) {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // Safari asks first and only then reads the file, so its address has to stay for a while.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 export const isHighlight = (a: Annotation) => !a.text;

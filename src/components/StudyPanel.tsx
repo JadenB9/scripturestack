@@ -58,14 +58,14 @@ export function StudyPanel(props: Props) {
   return (
     <aside
       aria-label="Study panel"
-      className="no-print fixed inset-x-0 bottom-0 z-20 flex max-h-[62dvh] flex-col border-t border-[var(--ink)] bg-[var(--paper)] lg:sticky lg:top-[53px] lg:h-[calc(100dvh-53px)] lg:max-h-none lg:w-[400px] lg:shrink-0 lg:border-l lg:border-t-0 lg:border-[var(--rule-2)]"
+      className="study no-print fixed inset-x-0 bottom-0 z-20 flex max-h-[62dvh] flex-col border-t border-[var(--ink)] bg-[var(--paper)] beside:sticky beside:top-[53px] beside:h-[calc(100dvh-53px)] beside:max-h-none beside:w-[340px] beside:shrink-0 beside:border-l beside:border-t-0 beside:border-[var(--rule-2)] lg:w-[400px]"
     >
-      <div className="flex items-center gap-1 px-4 pt-2">
+      <div className="study-head flex shrink-0 items-center gap-1 px-4 pt-2">
         <h2 className="mr-auto text-[1.35rem]">{label}</h2>
         {range && (
           <>
             <button
-              className="plain-btn w-9 px-0"
+              className="plain-btn w-9 px-0 pointer-coarse:w-11"
               onClick={() => step(-1)}
               disabled={at <= 0}
               aria-label="Verse before"
@@ -73,7 +73,7 @@ export function StudyPanel(props: Props) {
               ‹
             </button>
             <button
-              className="plain-btn w-9 px-0"
+              className="plain-btn w-9 px-0 pointer-coarse:w-11"
               onClick={() => step(1)}
               disabled={at >= verses.length - 1}
               aria-label="Verse after"
@@ -90,7 +90,7 @@ export function StudyPanel(props: Props) {
       <div
         role="tablist"
         aria-label="Study"
-        className="choices small !gap-x-3.5 overflow-x-auto border-b px-4 max-lg:flex-nowrap"
+        className="choices small shrink-0 !gap-x-3.5 overflow-x-auto border-b px-4 stacked:flex-nowrap"
       >
         {tabs.map(([id, text]) => (
           <button key={id} role="tab" aria-selected={shown === id} onClick={() => setTab(id)}>
@@ -98,7 +98,7 @@ export function StudyPanel(props: Props) {
           </button>
         ))}
       </div>
-      <div role="tabpanel" className="flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-4">
+      <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-8 pt-4">
         {shown === "notes" && <Notes {...props} />}
         {shown === "references" && <References {...props} />}
         {shown === "words" && <Words {...props} />}
@@ -152,7 +152,7 @@ function VerseActions({
   const highlight = annotations.find((a) => isHighlight(a) && a.verse === range.from);
 
   return (
-    <div className="px-4 pb-1">
+    <div className="study-actions shrink-0 px-4 pb-1">
       <div className="small flex flex-wrap items-center">
         <button className="plain-btn link !pl-0" onClick={() => copy(`${text}\n${label} (${translation})`, "Copied")}>
           Copy text
@@ -219,15 +219,15 @@ function Notes({ book, chapter, range, setRange, annotations }: Props) {
                 {ANN_TYPES.find((t) => t.value === a.type)?.label}
               </span>
               {!range && (
-                <button className="link py-1" onClick={() => setRange({ from: a.verse, to: a.verse })}>
+                <button className="link min-h-8 pointer-coarse:min-h-11" onClick={() => setRange({ from: a.verse, to: a.verse })}>
                   verse {a.verse}
                 </button>
               )}
               {a.tags.length > 0 && <span>{a.tags.join(", ")}</span>}
-              <button className="link py-1" onClick={() => setWriting(a.id)}>
+              <button className="link min-h-8 pointer-coarse:min-h-11" onClick={() => setWriting(a.id)}>
                 Edit
               </button>
-              <button className="link py-1" onClick={() => confirm("Delete this note?") && deleteAnnotation(a.id)}>
+              <button className="link min-h-8 pointer-coarse:min-h-11" onClick={() => confirm("Delete this note?") && deleteAnnotation(a.id)}>
                 Delete
               </button>
             </p>
@@ -245,8 +245,8 @@ function Notes({ book, chapter, range, setRange, annotations }: Props) {
       ) : (
         <p className="dim">
           {notes.length
-            ? "Click a verse to add another."
-            : "Click a verse in the text to color it or write a note on it."}{" "}
+            ? "Pick a verse to add another."
+            : "Pick a verse in the text to color it or write a note on it."}{" "}
           Notes stay in this browser.{" "}
           <Link href="/annotations" className="link">
             See them all
@@ -270,7 +270,7 @@ function Loading({ failed, retry }: { failed: boolean; retry: () => void }) {
   );
 }
 
-const PickAVerse = ({ what }: { what: string }) => <p className="dim">Click a verse in the text to see {what}.</p>;
+const PickAVerse = ({ what }: { what: string }) => <p className="dim">Pick a verse in the text to see {what}.</p>;
 
 const useVerse = ({ book, chapter, range }: Props) =>
   useJson<VerseStudy>(range ? `/api/verse/${encodeURIComponent(book)}/${chapter}/${range.from}` : null);
@@ -284,7 +284,7 @@ function References(props: Props) {
     <ul className="grid gap-4">
       {data.references.map((r) => (
         <li key={r.label}>
-          <Link href={readHref(r)} className="link">
+          <Link href={readHref(r)} className="link tap">
             {r.label}
           </Link>
           <p className="serif mt-0.5 text-[1.05rem] leading-normal">{r.text}</p>
@@ -293,7 +293,7 @@ function References(props: Props) {
       <li>
         <Link
           href={`/graph?verse=${encodeURIComponent(`${props.book} ${props.chapter}:${props.range.from}`)}`}
-          className="link"
+          className="link tap"
         >
           See them on the wall
         </Link>
@@ -329,7 +329,7 @@ function Words(props: Props) {
                 <br />
                 <span className="small faint">
                   {w.strongs && (
-                    <Link href={`/lexicon/${w.strongs}`} className="link mr-2">
+                    <Link href={`/lexicon/${w.strongs}`} className="link tap mr-2">
                       {w.strongs}
                     </Link>
                   )}
@@ -429,7 +429,7 @@ function Translations({ book, chapter, range, translation, verses }: Props) {
         <OneTranslation id={other} base={verses} book={book} chapter={chapter} range={null} />
       </ul>
       <p className="mt-4">
-        <Link href={`/compare?book=${encodeURIComponent(book)}&chapter=${chapter}`} className="link">
+        <Link href={`/compare?book=${encodeURIComponent(book)}&chapter=${chapter}`} className="link tap">
           Compare more than two
         </Link>
       </p>

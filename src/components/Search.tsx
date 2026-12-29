@@ -78,6 +78,8 @@ export function Search() {
         onSubmit={(e) => {
           e.preventDefault();
           submit(typed);
+          // Puts the keyboard of a phone away, which lies over the answers.
+          (document.activeElement as HTMLElement | null)?.blur();
         }}
       >
         <input
@@ -88,6 +90,7 @@ export function Search() {
           onChange={(e) => setTyped(e.target.value)}
           maxLength={2000}
           autoComplete="off"
+          enterKeyHint="search"
           className="serif h-12 min-w-0 flex-1 px-3 text-[1.2rem]"
         />
         <button className="btn btn-main h-12 px-5">Search</button>
@@ -180,7 +183,7 @@ export function Search() {
                     onMouseEnter={() => setActive(r)}
                     onMouseLeave={() => setActive(null)}
                   >
-                    <Link href={readHref(r)} className="link">
+                    <Link href={readHref(r)} className="link tap">
                       {refLabel(r)}
                     </Link>
                     <p className="serif mt-0.5 text-[1.15rem] leading-[1.5]">

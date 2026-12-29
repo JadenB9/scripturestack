@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import type { MapPoint } from "@/app/api/analytics/verse-map/route";
 import { BOOKS, GENRE_COLORS, type Genre } from "@/lib/data/books";
 import { readHref, refLabel } from "@/lib/reference";
+import { byTouch } from "@/lib/screen";
 import { useJson } from "@/lib/use-json";
 
 export type Spot = { book: string; chapter: number; verse: number };
@@ -59,7 +60,7 @@ export function PassageMap({ found, active }: { found: Spot[]; active: Spot | nu
     const x = ((e.clientX - box.left) / box.width) * 2 * EDGE - EDGE;
     const y = ((e.clientY - box.top) / box.height) * 2 * EDGE - EDGE;
     let best: MapPoint | null = null;
-    let least = 60 ** 2;
+    let least = (byTouch() ? 130 : 60) ** 2;
     for (const p of points ?? []) {
       const d = (p[5] - x) ** 2 + (p[6] - y) ** 2;
       if (d < least) {
@@ -110,7 +111,7 @@ export function PassageMap({ found, active }: { found: Spot[]; active: Spot | nu
         ) : shown ? (
           <>
             {shown[4]},{" "}
-            <Link href={readHref(refOf(shown))} className="link">
+            <Link href={readHref(refOf(shown))} className="link tap">
               {refLabel(refOf(shown))}
             </Link>
           </>

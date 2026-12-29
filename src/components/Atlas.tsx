@@ -513,7 +513,7 @@ function Passages({ refs }: { refs: Reference[] }) {
   return refs.map((p, i) => (
     <span key={i}>
       {i > 0 && ", "}
-      <Link href={readHref(p)} className="link inline-block py-1">
+      <Link href={readHref(p)} className="link inline-block py-1 pointer-coarse:py-2.5">
         {refLabel(p)}
       </Link>
     </span>
@@ -527,13 +527,13 @@ function Elsewhere({ walkthrough }: { walkthrough: WalkthroughStop[] }) {
       <ul>
         {walkthrough.map((w) => (
           <li key={w.id}>
-            <Link href={`/walkthrough#${w.id}`} className="link inline-block py-1.5">
+            <Link href={`/walkthrough#${w.id}`} className="link inline-block py-1.5 pointer-coarse:py-2.5">
               {w.title} in the walkthrough
             </Link>
           </li>
         ))}
         <li>
-          <Link href="/timeline" className="link inline-block py-1.5">
+          <Link href="/timeline" className="link inline-block py-1.5 pointer-coarse:py-2.5">
             The timeline
           </Link>
         </li>
@@ -622,7 +622,7 @@ function Details({
       <ul>
         {place.passages.map((p, i) => (
           <li key={i}>
-            <Link href={readHref(p)} className="link inline-block py-1.5">
+            <Link href={readHref(p)} className="link inline-block py-1.5 pointer-coarse:py-2.5">
               {refLabel(p)}
             </Link>
           </li>
@@ -634,7 +634,7 @@ function Details({
           <ul>
             {events.map((e) => (
               <li key={e.id} className="border-t py-2.5">
-                <Link href={readHref({ ...e.passage, verse: e.passage.verseStart })} className="link">
+                <Link href={readHref({ ...e.passage, verse: e.passage.verseStart })} className="link tap">
                   {e.name}
                 </Link>{" "}
                 <span className="small num dim">{yearLabel(e.year)}</span>

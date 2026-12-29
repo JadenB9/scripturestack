@@ -89,7 +89,7 @@ export function BookShelf() {
         </div>
         <nav
           aria-label={`Chapters of ${picked.name}`}
-          className="num grid max-h-[17rem] grid-cols-[repeat(auto-fill,minmax(42px,1fr))] content-start overflow-y-auto"
+          className="num grid max-h-[17rem] grid-cols-[repeat(auto-fill,minmax(42px,1fr))] content-start overflow-y-auto pointer-coarse:max-h-none"
         >
           {Array.from({ length: picked.chapters }, (_, i) => (
             <Link
@@ -147,7 +147,7 @@ export function BookShelf() {
               {matches.map((b) => (
                 <tr key={b.name}>
                   <td className="md:w-[11rem]">
-                    <Link href={`/read/${encodeURIComponent(b.name)}/1`} prefetch={false} className="link">
+                    <Link href={`/read/${encodeURIComponent(b.name)}/1`} prefetch={false} className="link tap">
                       {b.name}
                     </Link>
                     <span className="small dim block md:hidden">

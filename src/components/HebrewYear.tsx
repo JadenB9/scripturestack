@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { type Feast, type FeastType, HEBREW_MONTHS } from "@/lib/data/hebrew-calendar";
 import { hebrewDate, nextDate } from "@/lib/hebrew-date";
 import { parseReference, readHref, refLabel } from "@/lib/reference";
+import { smoothly } from "./steps";
 
 const SIZE = 520;
 const C = SIZE / 2;
@@ -59,6 +60,16 @@ function sector(from: number, to: number, inner: number, outer: number) {
 export function HebrewYear() {
   const [now, setNow] = useState<Date | null>(null);
   const [month, setMonth] = useState(1);
+  const details = useRef<HTMLElement>(null);
+
+  /** What a month holds stands beside the wheel, but below it on a phone. There it comes into view. */
+  const show = (m: number, fromList = false) => {
+    setMonth(m);
+    if (window.innerWidth >= 1024) return fromList ? window.scrollTo({ top: 0 }) : undefined;
+    const top = details.current!.getBoundingClientRect().top;
+    const room = fromList ? 16 : window.innerHeight * 0.55;
+    if (fromList || top > room) window.scrollBy({ top: top - room, behavior: smoothly() });
+  };
 
   useEffect(() => {
     const date = new Date();
@@ -68,6 +79,7 @@ export function HebrewYear() {
 
   const today = now && hebrewDate(now);
   const picked = HEBREW_MONTHS[month - 1];
+  const farming = FARMING.find(([from, months]) => month >= from && month < from + months)![2];
   const feasts = useMemo(
     () =>
       HEBREW_MONTHS.flatMap((m) =>
@@ -79,10 +91,10 @@ export function HebrewYear() {
   return (
     <>
       <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[1fr_24rem]">
-        <figure>
+        <figure className="max-lg:contents">
           <svg
             viewBox={`0 0 ${SIZE} ${SIZE}`}
-            className="mx-auto block w-full max-w-[560px]"
+            className="mx-auto block w-full max-w-[560px] max-lg:order-1"
             role="group"
             aria-label="The Hebrew year as a wheel. Nisan, the first month, starts at the top."
           >
@@ -103,12 +115,12 @@ export function HebrewYear() {
                   tabIndex={0}
                   aria-pressed={on}
                   aria-label={`${m.name}, ${m.gregorian}`}
-                  onClick={() => setMonth(m.index)}
+                  onClick={() => show(m.index)}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setMonth(m.index))}
                   className="wheel-month"
                 >
                   <path d={sector((m.index - 1) * MONTH, m.index * MONTH, 155, 255)} />
-                  <text className="serif" fontSize="16">
+                  <text className="serif max-sm:text-[18px]" fontSize="16">
                     <textPath href={`#m${m.index}`} startOffset="50%" textAnchor="middle">
                       {m.name.split(" (")[0]}
                     </textPath>
@@ -118,15 +130,17 @@ export function HebrewYear() {
             })}
             <g fill="none" stroke="var(--rule-2)">
               <circle cx={C} cy={C} r="155" stroke="var(--ink)" />
-              <circle cx={C} cy={C} r="115" />
-              {FARMING.map(([from]) => {
-                const [x1, y1] = at((from - 1) * MONTH, 115);
-                const [x2, y2] = at((from - 1) * MONTH, 155);
-                return <path key={from} d={`M${x1} ${y1}L${x2} ${y2}`} />;
-              })}
+              <g className="max-sm:hidden">
+                <circle cx={C} cy={C} r="115" />
+                {FARMING.map(([from]) => {
+                  const [x1, y1] = at((from - 1) * MONTH, 115);
+                  const [x2, y2] = at((from - 1) * MONTH, 155);
+                  return <path key={from} d={`M${x1} ${y1}L${x2} ${y2}`} />;
+                })}
+              </g>
             </g>
             {FARMING.map(([from, , what]) => (
-              <text key={from} fontSize="12.5" fill="var(--ink-2)">
+              <text key={from} fontSize="12.5" fill="var(--ink-2)" className="max-sm:hidden">
                 <textPath href={`#f${from}`} startOffset="50%" textAnchor="middle">
                   {what}
                 </textPath>
@@ -138,19 +152,21 @@ export function HebrewYear() {
                 return <Mark key={f.id} type={f.type} x={x} y={y} />;
               }),
             )}
+            {today &&
+              // The words in the middle are bigger on a phone and need more room.
+              ([[60, "max-sm:hidden"], [118, "sm:hidden"]] as const).map(([from, on]) => {
+                const [x1, y1] = at(dayAngle(today.month || 12, today.day), from);
+                const [x2, y2] = at(dayAngle(today.month || 12, today.day), 215);
+                return <path key={from} className={on} d={`M${x1} ${y1}L${x2} ${y2}`} stroke="var(--red)" strokeWidth="1.5" />;
+              })}
             {today && (
-              <path
-                d={(() => {
-                  const [x1, y1] = at(dayAngle(today.month || 12, today.day), 60);
-                  const [x2, y2] = at(dayAngle(today.month || 12, today.day), 215);
-                  return `M${x1} ${y1}L${x2} ${y2}`;
-                })()}
-                stroke="var(--red)"
-                strokeWidth="1.5"
-              />
-            )}
-            {today && (
-              <text x={C} y={C} textAnchor="middle" className="serif" fill="var(--ink)">
+              <text
+                x={C}
+                y={C}
+                textAnchor="middle"
+                className="serif origin-[260px_260px] max-sm:[transform:scale(1.4)]"
+                fill="var(--ink)"
+              >
                 <tspan x={C} dy="-8" fontSize="13" fill="var(--ink-2)">
                   today
                 </tspan>
@@ -163,7 +179,7 @@ export function HebrewYear() {
               </text>
             )}
           </svg>
-          <figcaption className="small dim mt-4">
+          <figcaption className="small dim max-lg:order-3 lg:mt-4">
             <ul className="flex flex-wrap gap-x-6 gap-y-1">
               {(Object.keys(TYPES) as FeastType[]).map((t) => (
                 <li key={t} className="flex items-center gap-2">
@@ -175,13 +191,14 @@ export function HebrewYear() {
               ))}
             </ul>
             <p className="mt-2 max-w-[34rem]">
-              The inner ring follows the Gezer calendar, a list of the year’s farm work cut into limestone in the tenth
+              <span className="max-sm:hidden">The inner ring follows</span>
+              <span className="sm:hidden">The work in the fields follows</span> the Gezer calendar, a list of the year’s farm work cut into limestone in the tenth
               century BC. How its months line up with these is approximate.
             </p>
           </figcaption>
         </figure>
 
-        <section aria-live="polite">
+        <section ref={details} aria-live="polite" className="max-lg:order-2">
           <h2 className="flex items-baseline justify-between gap-4 text-[1.7rem]">
             {picked.name}
             <span className="hebrew" lang="he">
@@ -190,6 +207,7 @@ export function HebrewYear() {
           </h2>
           <p className="dim border-b pb-3">
             Month {picked.index}, {picked.gregorian.replace("–", " to ")}
+            <span className="sm:hidden">. In the fields: {farming}.</span>
           </p>
           {picked.feasts.length ? (
             picked.feasts.map((f) => <FeastEntry key={f.id} feast={f} date={now && nextDate(f, picked.index, now)} />)
@@ -215,8 +233,8 @@ export function HebrewYear() {
               <tr key={feast.id}>
                 <td>
                   <button
-                    className="link text-left max-sm:min-h-(--tap)"
-                    onClick={() => (setMonth(m.index), window.scrollTo({ top: 0 }))}
+                    className="link text-left max-sm:min-h-(--tap) pointer-coarse:min-h-(--tap)"
+                    onClick={() => show(m.index, true)}
                   >
                     {feast.name}
                   </button>
@@ -270,7 +288,7 @@ function FeastEntry({ feast, date }: { feast: Feast; date: Date | null }) {
         {feast.passages.map((p, i) => {
           const ref = { book: p.book, chapter: p.chapter, verse: p.verseStart, end: p.verseEnd };
           return (
-            <Link key={i} href={readHref(ref)} className="link py-1.5">
+            <Link key={i} href={readHref(ref)} className="link py-1.5 pointer-coarse:py-2.5">
               {refLabel(ref)}
             </Link>
           );

@@ -16,6 +16,10 @@ test("reads references the way people type them", () => {
     ["Song of Songs 2:1", "Song of Solomon 2:1"],
     ["phil 4:6", "Philippians 4:6"],
     ["rev 21", "Revelation 21"],
+    // The colon is far away on the keyboard of a phone.
+    ["john 3 16", "John 3:16"],
+    ["1 cor 13 4-7", "1 Corinthians 13:4–7"],
+    ["Jude 1 5", "Jude 1:5"],
   ];
   for (const [typed, want] of cases) assert.equal(refLabel(parseReference(typed)!), want, typed);
 });

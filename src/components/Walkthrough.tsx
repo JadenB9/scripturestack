@@ -221,7 +221,7 @@ export function Walkthrough() {
             “{quoted(stop.highlight)}”
             {highlightAt && (
               <cite>
-                <Link href={readHref(highlightAt)} className="link inline-block py-1">
+                <Link href={readHref(highlightAt)} className="link inline-block py-1 pointer-coarse:py-2.5">
                   {stop.highlightRef}
                 </Link>
               </cite>
@@ -266,20 +266,20 @@ export function Walkthrough() {
             <li>
               <Link
                 href={readHref({ ...stop.passage, verse: stop.passage.verseStart })}
-                className="link inline-block py-2"
+                className="link inline-block py-2 pointer-coarse:py-2.5"
               >
                 Read all of {refLabel(chapter)}
               </Link>
             </li>
             {place && (
               <li>
-                <Link href={`/atlas?place=${place.id}`} className="link inline-block py-2">
+                <Link href={`/atlas?place=${place.id}`} className="link inline-block py-2 pointer-coarse:py-2.5">
                   {place.name} in the atlas
                 </Link>
               </li>
             )}
             <li>
-              <Link href="/timeline" className="link inline-block py-2">
+              <Link href="/timeline" className="link inline-block py-2 pointer-coarse:py-2.5">
                 The timeline
               </Link>
             </li>

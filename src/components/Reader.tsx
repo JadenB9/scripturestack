@@ -9,6 +9,7 @@ import type { TextualVariant } from "@/lib/data/manuscripts";
 import { recordLastRead } from "@/lib/last-read";
 import { FONT_PX, FONT_SIZES, useReadingSettings } from "@/lib/reading-settings";
 import { isHeading, plainVerses, type Chapter } from "@/lib/scripture-text";
+import { sideBySide } from "@/lib/screen";
 import { parseTranslation, TRANSLATIONS, type TranslationId, translationName } from "@/lib/translations";
 import { useJson } from "@/lib/use-json";
 import { ChapterPicker } from "./ChapterPicker";
@@ -228,7 +229,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
     setOpen(true);
     // On a phone the panel covers the lower part of the page.
     const top = verse.getBoundingClientRect().top;
-    if (window.innerWidth < 1024 && top > window.innerHeight * 0.3) window.scrollBy({ top: top - 130 });
+    if (!sideBySide() && top > window.innerHeight * 0.3) window.scrollBy({ top: top - 130 });
   };
 
   const flag = (key: "byVerse" | "numbers" | "notes" | "redLetters", label: string, hint?: string) => (
@@ -252,7 +253,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
             <TranslationSelect value={translation} onChange={setTranslation} className="h-(--tap) max-sm:hidden" />
             <div ref={aaRef} className="relative">
               <button
-                className="btn serif !px-2.5"
+                className="btn serif min-w-(--tap) !px-2.5"
                 aria-expanded={aaOpen}
                 aria-label="Reading settings"
                 onClick={() => setAaOpen(!aaOpen)}
@@ -295,7 +296,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
                   <button className="link mt-2 min-h-(--tap)" onClick={() => window.print()}>
                     Print this chapter
                   </button>
-                  <p className="small faint mt-1 max-sm:hidden">
+                  <p className="small faint mt-1 max-sm:hidden pointer-coarse:hidden">
                     Keys: ← and → change the chapter, + and − the text size, Esc closes the panel.
                   </p>
                 </div>
@@ -333,7 +334,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
             </ul>
           </nav>
         )}
-        <div className={`min-w-0 flex-1 ${open ? "max-lg:pb-[62dvh]" : ""}`}>
+        <div className={`min-w-0 flex-1 ${open ? "stacked:pb-[62dvh]" : ""}`}>
           <article className="mx-auto max-w-[40rem] px-5 pb-16 pt-8 sm:pt-10">
             {chapter === 1 ? (
               <header className="mb-8 text-center">
@@ -402,14 +403,14 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
               className="no-print serif mt-10 flex justify-between gap-6 border-t border-[var(--ink)] pt-3 text-[1.2rem]"
             >
               {prev ? (
-                <Link href={href(prev)} className="link py-2">
+                <Link href={href(prev)} className="link py-2.5">
                   {title(prev)}
                 </Link>
               ) : (
                 <span />
               )}
               {next && (
-                <Link href={href(next)} className="link py-2">
+                <Link href={href(next)} className="link py-2.5">
                   {title(next)}
                 </Link>
               )}
@@ -481,11 +482,11 @@ function Step({ to, label, sign }: { to: Place | null; label: string; sign: stri
       href={href(to)}
       aria-label={`${label}, ${title(to)}`}
       title={title(to)}
-      className="grid h-(--tap) w-9 shrink-0 place-items-center text-[1.4rem] hover:text-[var(--red)]"
+      className="grid h-(--tap) w-9 shrink-0 place-items-center text-[1.4rem] hover:text-[var(--red)] min-[360px]:pointer-coarse:w-11"
     >
       {sign}
     </Link>
   ) : (
-    <span className="h-(--tap) w-9 shrink-0" />
+    <span className="h-(--tap) w-9 shrink-0 min-[360px]:pointer-coarse:w-11" />
   );
 }

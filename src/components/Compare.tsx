@@ -93,7 +93,8 @@ export function Compare() {
         placeholder={field === "from" ? "all" : ""}
         disabled={field === "to" && !at.from}
         onChange={(e) => setAt({ ...at, [field]: Number(e.target.value) || null })}
-        className="mt-1 h-(--tap) w-[4.5rem]"
+        enterKeyHint="done"
+        className="mt-1 h-(--tap) w-[4.5rem] max-sm:w-16"
       />
     </label>
   );
@@ -101,7 +102,7 @@ export function Compare() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <label className="small">
+        <label className="small max-sm:w-full">
           <span className="block">Book</span>
           <select
             value={at.book}
@@ -172,7 +173,7 @@ export function Compare() {
             <div key={n} className="compare-row">
               <Link
                 href={readHref({ book: at.book, chapter: at.chapter, verse: n })}
-                className="num red small pt-1"
+                className="num red small tap pt-1"
                 aria-label={`Verse ${n}`}
               >
                 {n}
