@@ -232,7 +232,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
   };
 
   const flag = (key: "byVerse" | "numbers" | "notes" | "redLetters", label: string, hint?: string) => (
-    <label className="flex min-h-[40px] cursor-pointer items-center gap-3">
+    <label className="flex min-h-(--tap) cursor-pointer items-center gap-3">
       <input type="checkbox" checked={settings[key]} onChange={(e) => change({ [key]: e.target.checked })} />
       <span>
         {label}
@@ -249,7 +249,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
           <ChapterPicker book={book} chapter={chapter} />
           <Step to={next} label="Next chapter" sign="›" />
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <TranslationSelect value={translation} onChange={setTranslation} className="h-10 max-sm:hidden" />
+            <TranslationSelect value={translation} onChange={setTranslation} className="h-(--tap) max-sm:hidden" />
             <div ref={aaRef} className="relative">
               <button
                 className="btn serif !px-2.5"
@@ -265,7 +265,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
                     value={translation}
                     onChange={setTranslation}
                     long
-                    className="mb-3 h-10 w-full sm:hidden"
+                    className="mb-3 h-(--tap) w-full sm:hidden"
                   />
                   <div className="mb-2 flex items-center justify-between">
                     <span>Text size</span>
@@ -292,7 +292,7 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
                   {flag("numbers", "Verse numbers")}
                   {flag("notes", "Footnote letters")}
                   {flag("redLetters", "Words of Jesus in red", "In the BSB, KJV and WEB")}
-                  <button className="link mt-2 min-h-[40px]" onClick={() => window.print()}>
+                  <button className="link mt-2 min-h-(--tap)" onClick={() => window.print()}>
                     Print this chapter
                   </button>
                   <p className="small faint mt-1 max-sm:hidden">
@@ -481,11 +481,11 @@ function Step({ to, label, sign }: { to: Place | null; label: string; sign: stri
       href={href(to)}
       aria-label={`${label}, ${title(to)}`}
       title={title(to)}
-      className="grid h-10 w-9 shrink-0 place-items-center text-[1.4rem] hover:text-[var(--red)]"
+      className="grid h-(--tap) w-9 shrink-0 place-items-center text-[1.4rem] hover:text-[var(--red)]"
     >
       {sign}
     </Link>
   ) : (
-    <span className="h-10 w-9 shrink-0" />
+    <span className="h-(--tap) w-9 shrink-0" />
   );
 }

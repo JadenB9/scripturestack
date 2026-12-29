@@ -96,7 +96,7 @@ export function BookShelf() {
               key={i}
               href={`/read/${encodeURIComponent(picked.name)}/${i + 1}`}
               prefetch={false}
-              className="grid h-10 place-items-center hover:bg-[var(--raised)] hover:text-[var(--red)]"
+              className="grid h-(--tap) place-items-center hover:bg-[var(--raised)] hover:text-[var(--red)]"
             >
               {i + 1}
             </Link>

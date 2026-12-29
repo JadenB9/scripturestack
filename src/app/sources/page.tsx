@@ -155,7 +155,7 @@ function BookPictures() {
         places. They come from Wikimedia Commons. Each link goes to the page of the picture there.
       </p>
       <details className="mt-3">
-        <summary className="link flex min-h-[40px] cursor-pointer items-center">Show all {BOOK_PICTURES.length}</summary>
+        <summary className="link flex min-h-(--tap) cursor-pointer items-center">Show all {BOOK_PICTURES.length}</summary>
         <table className="table max-sm:block">
           <tbody className="max-sm:block">
             {BOOK_PICTURES.map((p, i) => (

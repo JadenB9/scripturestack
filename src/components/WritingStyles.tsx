@@ -150,7 +150,7 @@ export function WritingStyles() {
               </button>
               <span className="dim">or try</span>
               {SAMPLES.map(([name, path]) => (
-                <button key={path} type="button" className="link min-h-[40px]" onClick={() => sample(path)}>
+                <button key={path} type="button" className="link min-h-(--tap)" onClick={() => sample(path)}>
                   {name}
                 </button>
               ))}

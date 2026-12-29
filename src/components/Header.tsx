@@ -37,14 +37,16 @@ export function Header() {
   return (
     <header ref={ref} className="no-print relative z-30 border-b border-[var(--ink)]">
       <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-1 px-4 lg:px-5">
-        <Link href="/" className="serif mr-3 flex items-center gap-2 text-[1.3rem]">
-          <Mark />
+        <Link href="/" className="serif flex min-h-(--tap) items-center gap-2 text-[1.3rem] min-[360px]:mr-3">
+          <span className="max-[359px]:hidden">
+            <Mark />
+          </span>
           ScriptureStack
         </Link>
         <Folders pathname={pathname} />
         <button
           onClick={openCommand}
-          className="ml-auto flex h-10 items-center gap-2 border border-[var(--rule-2)] px-3 text-[var(--ink-2)] hover:border-[var(--ink)] max-lg:w-10 max-lg:justify-center max-lg:px-0"
+          className="ml-auto flex h-(--tap) items-center gap-2 border border-[var(--rule-2)] px-3 text-[var(--ink-2)] hover:border-[var(--ink)] max-lg:w-(--tap) max-lg:shrink-0 max-lg:justify-center max-lg:px-0"
           aria-label="Go to a passage, or search"
         >
           <Glass />
@@ -53,7 +55,7 @@ export function Header() {
         </button>
         <button
           onClick={toggle}
-          className="plain-btn w-10 px-0"
+          className="plain-btn w-(--tap) shrink-0 px-0"
           aria-label={theme === "dark" ? "Use light colors" : "Use dark colors"}
           title={theme === "dark" ? "Light" : "Dark"}
         >
@@ -61,12 +63,12 @@ export function Header() {
         </button>
         <button
           ref={menuButton}
-          className="plain-btn md:hidden"
+          className="plain-btn min-w-[3.6rem] md:hidden"
           aria-expanded={all}
           aria-controls="all-pages"
           onClick={() => setAll(!all)}
         >
-          Menu
+          {all ? "Close" : "Menu"}
         </button>
       </div>
       <nav id="all-pages" aria-label="All pages" hidden={!all} className="all-pages md:hidden">

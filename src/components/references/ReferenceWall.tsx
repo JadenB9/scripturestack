@@ -238,10 +238,10 @@ export function ReferenceWall() {
                 placeholder="Romans 8:28"
                 aria-invalid={wrong}
                 aria-describedby={wrong ? "wall-wrong" : undefined}
-                className="mt-1 h-10 w-36"
+                className="mt-1 h-(--tap) w-36"
               />
             </label>
-            <button className="btn -ml-px h-10">Look up</button>
+            <button className="btn -ml-px h-(--tap)">Look up</button>
           </form>
           <Choice
             label="Book"
@@ -267,7 +267,7 @@ export function ReferenceWall() {
               max={40}
               value={least}
               onChange={(e) => setLeast(Number(e.target.value))}
-              className="mt-1 block h-10 w-28"
+              className="mt-1 block h-(--tap) w-28"
             />
           </label>
         </div>

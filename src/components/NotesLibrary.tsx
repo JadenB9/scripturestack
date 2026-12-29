@@ -105,7 +105,7 @@ export function NotesLibrary() {
           e.target.value = "";
         }}
       />
-      <button className="link min-h-[40px]" onClick={() => file.current?.click()}>
+      <button className="link min-h-(--tap)" onClick={() => file.current?.click()}>
         Import a JSON export
       </button>
     </>
@@ -176,15 +176,15 @@ export function NotesLibrary() {
       <div className="mb-6 flex flex-wrap items-center gap-x-5 border-b pb-3">
         <span>
           Export as{" "}
-          <button className="link min-h-[40px]" onClick={EXPORTS.txt}>
+          <button className="link min-h-(--tap)" onClick={EXPORTS.txt}>
             text
           </button>
           ,{" "}
-          <button className="link min-h-[40px]" onClick={EXPORTS.md}>
+          <button className="link min-h-(--tap)" onClick={EXPORTS.md}>
             Markdown
           </button>{" "}
           or{" "}
-          <button className="link min-h-[40px]" onClick={EXPORTS.json}>
+          <button className="link min-h-(--tap)" onClick={EXPORTS.json}>
             JSON
           </button>
         </span>

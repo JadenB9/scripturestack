@@ -40,8 +40,10 @@
   color: var(--ink-2);
   font-size: 0.75rem;
 }
-.map-credit a:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .map-credit a:hover {
+    color: var(--red);
+  }
 }
 
 /* The ring that shows where a stop is. Its middle is at the spot itself. */
@@ -121,7 +123,7 @@
 }
 .map-tip-more,
 .atlas-row-more {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0 0.7rem;
   border: 1px solid var(--rule-2);
   border-radius: var(--round);
@@ -130,9 +132,11 @@
 .map-tip-more {
   grid-area: 1 / 2 / span 2;
 }
-:is(.map-tip-more, .atlas-row-more):hover {
-  border-color: var(--red);
-  color: var(--red);
+@media (hover: hover) {
+  :is(.map-tip-more, .atlas-row-more):hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
 }
 
 /* ---- Atlas ---- */
@@ -212,8 +216,10 @@
   padding: 0.625rem 0;
   text-align: left;
 }
-.atlas-row-main:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .atlas-row-main:hover {
+    color: var(--red);
+  }
 }
 .atlas-row[data-current] {
   margin: 0 -0.6rem;
@@ -230,12 +236,14 @@
   color: var(--ink);
 }
 .atlas-summary {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0.5rem 0;
   cursor: pointer;
 }
-.atlas-summary:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .atlas-summary:hover {
+    color: var(--red);
+  }
 }
 
 /* The stops of a journey, on a line from the first to the last */
@@ -269,8 +277,10 @@
   padding: 0.5rem 0;
   text-align: left;
 }
-.stops-main:hover .stops-name {
-  color: var(--red);
+@media (hover: hover) {
+  .stops-main:hover .stops-name {
+    color: var(--red);
+  }
 }
 .stops-number {
   display: grid;
@@ -490,11 +500,15 @@
   line-height: 1.3;
   color: var(--ink-3);
 }
-.way button:hover .way-title {
-  color: var(--red);
+@media (hover: hover) {
+  .way button:hover .way-title {
+    color: var(--red);
+  }
 }
-.way button:hover .way-number {
-  border-color: var(--red);
+@media (hover: hover) {
+  .way button:hover .way-number {
+    border-color: var(--red);
+  }
 }
 .way li[data-passed] .way-number {
   border-color: var(--red);

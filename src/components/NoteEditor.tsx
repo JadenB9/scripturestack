@@ -141,7 +141,7 @@ export function Swatches({
           aria-label={COLOR_NAMES[c]}
           aria-pressed={value === c}
           title={COLOR_NAMES[c]}
-          className="grid h-10 w-9 place-items-center"
+          className="grid h-(--tap) w-9 place-items-center"
         >
           <span
             className="block h-6 w-6 border"

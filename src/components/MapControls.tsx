@@ -67,7 +67,7 @@ export function MapControls({
           {open && (
             <div className="menu right-0 top-[calc(100%+0.25rem)] w-60 px-4 py-2">
               {LAYERS.map(([key, label, hint]) => (
-                <label key={key} className="flex min-h-[42px] cursor-pointer items-center gap-3">
+                <label key={key} className="flex min-h-(--tap) cursor-pointer items-center gap-3">
                   <input
                     type="checkbox"
                     checked={layers[key]}
@@ -87,14 +87,14 @@ export function MapControls({
         </button>
         <div className="flex">
           <button
-            className="btn w-10 !rounded-r-none !px-0 text-[1.2rem]"
+            className="btn w-(--tap) !rounded-r-none !px-0 text-[1.2rem]"
             aria-label="Zoom out"
             onClick={() => map.current?.zoomBy(1 / 1.6)}
           >
             −
           </button>
           <button
-            className="btn -ml-px w-10 !rounded-l-none !px-0 text-[1.2rem]"
+            className="btn -ml-px w-(--tap) !rounded-l-none !px-0 text-[1.2rem]"
             aria-label="Zoom in"
             onClick={() => map.current?.zoomBy(1.6)}
           >
@@ -103,8 +103,8 @@ export function MapControls({
         </div>
       </div>
       <p className="map-credit">
-        <a href="https://www.naturalearthdata.com">Natural Earth</a>,{" "}
-        <a href="https://www.openbible.info/geo/">OpenBible.info</a>
+        <a href="https://www.naturalearthdata.com" className="tap">Natural Earth</a>,{" "}
+        <a href="https://www.openbible.info/geo/" className="tap">OpenBible.info</a>
       </p>
     </>
   );

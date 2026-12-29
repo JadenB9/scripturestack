@@ -30,11 +30,22 @@ export function steppingKey(e: KeyboardEvent) {
 export const smoothly = (): ScrollBehavior =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
+const scrollsItself = (panel: HTMLElement) => getComputedStyle(panel).overflowY === "auto";
+
+/** Goes to the start of a panel that has new contents. On a phone it lies on the page, below the map. */
+export function toTop(panel: HTMLElement | null) {
+  if (!panel) return;
+  if (scrollsItself(panel)) return panel.scrollTo({ top: 0 });
+  const map = document.querySelector(".atlas-map")?.getBoundingClientRect();
+  const past = panel.getBoundingClientRect().top - (map?.height ?? 0);
+  if (past < 0) window.scrollBy({ top: past });
+}
+
 /** Scrolls just far enough to show an element, in its panel or, on a phone, on the page below the map. */
 export function reveal(el: Element | null | undefined, panel: HTMLElement | null) {
   if (!el || !panel) return;
   const box = el.getBoundingClientRect();
-  const scrolls = getComputedStyle(panel).overflowY === "auto";
+  const scrolls = scrollsItself(panel);
   const map = document.querySelector(".atlas-map")?.getBoundingClientRect();
   const top = scrolls ? panel.getBoundingClientRect().top + 16 : (map?.height ?? 0) + 12;
   const bottom = (scrolls ? panel.getBoundingClientRect().bottom : window.innerHeight) - 72;

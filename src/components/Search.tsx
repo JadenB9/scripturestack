@@ -101,7 +101,7 @@ export function Search() {
               <ul>
                 {EXAMPLES.map((e) => (
                   <li key={e}>
-                    <button className="serif link min-h-[40px] text-[1.15rem]" onClick={() => submit(e)}>
+                    <button className="serif link min-h-(--tap) text-[1.15rem]" onClick={() => submit(e)}>
                       {e}
                     </button>
                   </li>

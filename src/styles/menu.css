@@ -10,9 +10,13 @@
   padding: 0 0.7rem;
   white-space: nowrap;
 }
-.folder-button:hover,
 .folder-button[aria-expanded="true"] {
   color: var(--red);
+}
+@media (hover: hover) {
+  .folder-button:hover {
+    color: var(--red);
+  }
 }
 .folder-button span {
   padding: 0.35rem 0;
@@ -36,7 +40,10 @@
   top: 100%;
   left: 0;
   width: 25rem;
+  max-height: calc(100dvh - 57px);
   padding: 0.4rem 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--paper);
   border: 1px solid var(--ink);
   border-top-width: 0;
@@ -64,9 +71,13 @@
   line-height: 1.4;
   color: var(--ink-2);
 }
-.folder-page:hover,
 .folder-page:focus-visible {
   background: var(--raised);
+}
+@media (hover: hover) {
+  .folder-page:hover {
+    background: var(--raised);
+  }
 }
 .folder-page:focus-visible {
   outline-offset: -2px;
@@ -94,6 +105,7 @@
   inset: 100% 0 auto;
   max-height: calc(100dvh - 57px);
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.25rem 1rem 1.25rem;
   background: var(--paper);
   border-bottom: 1px solid var(--ink);

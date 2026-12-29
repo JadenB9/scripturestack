@@ -61,7 +61,7 @@ export function ChapterPicker({ book, chapter }: { book: string; chapter: number
                   key={n}
                   href={`/read/${encodeURIComponent(shown)}/${n}`}
                   aria-current={shown === book && n === chapter ? "page" : undefined}
-                  className="grid h-10 place-items-center hover:bg-[var(--raised)] aria-[current]:font-bold aria-[current]:text-[var(--red)]"
+                  className="grid h-(--tap) place-items-center hover:bg-[var(--raised)] aria-[current]:font-bold aria-[current]:text-[var(--red)]"
                 >
                   {n}
                 </Link>

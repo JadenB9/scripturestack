@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+/* Side by side: on a wide screen, and on a phone held sideways, which is too low
+   to put things under each other. `stacked` is everything else. atlas.css and
+   references.css use the same numbers, and SIDE_BY_SIDE in lib/screen.ts. */
+@custom-variant beside {
+  @media (width >= 64rem), ((width >= 40rem) and (height <= 500px)) {
+    @slot;
+  }
+}
+@custom-variant stacked {
+  @media (width < 40rem), ((width < 64rem) and (height > 500px)) {
+    @slot;
+  }
+}
+
 /* Black ink, white paper and one red, the way a printed Bible is set. */
 :root {
   --paper: #fcfcfa;
@@ -34,11 +48,19 @@
   --land: #f6f4ec;
   --land-line: #7c8a88;
 
+  /* The least size of a button */
+  --tap: 40px;
   --reading: 18px;
   --serif: var(--font-stack-serif), var(--font-stack-greek), "Gentium Book Plus", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: var(--font-ui), "Segoe UI", system-ui, sans-serif;
   --hebrew: "SBL Hebrew", "Ezra SIL", "Times New Roman", "Noto Serif Hebrew", serif;
   color-scheme: light;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --tap: 44px;
+  }
 }
 
 html.dark {
@@ -87,6 +109,10 @@ html.dark {
     font-size: 16px;
     line-height: 1.55;
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
   h1,
   h2,
@@ -127,6 +153,30 @@ html.dark {
   ::placeholder {
     color: var(--ink-3);
     opacity: 1;
+  }
+  @media (pointer: coarse) {
+    /* Safari zooms in on a field with letters smaller than this. */
+    input,
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+    /* No zoom on two quick taps, and no selected label after a long one. */
+    a,
+    button,
+    summary,
+    label,
+    select,
+    [role="button"],
+    [role="option"] {
+      touch-action: manipulation;
+    }
+    button,
+    summary,
+    [role="button"],
+    [role="option"] {
+      user-select: none;
+    }
   }
   :focus-visible {
     outline: 2px solid var(--red);
@@ -190,9 +240,23 @@ html.dark {
     text-decoration-color: var(--rule-2);
     text-underline-offset: 0.18em;
   }
-  .link:hover {
-    color: var(--red);
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--red);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* More room for a thumb around a short link that stands alone */
+  @media (pointer: coarse) {
+    .tap {
+      position: relative;
+    }
+    .tap::after {
+      content: "";
+      position: absolute;
+      inset: -0.75rem -0.5rem;
+    }
   }
 
   .btn {
@@ -200,13 +264,15 @@ html.dark {
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    min-height: 40px;
+    min-height: var(--tap);
     padding: 0.35rem 0.85rem;
     border: 1px solid var(--rule-2);
     background: var(--paper);
   }
-  .btn:hover:not(:disabled) {
-    border-color: var(--ink);
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      border-color: var(--ink);
+    }
   }
   .btn.on,
   .btn-main {
@@ -215,11 +281,13 @@ html.dark {
     color: var(--paper);
   }
   .plain-btn {
-    min-height: 40px;
+    min-height: var(--tap);
     padding: 0 0.5rem;
   }
-  .plain-btn:hover:not(:disabled) {
-    color: var(--red);
+  @media (hover: hover) {
+    .plain-btn:hover:not(:disabled) {
+      color: var(--red);
+    }
   }
 
   mark {
@@ -234,12 +302,14 @@ html.dark {
     gap: 0 1.25rem;
   }
   .choices button {
-    min-height: 40px;
+    min-height: var(--tap);
     color: var(--ink-2);
     border-bottom: 2px solid transparent;
   }
-  .choices button:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    .choices button:hover {
+      color: var(--ink);
+    }
   }
   .choices button[aria-pressed="true"],
   .choices button[aria-selected="true"] {
@@ -257,7 +327,9 @@ html.dark {
     background: var(--paper);
     border: 1px solid var(--ink);
     max-height: min(70vh, 32rem);
+    max-height: min(70dvh, 32rem);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .table {
@@ -282,7 +354,7 @@ html.dark {
   .leader {
     display: flex;
     align-items: baseline;
-    min-height: 40px;
+    min-height: var(--tap);
     gap: 0.5rem;
   }
   .leader::after {
@@ -296,8 +368,10 @@ html.dark {
   .leader > :last-child {
     order: 2;
   }
-  a.leader:hover {
-    color: var(--red);
+  @media (hover: hover) {
+    a.leader:hover {
+      color: var(--red);
+    }
   }
 
   /* The bookshelf: every row is 190px of books on an 8px board */
@@ -339,8 +413,10 @@ html.dark {
     line-height: 1;
     white-space: nowrap;
   }
-  .spine:hover:not([aria-pressed="true"]) {
-    transform: translateY(-3px);
+  @media (hover: hover) {
+    .spine:hover:not([aria-pressed="true"]) {
+      transform: translateY(-3px);
+    }
   }
   .spine[aria-pressed="true"] {
     transform: translateY(-6px);
@@ -355,6 +431,9 @@ html.dark {
     cursor: pointer;
     outline-offset: -2px;
   }
+  .wheel-month:focus:not(:focus-visible) {
+    outline: none;
+  }
   .wheel-month path {
     fill: var(--paper);
     stroke: var(--rule-2);
@@ -362,8 +441,10 @@ html.dark {
   .wheel-month text {
     fill: var(--ink);
   }
-  .wheel-month:hover path {
-    fill: var(--raised);
+  @media (hover: hover) {
+    .wheel-month:hover path {
+      fill: var(--raised);
+    }
   }
   .wheel-month[aria-pressed="true"] path {
     fill: var(--red-wash);
@@ -565,11 +646,13 @@ html.dark {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-.verse:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--rule-2);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+@media (hover: hover) {
+  .verse:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--rule-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
 }
 .verse.picked {
   background: var(--red-wash);
@@ -610,6 +693,24 @@ html.dark {
   text-indent: 0;
   padding-left: 0;
 }
+/* On a phone the small letters keep a readable size, and a footnote has room around it. */
+@media (pointer: coarse) {
+  .scripture :is(.vn, .fn) {
+    font-size: max(0.62em, 12px);
+  }
+  .scripture .fn {
+    position: relative;
+  }
+  .scripture .fn::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 36px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+  }
+}
 .fn {
   font-family: var(--sans);
   font-size: 0.62em;
@@ -618,8 +719,10 @@ html.dark {
   color: var(--ink-3);
   padding: 0 0.25em;
 }
-.fn:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .fn:hover {
+    color: var(--red);
+  }
 }
 .scripture.no-notes .fn {
   display: none;

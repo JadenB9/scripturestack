@@ -128,7 +128,10 @@ export function Walkthrough() {
     }
     text.current?.scrollTo({ top: 0 });
     // On a phone the page scrolls instead of the text, and the new event starts at the top.
-    if (text.current && getComputedStyle(text.current).overflowY !== "auto") window.scrollTo({ top: 0 });
+    if (text.current && getComputedStyle(text.current).overflowY !== "auto") {
+      const top = text.current.closest(".walk")!.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top });
+    }
     // Ready before the reader asks for it
     getJson(`/api/walkthrough/${WALKTHROUGH[index].id}`).catch(() => {});
   }, [index]);
@@ -207,7 +210,7 @@ export function Walkthrough() {
               {yearLabel(stop.year)}
               {place && `, ${place.name}`}
             </span>
-            <span className="num shrink-0 lg:hidden">
+            <span className="num shrink-0 beside:hidden">
               {index + 1} of {LAST + 1}
             </span>
           </p>
@@ -240,7 +243,7 @@ export function Walkthrough() {
                   ))}
                   {!all && rest >= 3 && (
                     <button
-                      className="link mt-2 min-h-[40px] font-[family-name:var(--sans)] text-base"
+                      className="link mt-2 min-h-(--tap) font-[family-name:var(--sans)] text-base"
                       onClick={() => setAll(true)}
                     >
                       Show {rest} more verses
@@ -316,13 +319,13 @@ export function Walkthrough() {
             aria-label="Go to a period"
             value={stop.era}
             onChange={(e) => go(WALKTHROUGH.findIndex((s) => s.era === e.target.value))}
-            className="max-lg:hidden"
+            className="stacked:hidden"
           >
             {ERA_ORDER.filter((name) => WALKTHROUGH.some((s) => s.era === name)).map((name) => (
               <option key={name}>{name}</option>
             ))}
           </select>
-          <p className="num whitespace-nowrap text-center max-lg:hidden">
+          <p className="num whitespace-nowrap text-center stacked:hidden">
             {index + 1} of {LAST + 1}
           </p>
           {next ? (

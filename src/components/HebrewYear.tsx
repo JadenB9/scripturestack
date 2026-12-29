@@ -215,7 +215,7 @@ export function HebrewYear() {
               <tr key={feast.id}>
                 <td>
                   <button
-                    className="link text-left max-sm:min-h-[40px]"
+                    className="link text-left max-sm:min-h-(--tap)"
                     onClick={() => (setMonth(m.index), window.scrollTo({ top: 0 }))}
                   >
                     {feast.name}

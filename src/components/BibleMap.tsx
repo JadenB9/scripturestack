@@ -145,7 +145,7 @@ export function BibleMap(props: Props) {
     if (now >= 0 && next)
       for (const t of [0.3, 0.55, 0.8])
         stops.push({ at: [at[0] + (next.at[0] - at[0]) * t, at[1] + (next.at[1] - at[1]) * t], weight: 1.5 });
-    const controls: Box = [w - 285, 0, w, 58];
+    const controls: Box = [w - 296, 0, w, 60];
     const cost = spots.map((box, i) => {
       const out = Math.max(0, 6 - box[0], box[2] - w + 6) + Math.max(0, 6 - box[1], box[3] - h + 30);
       const over = stops.reduce(
@@ -155,7 +155,9 @@ export function BibleMap(props: Props) {
       return out * 0.6 + over + (overlaps(box, controls) ? 8 : 0) + i * 0.1 - (i === side.current ? 1 : 0);
     });
     side.current = cost.indexOf(Math.min(...cost));
-    const box = spots[side.current];
+    const [left, top] = spots[side.current];
+    const seenAt = [within(left, 6, w - tw - 6), within(top, 6, h - th - 6)];
+    const box: Box = [seenAt[0], seenAt[1], seenAt[0] + tw, seenAt[1] + th];
     el.style.transform = `translate(${Math.round(box[0])}px, ${Math.round(box[1])}px)`;
     return box;
   }, [ping, route]);
@@ -364,7 +366,11 @@ export function BibleMap(props: Props) {
   }, [zoomAt]);
 
   const fingers = useRef(new Map<number, { x: number; y: number }>());
-  const dragged = useRef(0);
+  /** Where the first finger or the button went down, and whether it has moved since */
+  const start = useRef({ x: 0, y: 0 });
+  const dragged = useRef(false);
+  const touched = useRef(false);
+  const tapped = useRef({ time: -1000, x: 0, y: 0 });
   const local = (e: React.PointerEvent | React.MouseEvent) => {
     const r = wrap.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -394,8 +400,13 @@ export function BibleMap(props: Props) {
     const now = local(e);
     const others = [...fingers.current].filter(([id]) => id !== e.pointerId).map(([, p]) => p);
     fingers.current.set(e.pointerId, now);
-    dragged.current += Math.abs(now.x - was.x) + Math.abs(now.y - was.y);
-    if (dragged.current > 4) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    // A finger never holds quite still. The map waits until it means to move, so that a tap stays a tap.
+    if (!dragged.current) {
+      const far = Math.hypot(now.x - start.current.x, now.y - start.current.y);
+      if (far > (touched.current ? 9 : 4)) dragged.current = true;
+      else if (touched.current) return;
+    }
+    if (dragged.current) (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     moved.current = true;
     const v = view.current;
     if (others.length) {
@@ -424,7 +435,10 @@ export function BibleMap(props: Props) {
         if (e.button || card.current?.contains(e.target as Node)) return;
         cancelAnimationFrame(flight.current);
         goal.current = view.current;
-        dragged.current = 0;
+        touched.current = e.pointerType === "touch";
+        // Two fingers are never a tap.
+        dragged.current = fingers.current.size > 0;
+        if (!dragged.current) start.current = local(e);
         fingers.current.set(e.pointerId, local(e));
       }}
       onPointerMove={onPointerMove}
@@ -435,11 +449,21 @@ export function BibleMap(props: Props) {
         hover(null);
       }}
       onClick={(e) => {
-        if (dragged.current > 4 || e.target !== canvas.current) return;
-        const id = hit(local(e), 14);
+        if (dragged.current || e.target !== canvas.current) return;
+        const at = local(e);
+        if (touched.current) {
+          // Safari has no double click for fingers.
+          const last = tapped.current;
+          const twice = e.timeStamp - last.time < 350 && Math.hypot(at.x - last.x, at.y - last.y) < 30;
+          tapped.current = { time: twice ? -1000 : e.timeStamp, ...at };
+          if (twice) return zoomAt(2, at.x, at.y, true);
+        }
+        const id = hit(at, touched.current ? 22 : 14);
         if (id) onSelect?.(id);
       }}
-      onDoubleClick={(e) => e.target === canvas.current && zoomAt(2, local(e).x, local(e).y, true)}
+      onDoubleClick={(e) =>
+        !touched.current && e.target === canvas.current && zoomAt(2, local(e).x, local(e).y, true)
+      }
       onKeyDown={(e) => {
         if (e.target !== e.currentTarget) return;
         const by = 80 / view.current.k;

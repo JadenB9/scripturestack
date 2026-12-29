@@ -120,7 +120,7 @@ function Finder({ onDone }: { onDone: () => void }) {
             aria-selected={i === picked}
             onPointerMove={() => setPicked(i)}
             onClick={() => go(item)}
-            className={`flex min-h-[40px] cursor-pointer items-baseline gap-3 px-4 py-2 ${i === picked ? "bg-[var(--raised)]" : ""}`}
+            className={`flex min-h-(--tap) cursor-pointer items-baseline gap-3 px-4 py-2 ${i === picked ? "bg-[var(--raised)]" : ""}`}
           >
             {item.icon && (
               <span className="dim self-center">
