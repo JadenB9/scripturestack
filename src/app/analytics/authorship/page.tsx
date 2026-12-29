@@ -14,7 +14,7 @@ export default function AuthorshipPage() {
         <h1>Writing styles</h1>
         <p>
           How seven New Testament writers differ, counted in the Berean Standard Bible. Books are listed under the
-          writer tradition names.
+          writer tradition names. Scholars question several of these, above all 1 and 2 Timothy, Titus and 2 Peter.
         </p>
       </header>
       <WritingStyles />

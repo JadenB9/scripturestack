@@ -117,7 +117,7 @@ export function NotesLibrary() {
       <div className="grid justify-items-start gap-4">
         <MarginSketch />
         <p className="max-w-[32rem]">
-          Nothing here yet. Open a chapter and click a verse, then pick a colour or write a note.
+          Nothing here yet. Open a chapter and click a verse, then pick a color or write a note.
         </p>
         <p className="flex flex-wrap items-center gap-x-5">
           <Link href="/read/Genesis/1" className="btn btn-main">

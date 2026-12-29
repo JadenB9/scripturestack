@@ -5,7 +5,7 @@ export const COMMENTARIES = [
     id: "henry",
     author: "Matthew Henry",
     work: "Concise Commentary on the Whole Bible",
-    year: "1706",
+    year: "shortened from his commentary of the early 1700s",
     source: "https://ccel.org/ccel/henry/mhcc",
   },
   {

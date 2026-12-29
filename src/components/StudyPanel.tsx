@@ -246,7 +246,7 @@ function Notes({ book, chapter, range, setRange, annotations }: Props) {
         <p className="dim">
           {notes.length
             ? "Click a verse to add another."
-            : "Click a verse in the text to colour it or write a note on it."}{" "}
+            : "Click a verse in the text to color it or write a note on it."}{" "}
           Notes stay in this browser.{" "}
           <Link href="/annotations" className="link">
             See them all

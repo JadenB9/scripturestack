@@ -8,15 +8,15 @@ are only needed to change it. Each one says at the top which downloads it wants.
 | `data/text/{BSB,KJV,ASV,WEB,YLT}` | `build-text.mjs` | [Berean Bible](https://berean.bible) and [eBible.org](https://ebible.org). Public domain (the KJV outside the United Kingdom) |
 | `data/words` | `build-study.mjs` | Berean translation tables, public domain |
 | `data/lexicon` | `build-study.mjs` | Strong's dictionaries (1890) prepared by [Open Scriptures](https://github.com/openscriptures/strongs), CC BY-SA. Shortened and joined with counts from the Berean tables. **These files are CC BY-SA too** |
-| `data/xrefs` | `build-study.mjs` | [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY. The ten references of each verse with the most votes |
-| `data/commentary` | `build-commentary.mjs` | Matthew Henry (1706), Jamieson, Fausset and Brown (1871), Spurgeon (1869 to 1885), public domain, from [CrossWire](https://www.crosswire.org/sword/modules/) |
+| `data/xrefs`, `public/references` | `build-references.mjs` | [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY. Every reference that readers did not vote down, as of the date in `about.json`, and how often chapters point to each other |
+| `data/commentary` | `build-commentary.mjs` | Matthew Henry (early 1700s, shortened), Jamieson, Fausset and Brown (1871), Spurgeon (1869 to 1885), public domain, from [CrossWire](https://www.crosswire.org/sword/modules/) |
 | `data/search/verses.i8`, `passages.*` | `build-search.ts` | Vectors of the BSB, made with the model below |
 | `data/search/map.json` | `build-passage-map.ts` | The passage vectors laid out on a plane |
 | `data/search/*.onnx`, `vocab.txt` | download | [bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), MIT, ONNX version by Xenova |
 | `src/lib/map/base.json`, `relief.webp` | `build-map.mjs` | [Natural Earth](https://www.naturalearthdata.com), public domain |
 | `src/lib/data/author-*.json` | `build-style.ts` | Counted from the BSB |
 | `src/lib/data/daily-verses.json` | `build-daily.ts` | A list of verses for the front page, text from the BSB |
-| `src/fonts`, `data/og` | download, cut down to Latin and Greek | Gentium Book Plus (served as "Stack Serif", because the licence reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
+| `src/fonts`, `data/og` | download, cut down to Latin and Greek | Gentium Book Plus (served as "Stack Serif", because the license reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
 
 The other files in `src/lib/data` (places, journeys, events, prophecies,
 manuscripts, feasts) are written by hand. `quotes.test.ts` checks that every Bible
