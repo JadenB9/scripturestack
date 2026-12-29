@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BOOKS } from "@/lib/data/books";
 import { readHref, refLabel } from "@/lib/reference";
 import { useJson } from "@/lib/use-json";
 import { Pick } from "./Pick";
+import { Chevron, smoothly } from "./steps";
 
 type Chapter = {
   chapter: number;
@@ -32,6 +33,7 @@ export function BookProfile() {
   const [other, setOther] = useState("");
   const [view, setView] = useState<View>("tone");
   const [at, setAt] = useState(0);
+  const chart = useRef<HTMLDivElement>(null);
   const { data, failed, retry } = useJson<Profile>(url(book));
   const second = useJson<Profile>(other && view === "tone" ? url(other) : null).data;
 
@@ -54,6 +56,12 @@ export function BookProfile() {
       )
       .join("");
   const chapter = data?.chapters[at] ?? data?.chapters[0];
+  /** The bars are thinner than a thumb, so there are buttons to go on by one. */
+  const go = (i: number) => {
+    setAt(i);
+    const el = chart.current;
+    if (el) el.scrollTo({ left: i * step - el.clientWidth / 2, behavior: smoothly() });
+  };
   const every = count > 60 ? 10 : count > 24 ? 5 : 1;
 
   return (
@@ -99,7 +107,7 @@ export function BookProfile() {
       )}
       {data && chapter && (
         <>
-          <div className="mt-8 overflow-x-auto">
+          <div ref={chart} className="mt-8 overflow-x-auto">
             <svg width={width + 2} height={H + 24} viewBox={`0 0 ${width + 2} ${H + 24}`} className="block">
               {data.chapters.map((c, i) => {
                 const x = i * step;
@@ -113,7 +121,7 @@ export function BookProfile() {
                     aria-pressed={c === chapter}
                     className="cursor-pointer"
                     onClick={() => setAt(i)}
-                    onPointerEnter={() => setAt(i)}
+                    onPointerEnter={(e) => e.pointerType === "mouse" && setAt(i)}
                     onFocus={() => setAt(i)}
                   >
                     <rect x={x} width={step} height={H} fill={c === chapter ? "var(--rule)" : "transparent"} />
@@ -190,9 +198,25 @@ export function BookProfile() {
               </li>
             ))}
           </ul>
-          <section className="mt-6 max-w-[46rem] border-t pt-4" aria-live="polite">
+          <div className="mt-4 hidden gap-2 pointer-coarse:flex">
+            {([-1, 1] as const).map((d) => {
+              const to = data.chapters.indexOf(chapter) + d;
+              return (
+                <button
+                  key={d}
+                  className="btn w-14"
+                  disabled={!data.chapters[to]}
+                  onClick={() => go(to)}
+                  aria-label={d < 0 ? "Chapter before" : "Chapter after"}
+                >
+                  <Chevron back={d < 0} />
+                </button>
+              );
+            })}
+          </div>
+          <section className="mt-6 max-w-[46rem] border-t pt-4 pointer-coarse:mt-4" aria-live="polite">
             <p>
-              <Link href={readHref({ book, chapter: chapter.chapter })} className="link">
+              <Link href={readHref({ book, chapter: chapter.chapter })} className="link tap">
                 {refLabel({ book, chapter: chapter.chapter })}
               </Link>
               <span className="dim num">

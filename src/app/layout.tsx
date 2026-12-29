@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   // No title or description here: a shared link then shows those of its own page
   openGraph: { siteName: "ScriptureStack", type: "website" },
   twitter: { card: "summary_large_image" },
+  // Safari would turn years and Strong's numbers into phone numbers
+  formatDetection: { telephone: false, date: false, address: false, email: false },
 };
 
 export const viewport: Viewport = {

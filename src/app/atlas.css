@@ -40,8 +40,10 @@
   color: var(--ink-2);
   font-size: 0.75rem;
 }
-.map-credit a:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .map-credit a:hover {
+    color: var(--red);
+  }
 }
 
 /* The ring that shows where a stop is. Its middle is at the spot itself. */
@@ -121,7 +123,7 @@
 }
 .map-tip-more,
 .atlas-row-more {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0 0.7rem;
   border: 1px solid var(--rule-2);
   border-radius: var(--round);
@@ -130,9 +132,11 @@
 .map-tip-more {
   grid-area: 1 / 2 / span 2;
 }
-:is(.map-tip-more, .atlas-row-more):hover {
-  border-color: var(--red);
-  color: var(--red);
+@media (hover: hover) {
+  :is(.map-tip-more, .atlas-row-more):hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
 }
 
 /* ---- Atlas ---- */
@@ -144,7 +148,12 @@
   display: flex;
   flex-direction: column;
   height: 52svh;
-  min-height: 340px;
+  min-height: min(340px, 60svh);
+}
+/* While someone types, the list under the field needs the room more than the map. */
+html[data-keyboard] .atlas-map {
+  position: relative;
+  z-index: 0;
 }
 .atlas-bar {
   display: grid;
@@ -172,7 +181,8 @@
 .atlas-panel {
   padding: 1.25rem 1.25rem 2.5rem;
 }
-@media (min-width: 1024px) {
+/* Beside each other: wide screens, and phones held sideways (see globals.css) */
+@media (min-width: 1024px), ((min-width: 640px) and (max-height: 500px)) {
   .atlas-map {
     position: relative;
     flex: 1;
@@ -193,10 +203,20 @@
     max-width: 100%;
   }
   .atlas-panel {
-    width: 24rem;
+    width: min(24rem, 42%);
     flex-shrink: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-right: 1px solid var(--ink);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+  .atlas-bar {
+    height: 56px;
+  }
+  .atlas-panel {
+    padding: 0.75rem 1rem 1.5rem;
   }
 }
 
@@ -212,8 +232,10 @@
   padding: 0.625rem 0;
   text-align: left;
 }
-.atlas-row-main:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .atlas-row-main:hover {
+    color: var(--red);
+  }
 }
 .atlas-row[data-current] {
   margin: 0 -0.6rem;
@@ -230,12 +252,14 @@
   color: var(--ink);
 }
 .atlas-summary {
-  min-height: 40px;
+  min-height: var(--tap);
   padding: 0.5rem 0;
   cursor: pointer;
 }
-.atlas-summary:hover {
-  color: var(--red);
+@media (hover: hover) {
+  .atlas-summary:hover {
+    color: var(--red);
+  }
 }
 
 /* The stops of a journey, on a line from the first to the last */
@@ -269,8 +293,10 @@
   padding: 0.5rem 0;
   text-align: left;
 }
-.stops-main:hover .stops-name {
-  color: var(--red);
+@media (hover: hover) {
+  .stops-main:hover .stops-name {
+    color: var(--red);
+  }
 }
 .stops-number {
   display: grid;
@@ -312,7 +338,7 @@
 .walk-map {
   position: relative;
   height: 36svh;
-  min-height: 250px;
+  min-height: min(250px, 36svh);
   border-bottom: 1px solid var(--rule-2);
 }
 .walk-note {
@@ -389,6 +415,9 @@
 }
 /* On a phone the speed takes its room only while it plays. */
 @media (max-width: 1023px) {
+  .walk-controls select {
+    max-width: 9rem;
+  }
   .walk:not([data-playing]) .walk-speed {
     display: none;
   }
@@ -490,11 +519,15 @@
   line-height: 1.3;
   color: var(--ink-3);
 }
-.way button:hover .way-title {
-  color: var(--red);
+@media (hover: hover) {
+  .way button:hover .way-title {
+    color: var(--red);
+  }
 }
-.way button:hover .way-number {
-  border-color: var(--red);
+@media (hover: hover) {
+  .way button:hover .way-number {
+    border-color: var(--red);
+  }
 }
 .way li[data-passed] .way-number {
   border-color: var(--red);
@@ -521,10 +554,35 @@
   font-weight: 600;
 }
 
-@media (min-width: 1024px) {
+/* A small phone: the line of events gets lower, so that the text has room. */
+@media (max-width: 639px) and (max-height: 600px) {
+  .walk-text {
+    padding-top: 0.7rem;
+  }
+  .walk-text h2 {
+    font-size: 1.6rem;
+  }
+  .way button {
+    padding-bottom: 0.4rem;
+  }
+  .way-title {
+    -webkit-line-clamp: 1;
+  }
+  .way-year {
+    display: none;
+  }
+}
+/* The smallest phone: a card would cover the map, and the text below says the same. */
+@media (max-width: 380px) and (max-height: 500px) {
+  .walk .map-tip {
+    display: none;
+  }
+}
+
+/* Beside each other: wide screens, and phones held sideways (see globals.css) */
+@media (min-width: 1024px), ((min-width: 640px) and (max-height: 500px)) {
   .walk {
     height: calc(100dvh - 57px);
-    min-height: 640px;
   }
   .walk-top {
     display: flex;
@@ -542,6 +600,7 @@
     width: 27rem;
     padding: 1.4rem 1.6rem 1.75rem;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-left: 1px solid var(--ink);
   }
   .walk-controls {
@@ -551,5 +610,26 @@
   }
   .way button {
     width: 146px;
+  }
+}
+@media (min-width: 1024px) {
+  .walk {
+    min-height: 640px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
+  .walk-text {
+    width: 46%;
+    padding: 0.75rem 1rem 1.25rem;
+  }
+  .walk-text h2 {
+    font-size: 1.6rem;
+  }
+  .walk-controls {
+    display: flex;
+    padding: 0.4rem 0.75rem;
+  }
+  .way {
+    display: none;
   }
 }

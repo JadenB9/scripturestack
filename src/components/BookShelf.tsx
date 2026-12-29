@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS, type BookMeta, GENRE_COLORS, type Genre, type Testament } from "@/lib/data/books";
 import { getLastRead } from "@/lib/last-read";
 import { Pick, SearchField } from "./Pick";
+import { smoothly } from "./steps";
 
 const GENRES = Object.keys(GENRE_COLORS) as Genre[];
 const TESTAMENTS: Array<[Testament, string]> = [
@@ -29,6 +30,14 @@ export function BookShelf() {
   const [testament, setTestament] = useState<Testament | "">("");
   const [genre, setGenre] = useState<Genre | "">("");
   const [query, setQuery] = useState("");
+  const chapters = useRef<HTMLElement>(null);
+
+  const take = (b: BookMeta) => {
+    setPicked(b);
+    // On a phone the shelves are longer than the screen, and the chapters stand below them.
+    const el = chapters.current!;
+    if (el.getBoundingClientRect().top > window.innerHeight * 0.8) el.scrollIntoView({ behavior: smoothly() });
+  };
 
   useEffect(() => {
     const last = BOOKS.find((b) => b.name === getLastRead()?.book);
@@ -59,7 +68,7 @@ export function BookShelf() {
                 aria-pressed={b === picked}
                 aria-label={`${b.name}, ${b.genre}, ${b.chapters} ${b.chapters === 1 ? "chapter" : "chapters"}`}
                 title={b.name}
-                onClick={() => setPicked(b)}
+                onClick={() => take(b)}
                 data-off={!on.has(b) || undefined}
                 style={{
                   width: Math.round(25 + b.verses * 0.019),
@@ -75,7 +84,7 @@ export function BookShelf() {
         </section>
       ))}
 
-      <section aria-live="polite" className="mb-14 grid gap-x-12 gap-y-5 border-b pb-10 md:grid-cols-[19rem_1fr]">
+      <section ref={chapters} aria-live="polite" className="mb-14 grid scroll-mt-4 gap-x-12 gap-y-5 border-b pb-10 md:grid-cols-[19rem_1fr]">
         <div>
           <h2 className="text-[1.9rem]">{picked.name}</h2>
           <p className="mt-1">{picked.theme}</p>
@@ -89,14 +98,14 @@ export function BookShelf() {
         </div>
         <nav
           aria-label={`Chapters of ${picked.name}`}
-          className="num grid max-h-[17rem] grid-cols-[repeat(auto-fill,minmax(42px,1fr))] content-start overflow-y-auto"
+          className="num grid max-h-[17rem] grid-cols-[repeat(auto-fill,minmax(max(42px,var(--tap)),1fr))] content-start overflow-y-auto pointer-coarse:max-h-none"
         >
           {Array.from({ length: picked.chapters }, (_, i) => (
             <Link
               key={i}
               href={`/read/${encodeURIComponent(picked.name)}/${i + 1}`}
               prefetch={false}
-              className="grid h-10 place-items-center hover:bg-[var(--raised)] hover:text-[var(--red)]"
+              className="grid h-(--tap) place-items-center hover:bg-[var(--raised)] hover:text-[var(--red)]"
             >
               {i + 1}
             </Link>
@@ -147,7 +156,7 @@ export function BookShelf() {
               {matches.map((b) => (
                 <tr key={b.name}>
                   <td className="md:w-[11rem]">
-                    <Link href={`/read/${encodeURIComponent(b.name)}/1`} prefetch={false} className="link">
+                    <Link href={`/read/${encodeURIComponent(b.name)}/1`} prefetch={false} className="link tap">
                       {b.name}
                     </Link>
                     <span className="small dim block md:hidden">

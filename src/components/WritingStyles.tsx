@@ -62,7 +62,9 @@ export function WritingStyles() {
         <table className="table min-w-[820px]">
           <thead>
             <tr>
-              <th scope="col">Writer</th>
+              <th scope="col" className="sticky left-0 bg-[var(--paper)]">
+                Writer
+              </th>
               {RADAR_AXES.map((m) => (
                 <th key={m.key} scope="col">
                   {m.label}
@@ -74,7 +76,7 @@ export function WritingStyles() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.name} className={r.id ? "" : "red"}>
-                <th scope="row" className="serif !border-b-[var(--rule)] !text-[1.15rem] !font-normal">
+                <th scope="row" className="serif sticky left-0 bg-[var(--paper)] !border-b-[var(--rule)] !text-[1.15rem] !font-normal">
                   {r.name}
                 </th>
                 {RADAR_AXES.map(({ key }) => {
@@ -150,7 +152,7 @@ export function WritingStyles() {
               </button>
               <span className="dim">or try</span>
               {SAMPLES.map(([name, path]) => (
-                <button key={path} type="button" className="link min-h-[40px]" onClick={() => sample(path)}>
+                <button key={path} type="button" className="link min-h-(--tap)" onClick={() => sample(path)}>
                   {name}
                 </button>
               ))}

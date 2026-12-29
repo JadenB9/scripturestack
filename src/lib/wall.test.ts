@@ -58,6 +58,9 @@ test("pointing at the top of an arc finds that arc", () => {
   const s = shape(arcs, i, 20, 500);
   assert.equal(arcAt(arcs, (x) => x === i, s.middle, s.rise, 20, 500), i);
   assert.equal(arcAt(arcs, (x) => x === i, s.middle, s.rise / 2, 20, 500), -1);
+  // A finger may miss it by more than a mouse.
+  assert.equal(arcAt(arcs, (x) => x === i, s.middle, s.rise + 12, 20, 500), -1);
+  assert.equal(arcAt(arcs, (x) => x === i, s.middle, s.rise + 12, 20, 500, 17), i);
 });
 
 test("the cards of the books never overlap and stay in order", () => {

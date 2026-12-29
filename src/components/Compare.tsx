@@ -93,7 +93,8 @@ export function Compare() {
         placeholder={field === "from" ? "all" : ""}
         disabled={field === "to" && !at.from}
         onChange={(e) => setAt({ ...at, [field]: Number(e.target.value) || null })}
-        className="mt-1 h-10 w-[4.5rem]"
+        enterKeyHint="done"
+        className="mt-1 h-(--tap) w-[4.5rem] max-sm:w-16"
       />
     </label>
   );
@@ -101,12 +102,12 @@ export function Compare() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-end gap-3">
-        <label className="small">
+        <label className="small max-sm:w-full">
           <span className="block">Book</span>
           <select
             value={at.book}
             onChange={(e) => setAt({ book: e.target.value, chapter: 1, from: null, to: null })}
-            className="mt-1 h-10"
+            className="mt-1 h-(--tap)"
           >
             {BOOKS.map((b) => (
               <option key={b.name}>{b.name}</option>
@@ -118,7 +119,7 @@ export function Compare() {
           <select
             value={at.chapter}
             onChange={(e) => setAt({ ...at, chapter: Number(e.target.value), from: null, to: null })}
-            className="mt-1 h-10"
+            className="mt-1 h-(--tap)"
           >
             {Array.from({ length: meta.chapters }, (_, i) => (
               <option key={i}>{i + 1}</option>
@@ -128,7 +129,7 @@ export function Compare() {
         {verseInput("from", "From verse")}
         {verseInput("to", "To")}
         {at.from && (
-          <button className="link h-10" onClick={() => setAt({ ...at, from: null, to: null })}>
+          <button className="link h-(--tap)" onClick={() => setAt({ ...at, from: null, to: null })}>
             Whole chapter
           </button>
         )}
@@ -136,7 +137,7 @@ export function Compare() {
       <fieldset className="mb-8 flex flex-wrap gap-x-6 border-b pb-3">
         <legend className="sr-only">Translations</legend>
         {TRANSLATIONS.map((t) => (
-          <label key={t.id} className="flex min-h-[40px] cursor-pointer items-center gap-2">
+          <label key={t.id} className="flex min-h-(--tap) cursor-pointer items-center gap-2">
             <input
               type="checkbox"
               checked={columns.includes(t.id)}
@@ -172,7 +173,7 @@ export function Compare() {
             <div key={n} className="compare-row">
               <Link
                 href={readHref({ book: at.book, chapter: at.chapter, verse: n })}
-                className="num red small pt-1"
+                className="num red small tap pt-1"
                 aria-label={`Verse ${n}`}
               >
                 {n}

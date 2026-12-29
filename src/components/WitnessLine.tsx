@@ -54,7 +54,7 @@ const ITEMS = [
 export function WitnessLine() {
   return (
     <div className="mb-10 overflow-x-auto" tabIndex={0} role="group" aria-label="The five witnesses on a line of time">
-      <svg viewBox={`0 0 ${W} 170`} className="block w-full min-w-[720px]" fontSize="13">
+      <svg viewBox={`0 0 ${W} 170`} className="block w-full min-w-[720px] max-sm:min-w-[1040px]" fontSize="13">
         <path d={`M${x(START)} 126H${x(END)}`} stroke="var(--ink)" />
         {[-200, 1, 200, 400, 600, 800, 1000, 1200, 1400, 1600].map((year) => (
           <g key={year}>

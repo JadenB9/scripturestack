@@ -56,7 +56,7 @@ function parallels(text: string): ReactNode {
     if (!m) return part;
     const book = m[1] === "Psalm" ? "Psalms" : m[1];
     return (
-      <Link key={i} className="link" href={`/read/${encodeURIComponent(book)}/${m[2]}${m[3] ? `#v${m[3]}` : ""}`}>
+      <Link key={i} className="link tap" href={`/read/${encodeURIComponent(book)}/${m[2]}${m[3] ? `#v${m[3]}` : ""}`}>
         {part}
       </Link>
     );

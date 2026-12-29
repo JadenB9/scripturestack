@@ -112,7 +112,7 @@ function Page({ at, text }: { at: Prophecy["otReference"]; text: string }) {
   return (
     <div>
       <p className="serif text-[1.12rem] leading-[1.55]">{text}</p>
-      <Link href={readHref(ref)} className="link mt-1.5 inline-block py-1">
+      <Link href={readHref(ref)} className="link mt-1.5 inline-block py-1 pointer-coarse:py-2.5">
         {refLabel(ref)}
       </Link>
     </div>

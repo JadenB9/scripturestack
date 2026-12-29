@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useKeyboard } from "@/lib/screen";
 import { CommandPalette } from "./CommandPalette";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -20,6 +21,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isCommandOpen, setOpen] = useState(false);
   const openCommand = useCallback(() => setOpen(true), []);
   const closeCommand = useCallback(() => setOpen(false), []);
+  useKeyboard();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -42,7 +44,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           Skip to the page
         </a>
         <Header />
-        <main id="main" className="min-h-[70vh]">
+        <main id="main" className="min-h-[70svh]">
           {children}
         </main>
         <Footer />

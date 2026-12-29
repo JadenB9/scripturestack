@@ -105,7 +105,7 @@ export function NotesLibrary() {
           e.target.value = "";
         }}
       />
-      <button className="link min-h-[40px]" onClick={() => file.current?.click()}>
+      <button className="link min-h-(--tap)" onClick={() => file.current?.click()}>
         Import a JSON export
       </button>
     </>
@@ -117,7 +117,7 @@ export function NotesLibrary() {
       <div className="grid justify-items-start gap-4">
         <MarginSketch />
         <p className="max-w-[32rem]">
-          Nothing here yet. Open a chapter and click a verse, then pick a color or write a note.
+          Nothing here yet. Open a chapter and pick a verse, then choose a color or write a note.
         </p>
         <p className="flex flex-wrap items-center gap-x-5">
           <Link href="/read/Genesis/1" className="btn btn-main">
@@ -176,15 +176,15 @@ export function NotesLibrary() {
       <div className="mb-6 flex flex-wrap items-center gap-x-5 border-b pb-3">
         <span>
           Export as{" "}
-          <button className="link min-h-[40px]" onClick={EXPORTS.txt}>
+          <button className="link min-h-(--tap)" onClick={EXPORTS.txt}>
             text
           </button>
           ,{" "}
-          <button className="link min-h-[40px]" onClick={EXPORTS.md}>
+          <button className="link min-h-(--tap)" onClick={EXPORTS.md}>
             Markdown
           </button>{" "}
           or{" "}
-          <button className="link min-h-[40px]" onClick={EXPORTS.json}>
+          <button className="link min-h-(--tap)" onClick={EXPORTS.json}>
             JSON
           </button>
         </span>
@@ -206,7 +206,7 @@ export function NotesLibrary() {
         {shown.slice(0, limit).map((a) => (
           <li key={a.id} className="grid gap-x-8 gap-y-2 border-b py-5 md:grid-cols-[1fr_1fr]">
             <div>
-              <Link href={readHref(a)} className="link">
+              <Link href={readHref(a)} className="link tap">
                 {refLabel(a)}
               </Link>
               <VerseText at={a} />
@@ -227,15 +227,15 @@ export function NotesLibrary() {
                       })}
                     </time>
                     {a.tags.map((t) => (
-                      <button key={t} className="link min-h-[32px]" onClick={() => setTag(t)}>
+                      <button key={t} className="link min-h-8 pointer-coarse:min-h-11" onClick={() => setTag(t)}>
                         {t}
                       </button>
                     ))}
-                    <button className="link min-h-[32px]" onClick={() => setEditing(a.id)}>
+                    <button className="link min-h-8 pointer-coarse:min-h-11" onClick={() => setEditing(a.id)}>
                       {isHighlight(a) ? "Add a note" : "Edit"}
                     </button>
                     <button
-                      className="link min-h-[32px]"
+                      className="link min-h-8 pointer-coarse:min-h-11"
                       onClick={() =>
                         confirm(`Delete this ${isHighlight(a) ? "highlight" : "note"}?`) && deleteAnnotation(a.id)
                       }

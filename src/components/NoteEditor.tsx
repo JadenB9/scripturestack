@@ -101,10 +101,19 @@ export function NoteEditor({ at, editing, onDone }: Props) {
         <label htmlFor={id} className="small">
           Tags, with commas between
         </label>
-        <input id={id} type="text" value={tags} onChange={(e) => setTags(e.target.value)} className="w-full" />
+        <input
+          id={id}
+          type="text"
+          value={tags}
+          onChange={(e) => setTags(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="none"
+          enterKeyHint="done"
+          className="w-full"
+        />
         <p className="small faint mt-1">
           {knownTags.slice(0, 8).map((t) => (
-            <button type="button" key={t} onClick={() => addTag(t)} className="link mr-3 inline-block py-1">
+            <button type="button" key={t} onClick={() => addTag(t)} className="link mr-3 inline-block py-1 pointer-coarse:py-3">
               {t}
             </button>
           ))}
@@ -141,7 +150,7 @@ export function Swatches({
           aria-label={COLOR_NAMES[c]}
           aria-pressed={value === c}
           title={COLOR_NAMES[c]}
-          className="grid h-10 w-9 place-items-center"
+          className="grid h-(--tap) w-9 shrink-0 place-items-center pointer-coarse:w-11"
         >
           <span
             className="block h-6 w-6 border"

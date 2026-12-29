@@ -40,28 +40,28 @@ export function ChapterPicker({ book, chapter }: { book: string; chapter: number
       </button>
       {open && (
         <div className="menu inset-x-2 top-full grid h-[26rem] grid-cols-[8.75rem_1fr] !overflow-hidden sm:left-0 sm:right-auto sm:w-[32rem] sm:grid-cols-[9.5rem_1fr]">
-          <div className="overflow-y-auto border-r py-1">
+          <div className="overflow-y-auto overscroll-contain border-r py-1">
             {BOOKS.map((b) => (
               <button
                 key={b.name}
                 data-book
                 aria-pressed={b.name === shown}
                 onClick={() => setShown(b.name)}
-                className={`block min-h-[36px] w-full px-3 text-left hover:bg-[var(--raised)] aria-pressed:text-[var(--red)] ${b.name === "Matthew" ? "border-t border-[var(--rule-2)]" : ""}`}
+                className={`block min-h-[36px] w-full px-3 pointer-coarse:min-h-11 text-left hover:bg-[var(--raised)] aria-pressed:text-[var(--red)] ${b.name === "Matthew" ? "border-t border-[var(--rule-2)]" : ""}`}
               >
                 {b.name}
               </button>
             ))}
           </div>
-          <div className="overflow-y-auto p-3">
+          <div className="overflow-y-auto overscroll-contain p-3">
             <p className="small dim mb-2">{meta.theme}</p>
-            <div className="num grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))]">
+            <div className="num grid grid-cols-[repeat(auto-fill,minmax(var(--tap),1fr))]">
               {Array.from({ length: meta.chapters }, (_, i) => i + 1).map((n) => (
                 <Link
                   key={n}
                   href={`/read/${encodeURIComponent(shown)}/${n}`}
                   aria-current={shown === book && n === chapter ? "page" : undefined}
-                  className="grid h-10 place-items-center hover:bg-[var(--raised)] aria-[current]:font-bold aria-[current]:text-[var(--red)]"
+                  className="grid h-(--tap) place-items-center hover:bg-[var(--raised)] aria-[current]:font-bold aria-[current]:text-[var(--red)]"
                 >
                   {n}
                 </Link>

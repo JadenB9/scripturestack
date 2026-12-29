@@ -9,11 +9,12 @@ import { TIMELINE_EVENTS } from "@/lib/data/timeline";
 import { WALKTHROUGH, type WalkthroughStop } from "@/lib/data/walkthrough";
 import { modernName } from "@/lib/modern-name";
 import { readHref, refLabel, type Reference } from "@/lib/reference";
+import { KEYBOARD, keyboardOpen } from "@/lib/screen";
 import { yearLabel, yearSpan } from "@/lib/year";
 import { BibleMap, type Focus, type MapHandle, type MapRoute } from "./BibleMap";
 import { MapControls, useMapLayers } from "./MapControls";
 import { Pick, SearchField } from "./Pick";
-import { Chevron, reveal, steppingKey } from "./steps";
+import { Chevron, reveal, steppingKey, toTop } from "./steps";
 
 type Tab = "places" | "journeys" | "events";
 const TABS: Array<[Tab, string]> = [
@@ -170,7 +171,6 @@ export function Atlas() {
     if (next.journey) to.set("journey", next.journey.id);
     else if (next.chosen) to.set(next.tab === "events" ? "event" : "place", next.chosen);
     history.replaceState(history.state, "", window.location.pathname + (to.size ? `?${to}` : ""));
-    panel.current?.scrollTo({ top: 0 });
   };
   const step = useCallback(
     (by: 1 | -1) => {
@@ -197,13 +197,25 @@ export function Atlas() {
     return () => window.removeEventListener("keydown", onKey);
   }, [step, details]);
 
+  useEffect(() => {
+    toTop(panel.current);
+  }, [journey, tab, period]);
   // The list follows the map
   useEffect(() => {
     if (details) {
-      panel.current?.scrollTo({ top: 0 });
+      toTop(panel.current);
       panel.current?.querySelector<HTMLElement>("[data-back]")?.focus({ preventScroll: true });
     } else if (chosen) reveal(panel.current?.querySelector("[data-current]"), panel.current);
   }, [chosen, details]);
+  // While someone types on a phone the map makes room. After that it comes back over what was found.
+  useEffect(() => {
+    const back = () => {
+      if (keyboardOpen()) return;
+      reveal(panel.current?.querySelector("[data-current]") ?? panel.current?.querySelector("[data-find]"), panel.current);
+    };
+    window.addEventListener(KEYBOARD, back);
+    return () => window.removeEventListener(KEYBOARD, back);
+  }, []);
 
   const route = useMemo((): MapRoute | undefined => {
     if (!journey) return;
@@ -248,7 +260,7 @@ export function Atlas() {
   const noun = journey ? "stop" : tab === "events" ? "event" : "place";
 
   return (
-    <div className="atlas flex flex-col lg:h-[calc(100dvh-57px)] lg:min-h-[560px] lg:flex-row-reverse">
+    <div className="atlas flex flex-col lg:min-h-[560px] beside:h-[calc(100dvh-57px)] beside:flex-row-reverse">
       <div className="atlas-map">
         <div className="relative min-h-0 flex-1">
           <BibleMap
@@ -317,14 +329,14 @@ export function Atlas() {
       <div ref={panel} className="atlas-panel">
         {details && item ? (
           <>
-            <button data-back className="link mb-3 min-h-[40px]" onClick={closeDetails}>
+            <button data-back className="link mb-3 min-h-(--tap)" onClick={closeDetails}>
               Back to {journey ? journey.name : tab === "events" ? "the events" : "the places"}
             </button>
             <Details item={item} journey={journey} onJourney={(j) => open({ tab: "journeys", journey: j })} />
           </>
         ) : journey ? (
           <>
-            <button className="link mb-3 min-h-[40px]" onClick={() => open({ tab: "journeys" })}>
+            <button className="link mb-3 min-h-(--tap)" onClick={() => open({ tab: "journeys" })}>
               All journeys
             </button>
             <JourneyEntry journey={journey} items={items} at={at} onChoose={choose} onMore={() => setDetails(true)} />
@@ -332,7 +344,7 @@ export function Atlas() {
         ) : (
           <>
             <h1 className="text-[1.9rem]">Atlas</h1>
-            <div className="mt-3 flex flex-wrap items-end gap-3">
+            <div data-find className="mt-3 flex flex-wrap items-end gap-3">
               <Pick
                 label="Period"
                 value={period}
@@ -503,7 +515,7 @@ function Passages({ refs }: { refs: Reference[] }) {
   return refs.map((p, i) => (
     <span key={i}>
       {i > 0 && ", "}
-      <Link href={readHref(p)} className="link inline-block py-1">
+      <Link href={readHref(p)} className="link inline-block py-1 pointer-coarse:py-2.5">
         {refLabel(p)}
       </Link>
     </span>
@@ -517,13 +529,13 @@ function Elsewhere({ walkthrough }: { walkthrough: WalkthroughStop[] }) {
       <ul>
         {walkthrough.map((w) => (
           <li key={w.id}>
-            <Link href={`/walkthrough#${w.id}`} className="link inline-block py-1.5">
+            <Link href={`/walkthrough#${w.id}`} className="link inline-block py-1.5 pointer-coarse:py-2.5">
               {w.title} in the walkthrough
             </Link>
           </li>
         ))}
         <li>
-          <Link href="/timeline" className="link inline-block py-1.5">
+          <Link href="/timeline" className="link inline-block py-1.5 pointer-coarse:py-2.5">
             The timeline
           </Link>
         </li>
@@ -612,7 +624,7 @@ function Details({
       <ul>
         {place.passages.map((p, i) => (
           <li key={i}>
-            <Link href={readHref(p)} className="link inline-block py-1.5">
+            <Link href={readHref(p)} className="link inline-block py-1.5 pointer-coarse:py-2.5">
               {refLabel(p)}
             </Link>
           </li>
@@ -624,7 +636,7 @@ function Details({
           <ul>
             {events.map((e) => (
               <li key={e.id} className="border-t py-2.5">
-                <Link href={readHref({ ...e.passage, verse: e.passage.verseStart })} className="link">
+                <Link href={readHref({ ...e.passage, verse: e.passage.verseStart })} className="link tap">
                   {e.name}
                 </Link>{" "}
                 <span className="small num dim">{yearLabel(e.year)}</span>
@@ -640,7 +652,7 @@ function Details({
           <ul>
             {journeys.map((j) => (
               <li key={j.id}>
-                <button className="link min-h-[40px] text-left" onClick={() => onJourney(j)}>
+                <button className="link min-h-(--tap) text-left" onClick={() => onJourney(j)}>
                   {j.name}
                 </button>
               </li>

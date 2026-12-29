@@ -54,9 +54,9 @@ function findBook(typed: string) {
   );
 }
 
-/** "john 3", "1 cor 13:4", "gen 1", "Ps 23:1-3", "jude 5" */
+/** "john 3", "john 3 16", "1 cor 13:4", "gen 1", "Ps 23:1-3", "jude 5" */
 export function parseReference(text: string): Reference | null {
-  const m = /^\s*((?:[123]|i{1,3})?\s*[a-z][a-z. ]*?)\s*(\d+)(?:\s*[:.v]\s*(\d+))?(?:\s*[-–]\s*(\d+))?\s*$/i.exec(text);
+  const m = /^\s*((?:[123]|i{1,3})?\s*[a-z][a-z. ]*?)\s*(\d+)(?:(?:\s*[:.v]\s*|\s+)(\d+))?(?:\s*[-–]\s*(\d+))?\s*$/i.exec(text);
   const book = m && findBook(m[1]);
   if (!m || !book) return null;
   let chapter = Number(m[2]);

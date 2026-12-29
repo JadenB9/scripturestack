@@ -152,6 +152,8 @@ export function ReferenceWall() {
     const at = parseReference(typed);
     setWrong(!at);
     if (!at) return;
+    // Puts the keyboard of a phone away, which lies over the card.
+    (document.activeElement as HTMLElement | null)?.blur();
     if (at.verse) choose({ kind: "verse", at: at as VerseAt });
     else choose({ kind: "chapter", chapter: chapterNumber(at.book, at.chapter) });
   };
@@ -237,11 +239,15 @@ export function ReferenceWall() {
                 onChange={(e) => (setTyped(e.target.value), setWrong(false))}
                 placeholder="Romans 8:28"
                 aria-invalid={wrong}
+                enterKeyHint="search"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
                 aria-describedby={wrong ? "wall-wrong" : undefined}
-                className="mt-1 h-10 w-36"
+                className="mt-1 h-(--tap) w-36"
               />
             </label>
-            <button className="btn -ml-px h-10">Look up</button>
+            <button className="btn -ml-px h-(--tap)">Look up</button>
           </form>
           <Choice
             label="Book"
@@ -267,7 +273,7 @@ export function ReferenceWall() {
               max={40}
               value={least}
               onChange={(e) => setLeast(Number(e.target.value))}
-              className="mt-1 block h-10 w-28"
+              className="mt-1 block h-(--tap) w-28"
             />
           </label>
         </div>
@@ -429,7 +435,7 @@ function About() {
         </p>
         <p>
           Chapters joined by fewer than {about.least} references have no arc, but you find those references when you
-          click a chapter or look up a verse.
+          pick a chapter or look up a verse.
         </p>
         <p>
           The {about.references.toLocaleString("en-US")} references and their votes come from readers of{" "}
@@ -442,7 +448,7 @@ function About() {
           </Link>{" "}
           are old art, manuscripts and photos of the places.
         </p>
-        <p>Scroll, drag or use the arrow keys to move. Hold Ctrl and scroll to zoom.</p>
+        <p>Scroll, drag or use the arrow keys to move. Pinch to zoom, or hold Ctrl and scroll.</p>
       </div>
     </details>
   );

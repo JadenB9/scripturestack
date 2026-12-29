@@ -7,6 +7,7 @@ import { DOCTRINES } from "@/lib/data/doctrines";
 import { readHref, refLabel } from "@/lib/reference";
 import { useJson } from "@/lib/use-json";
 import { DotTable } from "./DotTable";
+import { smoothly } from "./steps";
 import { Marked } from "./Marked";
 import { Pick } from "./Pick";
 
@@ -102,7 +103,7 @@ function Words() {
           options={options}
         />
         {data && (
-          <p className="dim num min-h-[40px] content-center">
+          <p className="dim num min-h-(--tap) content-center">
             {n(data.totalWords)} words in {n(data.totalVerses)} verses
           </p>
         )}
@@ -124,7 +125,7 @@ function Words() {
                       setWord(w.word);
                       if (window.innerWidth < 768) verses.current?.scrollIntoView();
                     }}
-                    className="grid min-h-[34px] w-full grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-left hover:text-[var(--red)] aria-pressed:text-[var(--red)] max-md:min-h-[40px]"
+                    className="grid min-h-[34px] w-full pointer-coarse:min-h-(--tap) grid-cols-[7.5rem_1fr_3rem] items-center gap-3 text-left hover:text-[var(--red)] aria-pressed:text-[var(--red)] max-md:min-h-(--tap)"
                   >
                     <span className="serif truncate text-[1.1rem]">{spelled(w.word, w.sample)}</span>
                     <span className="h-2.5 bg-current" style={{ width: `${(w.count / data.words[0].count) * 100}%` }} />
@@ -195,10 +196,15 @@ function AcrossBooks({ words }: { words: Array<[word: string, spelling: string]>
               value={typed}
               onChange={(e) => setTyped(e.target.value.replace(/[^A-Za-z-]/g, ""))}
               maxLength={40}
-              className="mt-1 h-10 w-40"
+              enterKeyHint="done"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              className="mt-1 h-(--tap) w-40"
             />
           </label>
-          <button className="btn -ml-px h-10">Add</button>
+          <button className="btn -ml-px h-(--tap)">Add</button>
         </form>
       </div>
       {data ? (
@@ -224,6 +230,7 @@ function SubjectTable() {
   const { data, failed, retry } = useJson<Subjects>("/api/analytics/doctrine-map");
   const [sort, setSort] = useState("");
   const [picked, setPicked] = useState("Galatians|Law & Works");
+  const verses = useRef<HTMLElement>(null);
   if (!data) return <Wait failed={failed} retry={retry} />;
 
   const at = data.doctrines.findIndex((d) => d.id === sort);
@@ -254,11 +261,14 @@ function SubjectTable() {
               })),
             }))}
             picked={picked}
-            onPick={(b, d) => setPicked(`${b}|${d}`)}
+            onPick={(b, d) => {
+              setPicked(`${b}|${d}`);
+              if (window.innerWidth < 1024) verses.current?.scrollIntoView({ behavior: smoothly() });
+            }}
           />
         </div>
       </div>
-      <section aria-live="polite">
+      <section ref={verses} aria-live="polite" className="scroll-mt-4">
         <h2 className="h2">
           {label} in {book}
         </h2>
@@ -281,7 +291,7 @@ function Verses({ book, sample, word }: { book: string; sample: Sample[]; word?:
         const at = { book, chapter: s.chapter, verse: s.verse };
         return (
           <li key={`${s.chapter}:${s.verse}`} className="border-t py-3">
-            <Link href={readHref(at)} className="link">
+            <Link href={readHref(at)} className="link tap">
               {refLabel(at)}
             </Link>
             <p className="serif text-[1.08rem] leading-[1.5]">

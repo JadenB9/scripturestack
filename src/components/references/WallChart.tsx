@@ -6,6 +6,7 @@ import { bookOf, chapterAt, CHAPTERS, FIRST_CHAPTER } from "@/lib/chapters";
 import { BOOK_PICTURES } from "@/lib/data/book-pictures";
 import { BOOKS, GENRE_COLORS } from "@/lib/data/books";
 import { refLabel } from "@/lib/reference";
+import { byTouch } from "@/lib/screen";
 import { type Arcs, arcAt, arcsOf, atLeast, placeCards, type Side } from "@/lib/wall";
 import { type Colors, drawLit, drawNames, type Lit } from "./draw";
 import { fitTitle } from "./fit-title";
@@ -21,6 +22,8 @@ const PICTURES_FROM = 10;
 
 export type Zoom = number | "whole";
 export type Hover = { type: "arc"; arc: number } | { type: "chapter"; chapter: number } | null;
+/** A finger covers what it points at, so it may miss an arc or the row of chapters by this much. */
+const THUMB = 12;
 export type WallHandle = {
   /** Brings chapters into view: the middle of them, or the first when they don't fit. */
   show: (from: number, to?: number, smooth?: boolean) => void;
@@ -316,16 +319,24 @@ export const WallChart = forwardRef<WallHandle, Props>(function WallChart(props,
     [litArcs, lit, count, side, arcs],
   );
   /** What is under the pointer: an arc above the line, a chapter on it. */
-  const under = (e: { clientX: number; clientY: number }): Hover => {
+  const under = (e: { clientX: number; clientY: number }, miss = 0): Hover => {
     const box = scroller.current!.getBoundingClientRect();
     const x = e.clientX - box.left + scroller.current!.scrollLeft - PAD;
     const y = height - (e.clientY - box.top);
-    if (y >= 0) {
-      const arc = arcAt(arcs, shown, x, y, unit, height);
+    if (y >= miss) {
+      const arc = arcAt(arcs, shown, x, y, unit, height, 5 + miss);
       return arc < 0 ? null : { type: "arc", arc };
     }
     const chapter = Math.floor(x / unit);
-    return y > -STRIP - titleBand && chapter >= 0 && chapter < CHAPTERS ? { type: "chapter", chapter } : null;
+    return y > -STRIP - titleBand - miss && chapter >= 0 && chapter < CHAPTERS ? { type: "chapter", chapter } : null;
+  };
+  const pickAt = (e: { clientX: number; clientY: number }) => {
+    const touch = byTouch();
+    const hit = under(e, touch ? THUMB : 0);
+    if (!hit) return;
+    // Where the chapters are thinner than a line, a finger can only mean the book.
+    if (touch && hit.type === "chapter" && unit < 4.4) onPick({ type: "book", book: bookOf(hit.chapter) });
+    else onPick(hit);
   };
   const frame = useRef(0);
   const onPointerMove = (e: React.PointerEvent) => {
@@ -401,10 +412,7 @@ export const WallChart = forwardRef<WallHandle, Props>(function WallChart(props,
             ref={over}
             className="wall-over"
             style={{ width: size.width, height }}
-            onClick={(e) => {
-              const hit = under(e);
-              if (hit) onPick(hit);
-            }}
+            onClick={pickAt}
           />
           <div className="wall-arcs" data-quiet={quiet || undefined} style={{ height }} aria-hidden="true">
             {pieces.map((i) => (
@@ -422,10 +430,7 @@ export const WallChart = forwardRef<WallHandle, Props>(function WallChart(props,
           <div
             className="wall-strip"
             style={{ top: height, height: STRIP + titleBand, left: PAD, width: CHAPTERS * unit }}
-            onClick={(e) => {
-              const hit = under(e);
-              if (hit?.type === "chapter") onPick(hit);
-            }}
+            onClick={pickAt}
           >
             {BOOKS.map((b, i) => (
               <span
@@ -479,7 +484,7 @@ export const WallChart = forwardRef<WallHandle, Props>(function WallChart(props,
               })}
           </div>
 
-          <div className="wall-below" style={{ top: height + STRIP + titleBand, left: PAD, width: CHAPTERS * unit, height: cardBand }}>
+          <div className="wall-below" style={{ top: height + STRIP + titleBand, left: PAD, width: CHAPTERS * unit, height: cardBand }} onClick={pickAt}>
             {mode === "kinds" ? (
               <Kinds unit={unit} />
             ) : mode === "labels" ? (
@@ -613,7 +618,7 @@ function Cards({
           "data-book": i,
           tabIndex: i === active ? 0 : -1,
           "aria-pressed": on,
-          onClick: () => onPick(i),
+          onClick: (e: React.MouseEvent) => (e.stopPropagation(), onPick(i)),
         };
         if (mode === "names") {
           return (

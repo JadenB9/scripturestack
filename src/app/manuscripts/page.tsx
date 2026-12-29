@@ -41,7 +41,7 @@ export default function ManuscriptsPage() {
                 <dt>Kept in</dt>
                 <dd>{m.locationToday}</dd>
               </dl>
-              <a href={m.digitizationUrl} className="link mt-2 inline-block py-1.5">
+              <a href={m.digitizationUrl} className="link mt-2 inline-block py-1.5 pointer-coarse:py-2.5">
                 See the pages
               </a>
             </div>

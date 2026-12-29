@@ -41,7 +41,7 @@ export function Occurrences({ strongs, total, first }: { strongs: string; total:
             key={`${v.book}${v.chapter}:${v.verse}`}
             className="border-t py-2.5 sm:grid sm:grid-cols-[9.5rem_1fr] sm:gap-4"
           >
-            <Link href={readHref(v)} className="link justify-self-start self-start" prefetch={false}>
+            <Link href={readHref(v)} className="link tap justify-self-start self-start" prefetch={false}>
               {refLabel(v)}
             </Link>
             <p className="serif text-[1.08rem] leading-normal">{v.text}</p>

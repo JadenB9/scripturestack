@@ -62,7 +62,7 @@ export function CommandPalette() {
       onClose={closeCommand}
       onClick={(e) => e.target === dialog.current && closeCommand()}
       aria-label="Go to"
-      className="mx-auto mt-[12vh] w-[min(34rem,calc(100vw-2rem))] border border-[var(--ink)] bg-[var(--paper)] p-0 text-[var(--ink)] backdrop:bg-black/40"
+      className="finder mx-auto mt-[12vh] w-[min(34rem,calc(100vw-2rem))] border border-[var(--ink)] bg-[var(--paper)] p-0 text-[var(--ink)] backdrop:bg-black/40"
     >
       {isCommandOpen && <Finder onDone={closeCommand} />}
     </dialog>
@@ -88,39 +88,49 @@ function Finder({ onDone }: { onDone: () => void }) {
 
   return (
     <div>
-      <input
-        autoFocus
-        type="text"
-        value={q}
-        onChange={(e) => {
-          setQ(e.target.value);
-          setPicked(0);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") setPicked((p) => Math.min(p + 1, items.length - 1));
-          else if (e.key === "ArrowUp") setPicked((p) => Math.max(p - 1, 0));
-          else if (e.key === "Enter") go(items[picked]);
-          else return;
-          e.preventDefault();
-        }}
-        placeholder="John 3:16, a book, a page, or what you're looking for"
-        aria-label="Go to a passage, a book or a page, or search"
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="finder-list"
-        aria-activedescendant={`finder-${picked}`}
-        className="w-full border-0 border-b border-[var(--rule-2)] px-4 py-3.5 text-[1.05rem] !outline-none"
-      />
-      <ul ref={list} id="finder-list" role="listbox" aria-label="Results" className="max-h-[50vh] overflow-y-auto py-1">
+      <div className="flex border-b border-[var(--rule-2)]">
+        <input
+          autoFocus
+          type="text"
+          enterKeyHint="go"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setPicked(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") setPicked((p) => Math.min(p + 1, items.length - 1));
+            else if (e.key === "ArrowUp") setPicked((p) => Math.max(p - 1, 0));
+            else if (e.key === "Enter") go(items[picked]);
+            else return;
+            e.preventDefault();
+          }}
+          placeholder="John 3:16, a book, a page, or what you're looking for"
+          aria-label="Go to a passage, a book or a page, or search"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="finder-list"
+          aria-activedescendant={`finder-${picked}`}
+          className="min-w-0 flex-1 border-0 px-4 py-3.5 text-[1.05rem] text-ellipsis !outline-none"
+        />
+        <button type="button" onClick={onDone} className="plain-btn hidden px-4 pointer-coarse:block">
+          Cancel
+        </button>
+      </div>
+      <ul ref={list} id="finder-list" role="listbox" aria-label="Results" className="finder-list max-h-[50vh] overflow-y-auto overscroll-contain py-1">
         {items.map((item, i) => (
           <li
             key={item.href + item.label}
             id={`finder-${i}`}
             role="option"
             aria-selected={i === picked}
-            onPointerMove={() => setPicked(i)}
+            onPointerMove={(e) => e.pointerType === "mouse" && setPicked(i)}
             onClick={() => go(item)}
-            className={`flex min-h-[40px] cursor-pointer items-baseline gap-3 px-4 py-2 ${i === picked ? "bg-[var(--raised)]" : ""}`}
+            className={`flex min-h-(--tap) cursor-pointer select-none items-baseline gap-3 px-4 py-2 ${i === picked ? "bg-[var(--raised)]" : ""}`}
           >
             {item.icon && (
               <span className="dim self-center">
