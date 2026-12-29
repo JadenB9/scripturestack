@@ -161,7 +161,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
   {
     id: "abraham-lot-separate",
     name: "Abraham and Lot separate",
-    year: -2080,
+    year: -2088,
     epochId: "patriarchs",
     importance: 1,
     passage: { book: "Genesis", chapter: 13 },
@@ -472,7 +472,7 @@ export const TIMELINE_EVENTS: TimelineEvent[] = [
   {
     id: "ark-to-jerusalem",
     name: "Ark brought to Jerusalem",
-    year: -1005,
+    year: -1003,
     epochId: "united-kingdom",
     importance: 1,
     passage: { book: "2 Samuel", chapter: 6 },

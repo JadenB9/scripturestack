@@ -55,6 +55,20 @@ test("dates run from 4004 BC to 2026 in order, and events stand in the band they
   PERIODS.forEach((p, i) => i && assert.equal(p.from, PERIODS[i - 1].to, p.id));
 });
 
+test("events that follow one another in the Bible do so on the wall", () => {
+  const at = new Map(WALL_EVENTS.map((e, i) => [e.id, i]));
+  const runs = [
+    ["abraham-lot-separate", "melchizedek", "abraham-covenant", "three-visitors", "sodom-gomorrah", "isaac-born"],
+    ["saul-dies", "david-crowned", "david-jerusalem", "ark-to-jerusalem", "davidic-covenant", "solomon-king", "solomon-wisdom"],
+    ["lydia-jailer", "areopagus", "paul-in-corinth", "gallio", "paul-writes-romans", "paul-arrested"],
+  ];
+  for (const run of runs)
+    run.forEach((id, i) => {
+      assert.ok(at.has(id), id);
+      if (i) assert.ok(at.get(id)! > at.get(run[i - 1])!, `${run[i - 1]} comes before ${id}`);
+    });
+});
+
 test("every event says something", () => {
   for (const e of WALL_EVENTS) {
     assert.ok(e.text.length > 60, e.id);
