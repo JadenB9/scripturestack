@@ -444,7 +444,7 @@ function About() {
           </a>{" "}
           (CC BY), as of{" "}
           {new Date(about.date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}. The{" "}
-          <Link href="/sources#pictures" className="link">
+          <Link href="/sources#pictures" prefetch={false} className="link">
             pictures
           </Link>{" "}
           are old art, manuscripts and photos of the places.

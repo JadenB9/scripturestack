@@ -75,7 +75,11 @@ function Contents({ title, pages }: { title: string; pages: SitePage[] }) {
       <ul>
         {pages.map((p) => (
           <li key={p.href}>
-            <Link href={p.href} className="group block py-1.5 pointer-coarse:min-h-11 sm:flex sm:items-baseline sm:gap-2">
+            <Link
+              href={p.href}
+              prefetch={p.large ? false : undefined}
+              className="group block py-1.5 pointer-coarse:min-h-11 sm:flex sm:items-baseline sm:gap-2"
+            >
               <span className="shrink-0 group-hover:text-[var(--red)]">{p.label}</span>
               <span className="hidden min-w-4 flex-1 -translate-y-1 border-b border-dotted border-[var(--rule-2)] sm:block" />
               <span className="small dim block">{p.about}</span>

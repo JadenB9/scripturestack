@@ -21,7 +21,15 @@ export type PageIconName =
   | "styles"
   | "profiles";
 
-export type SitePage = { label: string; href: string; about: string; keywords: string; icon: PageIconName };
+export type SitePage = {
+  label: string;
+  href: string;
+  about: string;
+  keywords: string;
+  icon: PageIconName;
+  /** Too large to load before anyone asks for it */
+  large?: boolean;
+};
 export type SiteGroup = { id: string; label: string; pages: SitePage[] };
 
 export const GROUPS: SiteGroup[] = [
@@ -62,6 +70,7 @@ export const GROUPS: SiteGroup[] = [
         about: "The Bible and the world, year by year",
         keywords: "epochs eras history covenants dates chart kings empires world events",
         icon: "timeline",
+        large: true,
       },
       {
         label: "Atlas",
@@ -124,6 +133,7 @@ export const GROUPS: SiteGroup[] = [
         about: "Where the texts, maps and data come from",
         keywords: "credits licences license copyright public domain about",
         icon: "sources",
+        large: true,
       },
     ],
   },

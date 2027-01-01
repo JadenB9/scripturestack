@@ -96,7 +96,7 @@ export default async function LexiconPage(props: Props) {
       </div>
       <p className="small faint mt-10">
         Definitions from Strong’s <i>Concordance</i> of 1890, prepared by Open Scriptures (CC BY-SA).{" "}
-        <Link href="/sources" className="link">
+        <Link href="/sources" prefetch={false} className="link">
           Sources
         </Link>
       </p>

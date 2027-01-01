@@ -82,6 +82,7 @@ export function Header() {
                 <li key={p.href}>
                   <Link
                     href={p.href}
+                    prefetch={p.large ? false : undefined}
                     aria-current={isHere(p, pathname) ? "page" : undefined}
                     onClick={() => setAll(false)}
                   >
@@ -229,6 +230,7 @@ function Folders({ pathname }: { pathname: string }) {
               <li key={p.href}>
                 <Link
                   href={p.href}
+                  prefetch={p.large ? false : undefined}
                   className="folder-page"
                   aria-current={isHere(p, pathname) ? "page" : undefined}
                   onClick={close}

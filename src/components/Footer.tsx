@@ -13,7 +13,7 @@ export function Footer() {
       <div className="small dim mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-8 px-5 py-4">
         <p>
           The Bible texts are in the public domain.{" "}
-          <Link href="/sources" className="link inline-block py-2 pointer-coarse:py-3">
+          <Link href="/sources" prefetch={false} className="link inline-block py-2 pointer-coarse:py-3">
             Sources and licenses
           </Link>
         </p>

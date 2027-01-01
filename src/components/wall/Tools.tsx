@@ -80,12 +80,16 @@ export function Tools({ items, jumps, rivers, last, show, setShow, goYear, goEve
             <hr />
             {rivers.map((r) => box1(r.band as keyof Show, r.name, r.band))}
             <hr />
-            <Link href="/timeline/list">How the years are counted</Link>
-            <Link href="/sources#timeline-pictures">Where the pictures are from</Link>
+            <Link href="/timeline/list" prefetch={false}>
+              How the years are counted
+            </Link>
+            <Link href="/sources#timeline-pictures" prefetch={false}>
+              Where the pictures are from
+            </Link>
           </fieldset>
         )}
       </div>
-      <Link href="/timeline/list" className="wall-list">
+      <Link href="/timeline/list" prefetch={false} className="wall-list">
         List
       </Link>
     </div>
