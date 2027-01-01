@@ -143,7 +143,7 @@ function ScriptureTextBase({ chapter, number, byVerse, from = 0, to = 0, highlig
             id={`v${item}`}
             href={`#v${item}`}
             data-v={item}
-            aria-label={`Verse ${item}`}
+            aria-label={isOpening && drops && i === 0 ? `Chapter ${number}, verse ${item}` : `Verse ${item}`}
             className={isOpening && drops && i === 0 ? "drop num" : "vn num"}
           >
             {isOpening && drops && i === 0 ? number : item}

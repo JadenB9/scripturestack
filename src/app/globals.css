@@ -692,8 +692,15 @@ html.dark {
   text-indent: 0;
   scroll-margin-top: 40vh;
 }
-.scripture.no-numbers .vn {
-  display: none;
+/* Out of sight, but still where a link to the verse or the Tab key goes */
+.scripture.no-numbers .vn:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  user-select: none;
 }
 .scripture.by-verse p {
   text-indent: 0;
@@ -733,7 +740,7 @@ html.dark {
     color: var(--red);
   }
 }
-.scripture.no-notes .fn {
+.scripture.no-notes .fn:not([data-open-notes]) {
   display: none;
 }
 @keyframes find {
