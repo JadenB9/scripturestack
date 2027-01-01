@@ -1,10 +1,13 @@
 import type { NextConfig } from "next";
 
 // Pages load nothing from other sites. 'unsafe-inline' is for Next's own inline
-// scripts and the theme script in layout.tsx.
+// scripts, which differ on every page, and the theme script in layout.tsx. A
+// nonce would do without it, but then no page could be made in advance. Nothing
+// uses onclick="" and the like, so those stay off.
 const csp = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
