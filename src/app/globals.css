@@ -702,6 +702,25 @@ html.dark {
   clip-path: inset(50%);
   user-select: none;
 }
+/* The letter itself takes no height, so that the lines stay even. This is what the pointer and the focus ring get. */
+.scripture .fn {
+  position: relative;
+}
+.scripture .fn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 16px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+}
+.scripture .fn:focus-visible {
+  outline: none;
+}
+.scripture .fn:focus-visible::after {
+  outline: 2px solid var(--red);
+}
 .scripture.by-verse p {
   text-indent: 0;
   padding-left: 0;
@@ -711,20 +730,12 @@ html.dark {
   .scripture :is(.vn, .fn) {
     font-size: max(0.62em, 12px);
   }
-  .scripture .fn {
-    position: relative;
-  }
   .scripture .parallels {
     line-height: 2;
   }
   .scripture .fn::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
     width: 36px;
     height: 40px;
-    transform: translate(-50%, -50%);
   }
 }
 .fn {

@@ -60,7 +60,16 @@ export function MapControls({
   return (
     <>
       <div className="absolute right-3 top-3 z-10 flex items-start gap-2">
-        <div ref={menu} className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+        {/* On a phone the menu hangs from all of the buttons, or it would reach past the left edge. */}
+        <div
+          ref={menu}
+          className="sm:relative"
+          onKeyDown={(e) => {
+            if (e.key !== "Escape" || !open) return;
+            setOpen(false);
+            menu.current?.querySelector("button")?.focus();
+          }}
+        >
           <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
             Layers
           </button>

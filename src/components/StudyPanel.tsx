@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { VerseStudy } from "@/app/api/verse/[book]/[chapter]/[verse]/route";
 import {
   ANN_TYPES,
@@ -56,6 +56,11 @@ export function StudyPanel(props: Props) {
   );
   const tabs = here.length ? [...TABS, ["variants", "Variants"] as [StudyTab, string]] : TABS;
   const shown = tabs.some(([t]) => t === tab) ? tab : "notes";
+  const row = useRef<HTMLDivElement>(null);
+  // On a phone the last tabs can lie past the edge.
+  useEffect(() => {
+    row.current?.querySelector("[aria-selected=true]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [shown]);
   const at = range ? verses.findIndex((v) => v.verse === range.from) : -1;
   const step = (d: number) => {
     const next = verses[at + d];
@@ -95,6 +100,7 @@ export function StudyPanel(props: Props) {
       </div>
       {range && <VerseActions {...props} range={range} label={label} />}
       <div
+        ref={row}
         role="tablist"
         aria-label="Study"
         className="choices small shrink-0 !gap-x-3.5 overflow-x-auto border-b px-4 max-lg:flex-nowrap"
@@ -368,7 +374,7 @@ function Commentary({ book, chapter, range }: Props) {
     <div>
       <label className="small mb-4 flex items-center gap-2">
         By
-        <select value={entry.id} onChange={(e) => setAuthor(e.target.value)} className="flex-1">
+        <select value={entry.id} onChange={(e) => setAuthor(e.target.value)} className="min-w-0 flex-1">
           {data.entries.map((e) => (
             <option key={e.id} value={e.id}>
               {e.author}, {e.year}
@@ -426,7 +432,7 @@ function Translations({ book, chapter, range, translation, verses }: Props) {
     <div>
       <label className="small mb-4 flex items-center gap-2">
         Beside the {translation}
-        <select value={other} onChange={(e) => setOther(e.target.value as TranslationId)} className="flex-1">
+        <select value={other} onChange={(e) => setOther(e.target.value as TranslationId)} className="min-w-0 flex-1">
           {TRANSLATIONS.filter((t) => t.id !== translation).map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
