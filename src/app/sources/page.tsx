@@ -11,7 +11,8 @@ export const metadata: Metadata = {
     "Where the Bible texts, commentaries, dictionaries, maps and fonts on ScriptureStack come from, and their licenses.",
 };
 
-type Source = { name: string; what: string; license: string; href: string };
+/** `terms` is the license itself, which Creative Commons and the font license want beside the name. */
+type Source = { name: string; what: string; license: string; href: string; terms?: string };
 
 const TEXTS: Source[] = [
   {
@@ -59,18 +60,21 @@ const STUDY: Source[] = [
     license:
       "CC BY-SA. Shortened and joined with the counts from the Berean tables; the changed files are under the same license",
     href: "https://github.com/openscriptures/strongs",
+    terms: "https://creativecommons.org/licenses/by-sa/3.0/",
   },
   {
     name: "OpenBible.info cross-references",
     what: `${about.references.toLocaleString("en-US")} references and how readers voted on them, as of ${new Date(about.date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}`,
-    license: "CC BY. The ones without support are left out",
+    license: "CC BY 4.0. The ones without support are left out",
     href: "https://www.openbible.info/labs/cross-references/",
+    terms: "https://creativecommons.org/licenses/by/4.0/",
   },
   {
     name: "OpenBible.info Bible geocoding",
     what: "Where the places in the atlas lie, and how sure each site is",
     license: "CC BY 4.0. Some sites, names and notes are our own choice",
     href: "https://www.openbible.info/geo/",
+    terms: "https://creativecommons.org/licenses/by/4.0/",
   },
   {
     name: "Natural Earth",
@@ -86,18 +90,28 @@ const SITE: Source[] = [
     what: "The small language model behind the search, by MongoDB (2025)",
     license: "Apache License 2.0",
     href: "https://huggingface.co/MongoDB/mdbr-leaf-ir",
+    terms: "https://www.apache.org/licenses/LICENSE-2.0",
   },
   {
     name: "Gentium Book Plus",
     what: "The reading typeface, by SIL. The site serves a smaller cut under another name, as the license asks",
     license: "SIL Open Font License",
     href: "https://software.sil.org/gentium/",
+    terms: "/licenses.txt",
   },
   {
     name: "Atkinson Hyperlegible Next",
     what: "The typeface of the menus, by the Braille Institute",
     license: "SIL Open Font License",
     href: "https://www.brailleinstitute.org/freefont/",
+    terms: "/licenses.txt",
+  },
+  {
+    name: "Next.js",
+    what: "The framework the site is built with, by Vercel, and React by Meta",
+    license: "MIT License",
+    href: "https://nextjs.org",
+    terms: "/licenses.txt",
   },
 ];
 
@@ -202,7 +216,17 @@ function Table({ title, rows }: { title: string; rows: Source[] }) {
                 </a>
               </td>
               <td className="max-sm:block max-sm:!border-0 max-sm:!py-0 sm:w-[37%]">{r.what}</td>
-              <td className="dim max-sm:block max-sm:!border-0 max-sm:!py-0">{r.license}</td>
+              <td className="dim max-sm:block max-sm:!border-0 max-sm:!py-0">
+                {r.license}
+                {r.terms && (
+                  <>
+                    .{" "}
+                    <a href={r.terms} className="link">
+                      License
+                    </a>
+                  </>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
