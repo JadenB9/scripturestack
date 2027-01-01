@@ -21,6 +21,12 @@ are only needed to change it. Each one says at the top which downloads it wants.
 | `public/timeline` | `timeline-picture.mjs`, one picture at a time | [Wikimedia Commons](https://commons.wikimedia.org). Public domain, CC0, CC BY and CC BY-SA. `src/lib/data/wall/pictures.json` has the title, maker, year, license and page of each one, and `/sources` lists them. **The pictures under CC BY-SA stay under it** |
 | `src/fonts`, `data/og` | download, cut down to Latin and Greek | Gentium Book Plus (served as "Stack Serif", because the license reserves the name) and Atkinson Hyperlegible Next, SIL Open Font License |
 
+`/sources` links the license of each, and `/licenses.txt` holds the texts of the
+font and code licenses. It is put together from the packages during the build.
+
+The five texts are kept as their sources have them. That goes for the single
+bracket in front of "Selah" in the ASV too: eBible.org prints it the same way.
+
 The other files in `src/lib/data` (journeys, events, prophecies, manuscripts,
 feasts) are written by hand. `quotes.test.ts` checks that every Bible quotation in
 them matches the BSB. `locations.test.ts` checks that every stop of a journey is a
@@ -48,6 +54,11 @@ id, a year, a band, a name, a text, a note on how sure the date is, and a pictur
 `wall.test.ts` says what is missing. After a new picture run
 `scripts/timeline-sheet.mjs`: it puts all of them on one sheet, `all.webp`, for the
 zoom steps that show every event at once.
+
+The chart ends with the current year by itself. The two timeline pages are made
+again once a day for that. The empires in `rivers.ts` are known up to `MAPPED_TO`
+in `src/components/wall/flow.ts` and go on unchanged from there. Whoever adds a
+later year to `rivers.ts` moves `MAPPED_TO` along.
 
 ## Changing the text of the BSB
 
