@@ -33,6 +33,8 @@ export const metadata: Metadata = {
   // No title or description here: a shared link then shows those of its own page
   openGraph: { siteName: "ScriptureStack", type: "website" },
   twitter: { card: "summary_large_image" },
+  // The name under the icon on a phone's home screen; the whole one is too long there
+  appleWebApp: { title: "Scripture" },
   // Safari would turn years and Strong's numbers into phone numbers
   formatDetection: { telephone: false, date: false, address: false, email: false },
   // The site has a dark look of its own. The Dark Reader extension would paint over its colors.
