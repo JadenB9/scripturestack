@@ -4,11 +4,12 @@ import { WALL_EVENTS, yearsIn, type WallEvent } from "@/lib/data/wall";
 import { shortYear } from "@/lib/data/wall/light";
 import { type Period, PERIODS } from "@/lib/data/wall/periods";
 import { parseReference, readHref, refLabel } from "@/lib/reference";
-import { yearLabel, yearSpan } from "@/lib/year";
+import { thisYear, yearLabel, yearSpan } from "@/lib/year";
 import { ListTools } from "./wall/ListTools";
 
 const W = 1040;
-const LAST = 6030;
+const NOW = thisYear();
+const LAST = yearsIn(NOW + 1);
 const x = (year: number) => 1 + (yearsIn(year) / LAST) * (W - 2);
 
 /** Events that tell the same as a covenant's own row */
@@ -39,7 +40,7 @@ export function Chronicle() {
         >
           <div className="mb-4 self-start md:sticky md:top-4">
             <h2 className="text-[1.55rem]">{p.name}</h2>
-            <p className="num dim">{yearSpan(p.from, Math.min(2026, p.to))}</p>
+            <p className="num dim">{yearSpan(p.from, Math.min(NOW, p.to))}</p>
           </div>
           <ol>
             {rows
@@ -198,9 +199,9 @@ function Scale() {
       <svg viewBox={`0 0 ${W} 118`} className="block w-full min-w-[760px]" fontSize="12.5">
         {PERIODS.map((p, i) => {
           const left = x(p.from);
-          const width = x(Math.min(2026, p.to)) - left;
+          const width = x(Math.min(NOW, p.to)) - left;
           return (
-            <a key={p.id} href={`#${p.id}`} className="group" aria-label={`${p.name}, ${yearSpan(p.from, Math.min(2026, p.to))}`}>
+            <a key={p.id} href={`#${p.id}`} className="group" aria-label={`${p.name}, ${yearSpan(p.from, Math.min(NOW, p.to))}`}>
               <rect
                 x={left}
                 y="40"
@@ -238,7 +239,7 @@ function Scale() {
             ["Exile", -586, "middle"],
             ["Jesus", 15, "middle"],
             ["Reformation", 1517, "middle"],
-            ["Today", 2026, "end"],
+            ["Today", NOW, "end"],
           ] as const
         ).map(([name, year, anchor]) => (
           <text key={name} x={x(year)} y="13" textAnchor={anchor} fill="var(--ink-2)">

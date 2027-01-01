@@ -3,6 +3,7 @@ import { eventAt, WALL_EVENTS, yearsIn } from "./index";
 import { LINES, type LineKind } from "./people";
 import PICTURES from "./pictures.json";
 import { POWERS, RIVERS } from "./rivers";
+import { thisYear } from "../../year";
 import type { Picture } from "./types";
 
 /** What the chart needs to draw itself. The texts come later, from /timeline/events.json. */
@@ -23,6 +24,8 @@ export type WallItem = {
 };
 export type WallLine = { id: string; name: string; from: number; to: number; year: number; end: number; kind: LineKind };
 export type WallData = {
+  /** Where the chart ends, the end of this year, in years from the left end */
+  last: number;
   items: WallItem[];
   lines: WallLine[];
   powers: { id: string; name: string; band: BandId; points: ReadonlyArray<readonly [number, number]> }[];
@@ -37,6 +40,7 @@ export function wallData(): WallData {
   // The order of scripts/timeline-sheet.mjs
   const cells = new Map(WALL_EVENTS.map((e) => e.id).sort().map((id, i) => [id, i]));
   return {
+    last: yearsIn(thisYear() + 1),
     items: WALL_EVENTS.map((e) => {
       const p = pictures[e.id];
       return {

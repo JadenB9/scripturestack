@@ -11,7 +11,6 @@ import { Names } from "./Names";
 import type { Show } from "./Wall";
 
 const TILE = 960;
-const LAST = 6030;
 
 type Props = {
   data: WallData;
@@ -74,7 +73,7 @@ export function Sheet(p: Props) {
   return (
     <div ref={root} className="wall-sheet" style={{ width, height: frame.height }}>
       {tiles.map((i) => (
-        <Tile key={i} i={i} frame={frame} rivers={p.rivers} pad={pad} ppy={ppy} width={width} />
+        <Tile key={i} i={i} frame={frame} rivers={p.rivers} pad={pad} ppy={ppy} width={width} last={p.data.last} />
       ))}
 
       {p.periods.map((e, i) => {
@@ -161,7 +160,7 @@ export function Sheet(p: Props) {
       {peek && <Peek e={p.items.get(peek.c.id)!} c={peek.c} top={topOf(peek.c, peek.side)} height={peek.c.span * frame.unit} from={hot!.left} view={p.view} room={frame.height} />}
 
       <Names ref={p.beside} regions={p.data.rivers} rivers={p.rivers} frame={frame} show={p.show} pad={pad} ppy={ppy} phone={p.phone} span={p.view / ppy} />
-      <div className="wall-end" style={{ left: pad + LAST * ppy, top: frame.y.ruler, height: frame.ruler }} />
+      <div className="wall-end" style={{ left: pad + p.data.last * ppy, top: frame.y.ruler, height: frame.ruler }} />
     </div>
   );
 }
@@ -185,6 +184,7 @@ const Tile = memo(function Tile({
   pad,
   ppy,
   width,
+  last,
 }: {
   i: number;
   frame: Frame;
@@ -192,11 +192,12 @@ const Tile = memo(function Tile({
   pad: number;
   ppy: number;
   width: number;
+  last: number;
 }) {
   const x0 = i * TILE;
   const w = Math.min(TILE, width - x0);
   const y0 = Math.max(0, (x0 - pad) / ppy);
-  const y1 = Math.min(LAST, (x0 + w - pad) / ppy);
+  const y1 = Math.min(last, (x0 + w - pad) / ppy);
   if (y1 <= y0 || w <= 0) return null;
   const shift = pad + y0 * ppy - x0;
 
@@ -210,7 +211,7 @@ const Tile = memo(function Tile({
     const year = y || 1;
     const at = yearsIn(year);
     if (at > y1 + 1) break;
-    if (at < 0 || year > 2026) continue;
+    if (at < 0 || at >= last) continue;
     const x = pad + at * ppy - x0;
     ticks.push({ year, x, k: year % big === 0 || year === 1 ? 2 : year % mid === 0 ? 1 : 0 });
   }
@@ -257,7 +258,7 @@ const Tile = memo(function Tile({
                 key={t.year}
                 className={t.k === 2 ? "wall-year wall-year-big" : "wall-year"}
                 // The last year of the chart has its number on the left.
-                {...(pad + LAST * ppy - x0 - t.x < 38 ? { x: t.x - by, textAnchor: "end" as const } : { x: t.x + by })}
+                {...(pad + last * ppy - x0 - t.x < 38 ? { x: t.x - by, textAnchor: "end" as const } : { x: t.x + by })}
                 style={tight ? { fontSize: 10 } : undefined}
                 y={ruler / 2 + 4.5}
               >
@@ -327,7 +328,7 @@ const Card = memo(function Card({ c, e, top, side, far, sheet, open, onOpen, onH
       data-far={far ? (c.span > 1 ? "large" : "small") : undefined}
       data-slim={(!far && c.span === 2 && c.width < 170) || undefined}
       data-side={side}
-      aria-label={`${e.name}, ${e.label}`}
+      aria-label={`${e.label} ${e.name}`}
       aria-haspopup="dialog"
       aria-expanded={open}
       style={{ left: c.left, top, width: c.width, height: far ? c.span * far - 2 : c.span * ROW - 5, ...(far && { zIndex: 1 + e.rank, fontSize: crowdText(far) }), ...(far && c.span === 1 && { "--lines": Math.floor((far - 3) / (crowdText(far) * 1.1)) }) } as CSSProperties}

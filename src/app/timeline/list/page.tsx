@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Chronicle } from "@/components/Chronicle";
 
+/** Built again each day, because the chart ends with this year. */
+export const revalidate = 86400;
+
 export const metadata: Metadata = {
   title: "Timeline as a list",
   description:

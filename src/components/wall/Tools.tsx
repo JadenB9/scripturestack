@@ -9,13 +9,14 @@ type Props = {
   items: WallItem[];
   jumps: ReadonlyArray<readonly [string, number]>;
   rivers: WallData["rivers"];
+  last: number;
   show: Show;
   setShow: (s: Show) => void;
   goYear: (year: number) => void;
   goEvent: (id: string) => void;
 };
 
-export function Tools({ items, jumps, rivers, show, setShow, goYear, goEvent }: Props) {
+export function Tools({ items, jumps, rivers, last, show, setShow, goYear, goEvent }: Props) {
   const [menu, setMenu] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -64,7 +65,7 @@ export function Tools({ items, jumps, rivers, show, setShow, goYear, goEvent }: 
           ))}
         </select>
       </label>
-      <Find items={items} goEvent={goEvent} goYear={goYear} />
+      <Find items={items} last={last} goEvent={goEvent} goYear={goYear} />
       <div ref={box} className="wall-show">
         <button aria-expanded={menu} onClick={() => setMenu(!menu)}>
           Show
@@ -118,18 +119,18 @@ const plain = (s: string) =>
     .replace(/[\u0300-\u036f’']/g, "");
 
 /** "500 bc", "ad 70", "1969" */
-function asYear(q: string) {
+function asYear(q: string, last: number) {
   const m = /^(ad\s*)?(\d{1,4})\s*(bc|bce|ad|ce)?$/.exec(q.trim().toLowerCase());
   if (!m || (!m[1] && !m[3] && m[2].length < 3)) return undefined;
   const y = m[3]?.startsWith("b") ? -Number(m[2]) : Number(m[2]);
-  return y >= -4004 && y <= 2026 && y !== 0 ? y : undefined;
+  return y >= -4004 && y <= last - 4004 && y !== 0 ? y : undefined;
 }
 
-function Find({ items, goEvent, goYear }: Pick<Props, "items" | "goEvent" | "goYear">) {
+function Find({ items, last, goEvent, goYear }: Pick<Props, "items" | "last" | "goEvent" | "goYear">) {
   const [q, setQ] = useState("");
   const [on, setOn] = useState(false);
   const [at, setAt] = useState(0);
-  const year = asYear(q);
+  const year = asYear(q, last);
   const found = useMemo(() => {
     const words = plain(q).split(/\s+/).filter(Boolean);
     if (!words.length || q.trim().length < 2) return [];

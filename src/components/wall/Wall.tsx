@@ -5,6 +5,7 @@ import type { BandId } from "@/lib/data/wall/types";
 import type { WallData, WallItem } from "@/lib/data/wall/light";
 import type { Period } from "@/lib/data/wall/periods";
 import type { WallTexts } from "@/lib/data/wall/texts";
+import { useJson } from "@/lib/use-json";
 import { flow, riverLabels } from "./flow";
 import { frameFor } from "./frame";
 import { crowd, gaps, lanes, place, type Placed } from "./layout";
@@ -13,7 +14,6 @@ import { LinePopup, Popup } from "./Popup";
 import { Sheet } from "./Sheet";
 import { Tools, Zoom } from "./Tools";
 
-export const LAST = 6030;
 /** On a smaller screen the chart keeps this height, and a finger moves it up and down as well. */
 const LEAST = 410;
 /** Pixels in a year at each zoom step. One more comes before them: all of the years in one window. */
@@ -53,13 +53,16 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   const [open, setOpen] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
   const [touch, setTouch] = useState(false);
-  const [texts, setTexts] = useState<WallTexts | null>(null);
+  /** The texts come once the chart is up. */
+  const [settled, setSettled] = useState(false);
+  const { data: texts, failed, retry } = useJson<WallTexts>(settled ? "/timeline/events.json" : null);
   const [left, setLeft] = useState(0);
 
   const phone = size.w < 700;
+  const { last } = data;
   // Room for the names beside the lines
   const pad = phone ? 62 : 86;
-  const all = (size.w - pad - 12) / LAST;
+  const all = (size.w - pad - 12) / last;
   const steps = useMemo(() => [all, ...ZOOMS.filter((z) => z > all * 1.8)], [all]);
   const zoom = level ? Math.max(0, steps.indexOf(level)) : 0;
   const ppy = steps[zoom];
@@ -67,13 +70,13 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   const small = phone || size.h < 440;
   const frame = useMemo(() => frameFor(tall, small, show, ppy), [tall, small, show, ppy]);
   const end = !zoom ? 12 : frame.crowd ? (phone ? 60 : 150) : phone ? 260 : 640;
-  const width = pad + LAST * ppy + end;
+  const width = pad + last * ppy + end;
   const px = useCallback((at: number) => pad + at * ppy, [pad, ppy]);
 
   const { bars } = useMemo(() => {
     const spans = data.lines.map((l) => ({ id: l.id, name: l.name, from: l.from, to: l.to, group: KIND_ORDER.indexOf(l.kind) }));
-    return lanes(spans, { ppy, base: frame.lanes, most: frame.lanes + frame.deep, size: frame.letter, right: LAST * ppy + end });
-  }, [data.lines, ppy, end, frame.lanes, frame.deep, frame.letter]);
+    return lanes(spans, { ppy, base: frame.lanes, most: frame.lanes + frame.deep, size: frame.letter, right: last * ppy + end });
+  }, [data.lines, last, ppy, end, frame.lanes, frame.deep, frame.letter]);
 
   const cards = useMemo(() => {
     const shown = data.items.filter(
@@ -104,7 +107,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   }, [cards, items, ppy, frame.crowd]);
 
   const order = useMemo(() => data.rivers.map((r) => r.band).filter((b) => show[b as keyof Show]), [data.rivers, show]);
-  const rivers = useMemo(() => flow(data.powers, order, frame.rivers, yearsIn), [data.powers, order, frame.rivers]);
+  const rivers = useMemo(() => flow(data.powers, order, frame.rivers, yearsIn, last), [data.powers, order, frame.rivers, last]);
   const names = useMemo(() => riverLabels(rivers, ppy, ppy < 3 ? 420 : 760, ppy < 1 ? 8 : 10), [rivers, ppy]);
 
   /* Moving about */
@@ -370,7 +373,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
   const ready = useRef(false);
   useEffect(() => {
     const read = () => {
-      const h = decodeURIComponent(location.hash.slice(1));
+      const h = location.hash.slice(1);
       const id = h.startsWith("e=") ? h.slice(2) : h.startsWith("covenant-") ? COVENANT[h.slice(9)] : h;
       if (id && items.has(id)) {
         setOpen(id);
@@ -397,12 +400,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     } catch {}
     setHint(!known);
     setTouch(window.matchMedia("(pointer: coarse)").matches);
-    const get = () =>
-      fetch("/timeline/events.json")
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-        .then(setTexts)
-        .catch(() => setTexts(null));
-    const t = setTimeout(get, 500);
+    const t = setTimeout(() => setSettled(true), 500);
     return () => clearTimeout(t);
   }, []);
 
@@ -436,6 +434,17 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
     e.preventDefault();
   };
 
+  const waiting = failed ? (
+    <>
+      The text didn’t load.{" "}
+      <button className="link" onClick={retry}>
+        Try again
+      </button>
+    </>
+  ) : (
+    "Loading the text."
+  );
+
   const from = Math.max(0, left - Math.max(700, Math.min(1100, size.w)));
   const to = left + size.w + Math.max(1000, Math.min(1300, size.w * 1.2));
 
@@ -447,7 +456,8 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         rivers={data.rivers}
         show={show}
         setShow={setShow}
-        goYear={(y) => (y >= 2026 && zoom ? travel(1e9) : showYear(yearsIn(y)))}
+        last={last}
+        goYear={(y) => (yearsIn(y) >= last - 1 && zoom ? travel(1e9) : showYear(yearsIn(y)))}
         goEvent={(id) => {
           show1(id);
           bringIn(cardOf.get(id), id);
@@ -512,6 +522,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
           data={data}
           items={items}
           texts={texts}
+          waiting={waiting}
           close={close}
           step={step}
           go={(id) => {
@@ -521,7 +532,7 @@ export function Wall({ data, periods, jumps }: { data: WallData; periods: Period
         />
       )}
       {open && data.lines.some((l) => l.id === open) && (
-        <LinePopup id={open} data={data} texts={texts} close={close} go={show1} />
+        <LinePopup id={open} data={data} texts={texts} waiting={waiting} close={close} go={show1} />
       )}
     </div>
   );

@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useEffect, useMemo, useRef } from "react";
 import type { WallData, WallItem } from "@/lib/data/wall/light";
 import type { Certainty } from "@/lib/data/wall/types";
 import type { WallTexts } from "@/lib/data/wall/texts";
+import { MAPPED_TO } from "./flow";
 
 const SURE: Record<Certainty, string> = {
   day: "The day is known.",
@@ -55,13 +56,15 @@ type Props = {
   id: string;
   data: WallData;
   items: Map<string, WallItem>;
-  texts: WallTexts | null;
+  texts: WallTexts | undefined;
+  /** In place of a text that isn't there yet */
+  waiting: ReactNode;
   close: () => void;
   step: (by: number) => void;
   go: (id: string) => void;
 };
 
-export function Popup({ id, data, items, texts, close, step, go }: Props) {
+export function Popup({ id, data, items, texts, waiting, close, step, go }: Props) {
   const e = items.get(id)!;
   const t = texts?.events[id];
   const body = useRef<HTMLDivElement>(null);
@@ -93,6 +96,8 @@ export function Popup({ id, data, items, texts, close, step, go }: Props) {
         .map((p) => {
           const pts = p.points.map(([y, a]) => [yearsIn(y), a] as const);
           const k = pts.findIndex((q) => q[0] >= e.at);
+          const end = p.points[pts.length - 1];
+          if (k < 0 && end[0] === MAPPED_TO) return { p, area: end[1] };
           if (k < 1) return null;
           const [a, b] = [pts[k - 1], pts[k]];
           return { p, area: a[1] + ((b[1] - a[1]) * (e.at - a[0])) / (b[0] - a[0] || 1) };
@@ -141,7 +146,7 @@ export function Popup({ id, data, items, texts, close, step, go }: Props) {
             <p className="wall-pop-when">
               <b>{t?.when ?? e.label}</b> {t && SURE[t.sure]}
             </p>
-            {t ? <p>{t.text}</p> : <p>Loading the text.</p>}
+            <p>{t?.text ?? waiting}</p>
             {!!t?.refs.length && (
               <p className="wall-pop-refs">
                 {t.refs.map((r) => (
@@ -201,7 +206,7 @@ export function Popup({ id, data, items, texts, close, step, go }: Props) {
 const yearText = (y: number) => (y < 0 ? `${-y} BC` : y < 1000 ? `AD ${y}` : String(y));
 
 /** A life, a reign, or the years a book was written in. */
-export function LinePopup({ id, data, texts, close, go }: Pick<Props, "id" | "data" | "texts" | "close"> & { go: (id: string) => void }) {
+export function LinePopup({ id, data, texts, waiting, close, go }: Pick<Props, "id" | "data" | "texts" | "waiting" | "close"> & { go: (id: string) => void }) {
   const l = data.lines.find((x) => x.id === id)!;
   const t = texts?.lines[id];
   const box = useDialog(id, close);
@@ -226,7 +231,7 @@ export function LinePopup({ id, data, texts, close, go }: Pick<Props, "id" | "da
             {yearText(l.year)}
             {l.year === l.end ? "" : ` to ${yearText(l.end)}`}
           </p>
-          <p>{t?.text ?? "Loading the text."}</p>
+          <p>{t?.text ?? waiting}</p>
           {!!t?.refs.length && (
             <p className="wall-pop-refs">
               {t.refs.map((r) => (

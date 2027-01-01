@@ -18,6 +18,9 @@ const SHORT: Record<string, string> = {
   "New Testament": "NT",
 };
 
+/** A year to come: the last period and the button for today go to the end of the chart. */
+const ON = 9999;
+
 /** The ribbon along the top. The Bible's own periods come from timeline.ts. */
 export const PERIODS: Period[] = [
   { id: "primeval", name: "Creation to the patriarchs", short: "Creation", from: -4004, to: EPOCHS[0].startYear },
@@ -26,7 +29,7 @@ export const PERIODS: Period[] = [
   { id: "middle-ages", name: "Middle Ages", from: 476, to: 1500 },
   { id: "reformation", name: "Reformation", short: "Reform", from: 1500, to: 1650 },
   { id: "revivals", name: "Revivals and revolutions", short: "Revivals", from: 1650, to: 1900 },
-  { id: "modern", name: "Modern times", short: "Modern", from: 1900, to: 2027 },
+  { id: "modern", name: "Modern times", short: "Modern", from: 1900, to: ON },
 ];
 
 /** The places the buttons go to. */
@@ -43,5 +46,5 @@ export const JUMPS: ReadonlyArray<readonly [name: string, year: number]> = [
   ["Middle Ages", 476],
   ["Reformation", 1500],
   ["1800s", 1800],
-  ["Today", 2026],
+  ["Today", ON],
 ];

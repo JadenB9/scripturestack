@@ -4,7 +4,6 @@ import { type ReactNode, type Ref, useEffect, useImperativeHandle, useMemo, useR
 import type { WallData } from "@/lib/data/wall/light";
 import type { Period } from "@/lib/data/wall/periods";
 
-const LAST = 6030;
 const yearsIn = (year: number) => (year < 0 ? year : year - 1) + 4004;
 const text = (at: number) => {
   const y = Math.floor(at) - 4004;
@@ -39,16 +38,17 @@ export function Overview({ ref, data, pad, ppy, width, view, go, step, children 
   const win = useRef<HTMLDivElement>(null);
   const says = useRef<HTMLOutputElement>(null);
   const at = useRef(0);
+  const { last } = data;
 
   const move = (left: number) => {
     at.current = left;
     const a = Math.max(0, (left - pad) / ppy);
-    const b = Math.min(LAST, Math.max(0, (left + view - pad) / ppy));
+    const b = Math.min(last, Math.max(0, (left + view - pad) / ppy));
     if (win.current) {
-      win.current.style.left = `${(a / LAST) * 100}%`;
-      win.current.style.width = `${(Math.max(0, b - a) / LAST) * 100}%`;
+      win.current.style.left = `${(a / last) * 100}%`;
+      win.current.style.width = `${(Math.max(0, b - a) / last) * 100}%`;
     }
-    const span = `${text(a)} to ${text(Math.min(LAST - 0.01, b))}`;
+    const span = `${text(a)} to ${text(Math.min(last - 0.01, b))}`;
     if (says.current) says.current.textContent = span;
     box.current?.setAttribute("aria-valuenow", String(Math.round(a)));
     box.current?.setAttribute("aria-valuetext", span);
@@ -60,14 +60,14 @@ export function Overview({ ref, data, pad, ppy, width, view, go, step, children 
     const line = (up: boolean) =>
       data.items
         .filter((e) => (e.band === "bible" || e.band === "church") === up)
-        .map((e) => `M${((e.at / LAST) * 1000).toFixed(1)} ${up ? 15 : 17}v${(up ? -1 : 1) * (3 + e.rank * 3)}`)
+        .map((e) => `M${((e.at / last) * 1000).toFixed(1)} ${up ? 15 : 17}v${(up ? -1 : 1) * (3 + e.rank * 3)}`)
         .join("");
     return [line(true), line(false)];
-  }, [data.items]);
+  }, [data.items, last]);
 
   const toX = (clientX: number) => {
     const r = box.current!.getBoundingClientRect();
-    return pad + ((clientX - r.left) / r.width) * LAST * ppy - view / 2;
+    return pad + ((clientX - r.left) / r.width) * last * ppy - view / 2;
   };
   const drag = useRef(false);
   return (
@@ -80,7 +80,7 @@ export function Overview({ ref, data, pad, ppy, width, view, go, step, children 
         tabIndex={0}
         aria-label="Place in time"
         aria-valuemin={0}
-        aria-valuemax={LAST}
+        aria-valuemax={last}
         aria-valuenow={0}
         onPointerDown={(e) => {
           if (e.button) return;
@@ -108,7 +108,7 @@ export function Overview({ ref, data, pad, ppy, width, view, go, step, children 
           <path className="mid" d="M0 16h1000" />
         </svg>
         {MARKS.map(([name, y]) => (
-          <span key={y} style={{ left: `${(yearsIn(y) / LAST) * 100}%` }}>
+          <span key={y} style={{ left: `${(yearsIn(y) / last) * 100}%` }}>
             {name}
           </span>
         ))}

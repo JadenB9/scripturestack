@@ -4,7 +4,10 @@ import type { BandId } from "@/lib/data/wall/types";
 export type PowerShape = { id: string; name: string; band: BandId; points: ReadonlyArray<readonly [number, number]> };
 
 const STEP = 5;
-const SPAN = 6035;
+/** Further than the chart goes for a hundred years */
+const SPAN = 6130;
+/** The last year in rivers.ts. What is there then goes on to the end of the chart. */
+export const MAPPED_TO = 2026;
 const N = Math.ceil(SPAN / STEP) + 1;
 /** Least width of a river, so that a land without a mapped state is still there */
 const THREAD = 2;
@@ -29,23 +32,23 @@ function blur(a: Float32Array, reach: number) {
   return out;
 }
 
-export function flow(powers: PowerShape[], order: BandId[], height: number, yearsIn: (y: number) => number): Flow {
+export function flow(powers: PowerShape[], order: BandId[], height: number, yearsIn: (y: number) => number, last: number): Flow {
   const raw = powers
     .filter((p) => order.includes(p.band))
     .map((p) => {
       const pts = p.points.map(([y, a]) => [yearsIn(y), Math.sqrt(a)] as const);
       const w = new Float32Array(N);
+      const today = p.points[pts.length - 1][0] === MAPPED_TO;
       for (let i = 0; i < N; i++) {
         const t = i * STEP;
         const k = pts.findIndex((q) => q[0] >= t);
-        // What is there today goes on to the edge of the chart.
-        if (k < 0 && p.points[pts.length - 1][0] === 2026) w[i] = pts[pts.length - 1][1];
+        if (k < 0 && today) w[i] = pts[pts.length - 1][1];
         if (k > 0) {
           const [a, b] = [pts[k - 1], pts[k]];
           w[i] = a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0] || 1);
         } else if (k === 0 && pts[0][0] === t) w[i] = pts[0][1];
       }
-      return { p, from: pts[0][0], to: pts[pts.length - 1][0], w: blur(blur(w, 2), 1) };
+      return { p, from: pts[0][0], to: today ? last : pts[pts.length - 1][0], w: blur(blur(w, 2), 1) };
     });
   // Everything together takes about half of the height at first and nearly all of it later.
   const sum = new Float32Array(N);

@@ -5,7 +5,7 @@ import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { crowd, gaps, lanes, place } from "../../../components/wall/layout";
-import { flow } from "../../../components/wall/flow";
+import { flow, MAPPED_TO, valueAt } from "../../../components/wall/flow";
 import { loadVerses } from "../../bible";
 import { parseReference } from "../../reference";
 import { BOOKS } from "../books";
@@ -218,8 +218,20 @@ test("two reigns in one lane never overlap, nor do their names", () => {
 });
 
 test("the rivers fit their bed at all times", () => {
-  const f = flow(POWERS, RIVERS.map((r) => r.band), 100, yearsIn);
+  const f = flow(POWERS, RIVERS.map((r) => r.band), 100, yearsIn, wallData().last);
   for (const s of f.streams) {
     for (let i = 0; i < s.top.length; i++) assert.ok(s.top[i] >= -0.01 && s.bottom[i] <= 100.01 && s.bottom[i] >= s.top[i] - 0.01, s.id);
   }
+});
+
+test("a new year makes the chart longer, and what is there today goes on into it", (t) => {
+  const order = RIVERS.map((r) => r.band);
+  t.mock.timers.enable({ apis: ["Date"], now: new Date(2031, 5, 1) });
+  const { last } = wallData();
+  assert.equal(last, yearsIn(2032));
+  const f = flow(POWERS, order, 100, yearsIn, last);
+  const going = f.streams.filter((s) => s.to === last);
+  for (const band of order) assert.ok(going.some((s) => s.band === band), `nothing left in ${band}`);
+  for (const s of going) assert.ok(valueAt(s.bottom, last) > valueAt(s.top, last), s.id);
+  assert.equal(Math.max(...POWERS.map((p) => p.points[p.points.length - 1][0])), MAPPED_TO);
 });
