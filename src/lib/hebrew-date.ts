@@ -29,7 +29,8 @@ export function hebrewDate(date: Date) {
   const part = Object.fromEntries(FORMAT.formatToParts(date).map((p) => [p.type, p.value]));
   const month = MONTHS[part.month];
   // Browsers write Tamuz and Heshvan; the wheel has Tammuz and Marcheshvan.
-  const monthName = part.month.startsWith("Adar") ? part.month : HEBREW_MONTHS[month - 1].name.split(" (")[0];
+  const onWheel = part.month.startsWith("Adar") ? undefined : HEBREW_MONTHS[month - 1]?.name.split(" (")[0];
+  const monthName = onWheel ?? part.month;
   return { day: Number(part.day), month, monthName, year: Number(part.year) };
 }
 

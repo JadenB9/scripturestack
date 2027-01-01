@@ -55,4 +55,3 @@ export const WALL_EVENTS: WallEvent[] = [
   ...MIDDLE_EVENTS,
   ...MODERN_EVENTS,
 ].sort((a, b) => eventAt(a) - eventAt(b));
-
