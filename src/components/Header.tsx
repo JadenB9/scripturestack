@@ -49,9 +49,7 @@ export function Header() {
           className="ml-auto flex h-(--tap) items-center gap-2 border border-[var(--rule-2)] px-3 text-[var(--ink-2)] hover:border-[var(--ink)] max-lg:w-(--tap) max-lg:shrink-0 max-lg:justify-center max-lg:px-0"
         >
           <Glass />
-          <span className="max-lg:sr-only">
-            Find a passage<span className="sr-only">, or search</span>
-          </span>
+          <span className="max-lg:sr-only">Find a passage</span>
           <kbd className="small faint font-[inherit] max-lg:hidden" aria-hidden="true">
             Ctrl K
           </kbd>
