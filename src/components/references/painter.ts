@@ -10,7 +10,7 @@ import { drawArcs, type Look } from "./draw";
 export class Painter {
   private worker: Worker | null = null;
   private waiting = new Map<string, { piece: Piece; done: (p: ImageBitmap | null) => void }>();
-  private busy: { id: number; done: (p: ImageBitmap | null) => void } | null = null;
+  private busy: { piece: Piece; done: (p: ImageBitmap | null) => void } | null = null;
   private next = 0;
 
   constructor(
@@ -25,7 +25,7 @@ export class Painter {
         // It could not start: go on without it.
         this.worker?.terminate();
         this.worker = null;
-        this.finish(null);
+        if (this.busy) this.drawHere(this.busy.piece);
       };
       this.worker.postMessage({ file });
     } catch {
@@ -68,7 +68,7 @@ export class Painter {
     if (!first) return;
     const [place, { piece, done }] = first;
     this.waiting.delete(place);
-    this.busy = { id: piece.id, done };
+    this.busy = { piece, done };
     if (this.worker) this.worker.postMessage(piece);
     else setTimeout(() => this.drawHere(piece));
   }
