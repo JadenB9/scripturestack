@@ -120,13 +120,13 @@ export function Reader({ meta, chapter, text, variants, prev, next }: Props) {
     return () => window.removeEventListener("hashchange", arrive);
   }, [book, chapter, goToVerse]);
 
-  // A chapter in another translation arrives later than the link did.
+  // The saved text size and layout, or a chapter in another translation, move the verse after the link went there.
   useEffect(() => {
-    if (other.data) {
+    if (ready || other.data) {
       const at = fromHash();
       if (at) goToVerse(at.from);
     }
-  }, [other.data, goToVerse]);
+  }, [ready, other.data, goToVerse]);
 
   const pick = useCallback((r: Range | null) => {
     setRange(r);
