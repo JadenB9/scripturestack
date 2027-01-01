@@ -797,11 +797,11 @@ export const BOOKS: BookMeta[] = [
 export const BOOKS_BY_NAME = new Map(BOOKS.map((b) => [b.name, b]));
 
 export function getBook(name: string): BookMeta | undefined {
-  return BOOKS_BY_NAME.get(decodeURIComponent(name));
+  return BOOKS_BY_NAME.get(name);
 }
 
 export function getBookIndex(name: string): number {
-  return BOOKS.findIndex((b) => b.name === decodeURIComponent(name));
+  return BOOKS.findIndex((b) => b.name === name);
 }
 
 /** One color per kind of book. The values are in globals.css. */
