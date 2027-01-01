@@ -48,39 +48,47 @@ const closest = (x: number, y: number) => {
 };
 const within = (v: number, low: number, high: number) => Math.min(Math.max(v, low), Math.max(low, high));
 
-let baseLoad: Promise<Base> | null = null;
-const loadBase = () =>
-  (baseLoad ??= import("@/lib/map/base.json").then(({ default: d }) => ({
+/** Loads something once, or again when it failed. */
+function once<T>(load: () => Promise<T>) {
+  let kept: Promise<T> | null = null;
+  return () =>
+    (kept ??= load().catch((e) => {
+      kept = null;
+      throw e;
+    }));
+}
+
+const loadBase = once<Base>(() =>
+  import("@/lib/map/base.json").then(({ default: d }) => ({
     land: new Path2D(d.land),
     lakes: new Path2D(d.lakes),
     rivers: new Path2D(d.rivers),
     streams: new Path2D(d.streams),
     borders: new Path2D(d.borders),
     cities: d.cities as Base["cities"],
-  })));
+  })),
+);
 
 /** The hills are a grey picture where 128 is flat; darker becomes shade and lighter becomes light. */
-let reliefLoad: Promise<HTMLCanvasElement> | null = null;
-const loadRelief = () =>
-  (reliefLoad ??= (async () => {
-    const image = new Image();
-    image.src = relief.src;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = image.naturalWidth;
-    canvas.height = image.naturalHeight;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
-    ctx.drawImage(image, 0, 0);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const p = pixels.data;
-    for (let i = 0; i < p.length; i += 4) {
-      const v = p[i] - 128;
-      p[i] = p[i + 1] = p[i + 2] = v < 0 ? 0 : 255;
-      p[i + 3] = Math.min(255, Math.abs(v) * 2);
-    }
-    ctx.putImageData(pixels, 0, 0);
-    return canvas;
-  })());
+const loadRelief = once(async () => {
+  const image = new Image();
+  image.src = relief.src;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const p = pixels.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const v = p[i] - 128;
+    p[i] = p[i + 1] = p[i + 2] = v < 0 ? 0 : 255;
+    p[i + 3] = Math.min(255, Math.abs(v) * 2);
+  }
+  ctx.putImageData(pixels, 0, 0);
+  return canvas;
+});
 
 export function BibleMap(props: Props) {
   const { places, selected, onSelect, route, focus, ping, tip, layers, label, ref } = props;
@@ -102,6 +110,7 @@ export function BibleMap(props: Props) {
   const painted = useRef<Painted>({ marks: [], names: [] });
   const hovered = useRef<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const { theme } = useTheme();
 
   const clamp = useCallback((v: View): View => {
@@ -294,18 +303,6 @@ export function BibleMap(props: Props) {
       move(moved.current ? view.current : a.reach(a.fit(a.focus), a.ping));
     });
     watch.observe(el);
-    Promise.all([loadBase(), document.fonts.ready]).then(([b]) => {
-      base.current = b;
-      setReady(true);
-      latest.current();
-      loadRelief().then(
-        (r) => {
-          hills.current = r;
-          latest.current();
-        },
-        () => {}, // The map is fine without its hills.
-      );
-    });
     return () => {
       watch.disconnect();
       cancelAnimationFrame(frame.current);
@@ -313,6 +310,25 @@ export function BibleMap(props: Props) {
       frame.current = 0;
     };
   }, [move]);
+
+  useEffect(() => {
+    if (ready || failed) return;
+    Promise.all([loadBase(), document.fonts.ready]).then(
+      ([b]) => {
+        base.current = b;
+        setReady(true);
+        latest.current();
+        loadRelief().then(
+          (r) => {
+            hills.current = r;
+            latest.current();
+          },
+          () => {}, // The map is fine without its hills.
+        );
+      },
+      () => setFailed(true),
+    );
+  }, [ready, failed]);
 
   const zoomAt = useCallback(
     (factor: number, px = size.current.w / 2, py = size.current.h / 2, smooth = false) => {
@@ -489,7 +505,20 @@ export function BibleMap(props: Props) {
       }}
     >
       <canvas ref={canvas} aria-hidden="true" />
-      {!ready && <p className="dim absolute inset-0 grid place-items-center">Loading the map</p>}
+      {!ready && (
+        <p className="dim absolute inset-0 grid place-items-center">
+          {failed ? (
+            <span>
+              The map didn’t load.{" "}
+              <button className="link" onClick={() => setFailed(false)}>
+                Try again
+              </button>
+            </span>
+          ) : (
+            "Loading the map"
+          )}
+        </p>
+      )}
       {ready && ping && (
         <>
           <span

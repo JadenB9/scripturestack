@@ -3,7 +3,7 @@
  * (search and the authorship ranking).
  *
  * Fixed window per key. On Vercel each function instance keeps its own map,
- * so the limit is per instance rather than global — that's fine here, the
+ * so the limit is per instance rather than global. That is fine here: the
  * point is to stop one client hammering a route in a loop, not to meter
  * usage precisely.
  */
@@ -18,7 +18,7 @@ const MAX_KEYS = 5000;
 export type RateLimitResult = {
   ok: boolean;
   remaining: number;
-  /** seconds until the window resets — goes in Retry-After */
+  /** seconds until the window resets, goes in Retry-After */
   retryAfter: number;
 };
 
@@ -42,7 +42,7 @@ function sweep(now: number) {
   for (const [k, w] of buckets) {
     if (w.resetAt <= now) buckets.delete(k);
   }
-  // Still full of live windows — drop the oldest half rather than refuse.
+  // Still full of live windows, so drop the oldest half rather than refuse.
   if (buckets.size >= MAX_KEYS) {
     let n = 0;
     for (const k of buckets.keys()) {
@@ -62,7 +62,7 @@ export function clientKey(req: Request): string {
 /** The 429 body + headers every limited route sends. */
 export function tooManyRequests(r: RateLimitResult): Response {
   return Response.json(
-    { error: "too many requests — slow down a little" },
+    { error: "too many requests, slow down a little" },
     {
       status: 429,
       headers: { "Retry-After": String(r.retryAfter), "Cache-Control": "no-store" },

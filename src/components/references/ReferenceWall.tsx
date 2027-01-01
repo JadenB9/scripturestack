@@ -442,7 +442,8 @@ function About() {
           <a href="https://www.openbible.info/labs/cross-references/" className="link">
             OpenBible.info
           </a>{" "}
-          (CC BY), as of December 28, 2026. The{" "}
+          (CC BY), as of{" "}
+          {new Date(about.date).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" })}. The{" "}
           <Link href="/sources#pictures" className="link">
             pictures
           </Link>{" "}
