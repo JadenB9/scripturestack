@@ -8,23 +8,53 @@ import {
   type AnnotationType,
   createAnnotation,
   getAllTags,
+  NOT_SAVED,
   updateAnnotation,
 } from "@/lib/annotations";
 
 const SUGGESTED_TAGS = ["sermon prep", "memorize", "question", "key verse", "cross-ref", "prayer"];
 
+type Place = { book: string; chapter: number; verse: number };
+type Draft = { text: string; tags: string };
+
+/**
+ * What someone has typed and not saved yet, until the tab is closed. Picking
+ * another verse or looking at another tab of the panel closes the editor.
+ */
+const draftKey = (at: Place, editing?: Annotation) =>
+  `ss-draft ${editing?.id ?? `${at.book} ${at.chapter}:${at.verse}`}`;
+
+export function readDraft(at: Place, editing?: Annotation): Draft | null {
+  try {
+    return JSON.parse(sessionStorage.getItem(draftKey(at, editing)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function keepDraft(at: Place, editing: Annotation | undefined, draft: Draft | null) {
+  try {
+    if (draft) sessionStorage.setItem(draftKey(at, editing), JSON.stringify(draft));
+    else sessionStorage.removeItem(draftKey(at, editing));
+  } catch {
+    // Without storage the text lives as long as the editor.
+  }
+}
+
 type Props = {
-  at: { book: string; chapter: number; verse: number };
+  at: Place;
   /** Set to change a note that exists */
   editing?: Annotation;
   onDone: () => void;
 };
 
 export function NoteEditor({ at, editing, onDone }: Props) {
-  const [text, setText] = useState(editing?.text ?? "");
+  const [draft] = useState(() => readDraft(at, editing));
+  const [text, setText] = useState(draft?.text ?? editing?.text ?? "");
   const [type, setType] = useState<AnnotationType>(editing?.type ?? "note");
   const [color, setColor] = useState(editing?.color ?? "yellow");
-  const [tags, setTags] = useState((editing?.tags ?? []).join(", "));
+  const [tags, setTags] = useState(draft?.tags ?? (editing?.tags ?? []).join(", "));
+  const [failed, setFailed] = useState(false);
   const [knownTags] = useState(() => [...new Set([...SUGGESTED_TAGS, ...getAllTags()])]);
   const id = useId();
 
@@ -44,9 +74,23 @@ export function NoteEditor({ at, editing, onDone }: Props) {
         ),
       ],
     };
-    if (editing) updateAnnotation(editing.id, fields);
-    else createAnnotation({ ...at, ...fields });
+    if (!(editing ? updateAnnotation(editing, fields) : createAnnotation({ ...at, ...fields }))) {
+      setFailed(true);
+      return;
+    }
+    leave();
+  };
+
+  /** Saved or canceled, so nothing is left to come back to. */
+  const leave = () => {
+    keepDraft(at, editing, null);
     onDone();
+  };
+
+  const change = (next: Draft) => {
+    setText(next.text);
+    setTags(next.tags);
+    keepDraft(at, editing, next.text.trim() || editing ? next : null);
   };
 
   const addTag = (tag: string) => {
@@ -54,7 +98,7 @@ export function NoteEditor({ at, editing, onDone }: Props) {
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
-    if (!list.includes(tag)) setTags([...list, tag].join(", "));
+    if (!list.includes(tag)) change({ text, tags: [...list, tag].join(", ") });
   };
 
   return (
@@ -79,7 +123,7 @@ export function NoteEditor({ at, editing, onDone }: Props) {
         autoFocus
         rows={4}
         value={text}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => change({ text: e.target.value, tags })}
         aria-label="Note"
         placeholder="Write a note"
         className="w-full resize-y"
@@ -105,7 +149,7 @@ export function NoteEditor({ at, editing, onDone }: Props) {
           id={id}
           type="text"
           value={tags}
-          onChange={(e) => setTags(e.target.value)}
+          onChange={(e) => change({ text, tags: e.target.value })}
           autoComplete="off"
           autoCapitalize="none"
           enterKeyHint="done"
@@ -123,10 +167,13 @@ export function NoteEditor({ at, editing, onDone }: Props) {
         <button type="submit" className="btn btn-main" disabled={!text.trim() && !editing}>
           Save note
         </button>
-        <button type="button" onClick={onDone} className="btn">
+        <button type="button" onClick={leave} className="btn">
           Cancel
         </button>
       </div>
+      <p role="alert" className="empty:hidden">
+        {failed && `${NOT_SAVED} Copy your note before you leave this page.`}
+      </p>
     </form>
   );
 }
@@ -141,7 +188,7 @@ export function Swatches({
   onPick: (c: Annotation["color"]) => void;
 }) {
   return (
-    <div role="group" aria-label="Colour" className="flex">
+    <div role="group" aria-label="Color" className="flex">
       {ANN_COLORS.map((c) => (
         <button
           type="button"

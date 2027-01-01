@@ -4,13 +4,14 @@
  * A highlight is an annotation without text.
  */
 
+import { BOOKS } from "./data/books";
+
 export type AnnotationType = "observation" | "interpretation" | "application" | "question" | "cross-ref" | "note";
 
 export type AnnotationColor = "yellow" | "blue" | "green" | "purple" | "red";
 
 export type Annotation = {
   id: string;
-  deviceId: string;
   book: string;
   chapter: number;
   verse: number;
@@ -22,8 +23,12 @@ export type Annotation = {
   updatedAt: number;
 };
 
-const DEVICE_ID_KEY = "ss-device-id";
 const STORE_KEY = "ss-annotations-v1";
+/** What was in the store when part of it couldn't be read, so that saving never destroys it. */
+const ASIDE_KEY = "ss-annotations-unreadable";
+/** A random number that older versions gave each browser. Nothing used it. */
+const OLD_DEVICE_KEY = "ss-device-id";
+const LAST_DATE = 8.64e15;
 
 export const ANN_TYPES: { value: AnnotationType; label: string }[] = [
   { value: "observation", label: "Observation" },
@@ -43,33 +48,72 @@ function uuid(): string {
   return Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-export function getDeviceId(): string {
-  if (typeof window === "undefined") return "server";
-  let id = localStorage.getItem(DEVICE_ID_KEY);
-  if (!id) {
-    id = uuid();
-    localStorage.setItem(DEVICE_ID_KEY, id);
+/**
+ * One note out of the store or an imported file, or null when there is no
+ * telling which verse it belongs to. Small faults are put right, because one
+ * bad date or a missing list of tags would otherwise break every page with notes.
+ */
+function clean(item: unknown): Annotation | null {
+  if (!item || typeof item !== "object") return null;
+  const a = item as Record<string, unknown>;
+  const count = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n > 0;
+  if (typeof a.id !== "string" || typeof a.book !== "string" || typeof a.text !== "string") return null;
+  const book = BOOKS.find((b) => b.name === a.book);
+  if (!book || !count(a.chapter) || a.chapter > book.chapters || !count(a.verse) || a.verse > 176) return null;
+  const date = (n: unknown) => (typeof n === "number" && n > 0 && n < LAST_DATE ? n : 0);
+  return {
+    id: a.id,
+    book: a.book,
+    chapter: a.chapter,
+    verse: a.verse,
+    type: ANN_TYPES.find((t) => t.value === a.type)?.value ?? "note",
+    color: ANN_COLORS.find((c) => c === a.color) ?? "yellow",
+    text: a.text,
+    tags: Array.isArray(a.tags) ? a.tags.filter((t) => typeof t === "string") : [],
+    createdAt: date(a.createdAt) || date(a.updatedAt),
+    updatedAt: date(a.updatedAt) || date(a.createdAt),
+  };
+}
+
+/** The notes in a stored text, and whether all of it could be read. */
+function parse(raw: string | null): { list: Annotation[]; whole: boolean } {
+  if (!raw) return { list: [], whole: true };
+  try {
+    const found: unknown = JSON.parse(raw);
+    if (!Array.isArray(found)) return { list: [], whole: false };
+    const list = found.map(clean).filter((a) => a !== null);
+    return { list, whole: list.length === found.length };
+  } catch {
+    return { list: [], whole: false };
   }
-  return id;
 }
 
 function readAll(): Annotation[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw) as Annotation[];
-    return Array.isArray(list) ? list : [];
+    return parse(localStorage.getItem(STORE_KEY)).list;
   } catch {
-    return [];
+    return []; // The browser keeps the store from us.
   }
 }
 
-function writeAll(list: Annotation[]) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(STORE_KEY, JSON.stringify(list));
+/** False when the browser has no room or doesn't let the site keep anything. */
+function writeAll(list: Annotation[]): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const before = localStorage.getItem(STORE_KEY);
+    if (before && !parse(before).whole) localStorage.setItem(ASIDE_KEY, before);
+    localStorage.setItem(STORE_KEY, JSON.stringify(list));
+    localStorage.removeItem(OLD_DEVICE_KEY);
+  } catch {
+    return false;
+  }
   window.dispatchEvent(new CustomEvent("ss-annotations-updated"));
+  return true;
 }
+
+/** What to say when one of the functions below returns false. */
+export const NOT_SAVED = "This browser didn’t save that. Its storage for this site is full or turned off.";
 
 export function listAnnotations(): Annotation[] {
   return readAll().sort((a, b) => b.updatedAt - a.updatedAt);
@@ -85,37 +129,23 @@ export function listForVerse(book: string, chapter: number, verse: number): Anno
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-export function createAnnotation(input: Omit<Annotation, "id" | "deviceId" | "createdAt" | "updatedAt">): Annotation {
+export function createAnnotation(input: Omit<Annotation, "id" | "createdAt" | "updatedAt">): boolean {
   const now = Date.now();
-  const ann: Annotation = {
-    ...input,
-    id: uuid(),
-    deviceId: getDeviceId(),
-    createdAt: now,
-    updatedAt: now,
-  };
-  const list = readAll();
-  list.push(ann);
-  writeAll(list);
-  return ann;
+  return writeAll([...readAll(), { ...input, id: uuid(), createdAt: now, updatedAt: now }]);
 }
 
-export function updateAnnotation(id: string, patch: Partial<Annotation>): Annotation | null {
+/** A note that another tab deleted in the meantime is put back. */
+export function updateAnnotation(note: Annotation, patch: Partial<Annotation>): boolean {
   const list = readAll();
-  const idx = list.findIndex((a) => a.id === id);
-  if (idx === -1) return null;
-  const merged = { ...list[idx], ...patch, id: list[idx].id, updatedAt: Date.now() };
-  list[idx] = merged;
-  writeAll(list);
-  return merged;
+  const at = list.findIndex((a) => a.id === note.id);
+  const next = { ...(list[at] ?? note), ...patch, id: note.id, updatedAt: Date.now() };
+  if (at === -1) list.push(next);
+  else list[at] = next;
+  return writeAll(list);
 }
 
 export function deleteAnnotation(id: string): boolean {
-  const list = readAll();
-  const next = list.filter((a) => a.id !== id);
-  if (next.length === list.length) return false;
-  writeAll(next);
-  return true;
+  return writeAll(readAll().filter((a) => a.id !== id));
 }
 
 export function getAllTags(): string[] {
@@ -160,17 +190,13 @@ export function exportAsJSON(): string {
 }
 
 /**
- * Restore annotations from an exportAsJSON() file. Entries are checked field
- * by field (anything could be in a file) and merged by
- * id, keeping whichever copy was updated last.
+ * Restore annotations from an exportAsJSON() file. Every entry is checked
+ * (anything could be in a file) and merged by id, keeping whichever copy was
+ * updated last. Throws when the file isn't a list of notes.
  */
-export function importFromJSON(raw: string): { added: number; updated: number; skipped: number } {
+export function importFromJSON(raw: string): { added: number; updated: number; skipped: number; saved: boolean } {
   const parsed: unknown = JSON.parse(raw);
   if (!Array.isArray(parsed)) throw new Error("Expected a list of annotations");
-
-  const types = new Set<string>(ANN_TYPES.map((t) => t.value));
-  const colors = new Set<string>(ANN_COLORS);
-  const isPosInt = (n: unknown) => typeof n === "number" && Number.isInteger(n) && n > 0;
 
   const list = readAll();
   const byId = new Map(list.map((a, i) => [a.id, i]));
@@ -178,43 +204,14 @@ export function importFromJSON(raw: string): { added: number; updated: number; s
   let updated = 0;
   let skipped = 0;
 
-  for (const item of parsed as Array<Record<string, unknown>>) {
-    const valid =
-      item &&
-      typeof item.id === "string" &&
-      typeof item.book === "string" &&
-      isPosInt(item.chapter) &&
-      isPosInt(item.verse) &&
-      types.has(item.type as string) &&
-      colors.has(item.color as string) &&
-      typeof item.text === "string" &&
-      Array.isArray(item.tags) &&
-      item.tags.every((t) => typeof t === "string") &&
-      typeof item.createdAt === "number" &&
-      typeof item.updatedAt === "number";
-    if (!valid) {
-      skipped++;
-      continue;
-    }
-    const ann: Annotation = {
-      id: item.id as string,
-      deviceId: typeof item.deviceId === "string" ? item.deviceId : getDeviceId(),
-      book: item.book as string,
-      chapter: item.chapter as number,
-      verse: item.verse as number,
-      type: item.type as AnnotationType,
-      color: item.color as AnnotationColor,
-      text: item.text as string,
-      tags: item.tags as string[],
-      createdAt: item.createdAt as number,
-      updatedAt: item.updatedAt as number,
-    };
-    const idx = byId.get(ann.id);
-    if (idx === undefined) {
+  for (const item of parsed) {
+    const ann = clean(item);
+    const idx = ann ? byId.get(ann.id) : undefined;
+    if (ann && idx === undefined) {
       byId.set(ann.id, list.length);
       list.push(ann);
       added++;
-    } else if (ann.updatedAt > list[idx].updatedAt) {
+    } else if (ann && idx !== undefined && ann.updatedAt > list[idx].updatedAt) {
       list[idx] = ann;
       updated++;
     } else {
@@ -222,8 +219,7 @@ export function importFromJSON(raw: string): { added: number; updated: number; s
     }
   }
 
-  if (added || updated) writeAll(list);
-  return { added, updated, skipped };
+  return { added, updated, skipped, saved: added || updated ? writeAll(list) : true };
 }
 
 export function downloadFile(content: string, filename: string, mime: string) {
@@ -241,10 +237,9 @@ export function downloadFile(content: string, filename: string, mime: string) {
 
 export const isHighlight = (a: Annotation) => !a.text;
 
-/** Colours a verse, changes its colour, or clears it when the colour is the same. */
-export function toggleHighlight(at: { book: string; chapter: number; verse: number }, color: AnnotationColor) {
+/** Colors a verse, changes its color, or clears it when the color is the same. */
+export function toggleHighlight(at: { book: string; chapter: number; verse: number }, color: AnnotationColor): boolean {
   const existing = listForVerse(at.book, at.chapter, at.verse).find(isHighlight);
-  if (!existing) createAnnotation({ ...at, type: "note", color, text: "", tags: [] });
-  else if (existing.color === color) deleteAnnotation(existing.id);
-  else updateAnnotation(existing.id, { color });
+  if (!existing) return createAnnotation({ ...at, type: "note", color, text: "", tags: [] });
+  return existing.color === color ? deleteAnnotation(existing.id) : updateAnnotation(existing, { color });
 }

@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { VerseStudy } from "@/app/api/verse/[book]/[chapter]/[verse]/route";
-import { ANN_TYPES, type Annotation, deleteAnnotation, isHighlight, toggleHighlight } from "@/lib/annotations";
+import {
+  ANN_TYPES,
+  type Annotation,
+  deleteAnnotation,
+  isHighlight,
+  NOT_SAVED,
+  toggleHighlight,
+} from "@/lib/annotations";
 import type { CommentaryEntry } from "@/lib/commentary";
 import type { TextualVariant } from "@/lib/data/manuscripts";
 import { readHref } from "@/lib/reference";
 import { diffWords, TRANSLATIONS, type TranslationId } from "@/lib/translations";
 import { useJson } from "@/lib/use-json";
-import { NoteEditor, Swatches } from "./NoteEditor";
+import { NoteEditor, readDraft, Swatches } from "./NoteEditor";
 import { Readings } from "./Readings";
 
 export type Range = { from: number; to: number };
@@ -186,12 +193,14 @@ function VerseActions({
           value={highlight?.color ?? null}
           onPick={(color) => {
             const clear = highlight?.color === color;
+            let kept = true;
             for (const v of verses) {
               if (v.verse < range.from || v.verse > range.to) continue;
               const mark = annotations.find((a) => isHighlight(a) && a.verse === v.verse);
               if (clear ? mark?.color === color : mark?.color !== color)
-                toggleHighlight({ book, chapter, verse: v.verse }, color);
+                kept = toggleHighlight({ book, chapter, verse: v.verse }, color) && kept;
             }
+            setSaid(kept ? "" : NOT_SAVED);
           }}
         />
       </div>
@@ -239,7 +248,7 @@ function Notes({ book, chapter, range, setRange, annotations }: Props) {
           <NoteEditor at={{ book, chapter, verse: range.from }} onDone={() => setWriting(null)} />
         ) : (
           <button className="btn justify-self-start" onClick={() => setWriting("new")}>
-            Write a note on verse {range.from}
+            {readDraft({ book, chapter, verse: range.from }) ? "Go on with your note" : "Write a note"} on verse {range.from}
           </button>
         )
       ) : (

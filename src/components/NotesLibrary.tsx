@@ -14,6 +14,7 @@ import {
   importFromJSON,
   isHighlight,
   listAnnotations,
+  NOT_SAVED,
 } from "@/lib/annotations";
 import { BOOKS } from "@/lib/data/books";
 import { readHref, refLabel } from "@/lib/reference";
@@ -85,8 +86,12 @@ export function NotesLibrary() {
 
   const bring = async (f: File) => {
     try {
-      const { added, updated, skipped } = importFromJSON(await f.text());
-      setSaid(`${added} added${updated ? `, ${updated} updated` : ""}${skipped ? `, ${skipped} skipped` : ""}`);
+      const { added, updated, skipped, saved } = importFromJSON(await f.text());
+      setSaid(
+        saved
+          ? `${added} added${updated ? `, ${updated} updated` : ""}${skipped ? `, ${skipped} skipped` : ""}`
+          : NOT_SAVED,
+      );
     } catch {
       setSaid("That file isn’t a notes export (annotations.json).");
     }
