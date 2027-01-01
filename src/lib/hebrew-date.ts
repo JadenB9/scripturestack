@@ -2,7 +2,7 @@
  * Dates in the Hebrew calendar, from the browser's own calendar data.
  * A Hebrew day starts at sundown on the evening before the date given here.
  */
-import type { Feast } from "./data/hebrew-calendar";
+import { type Feast, HEBREW_MONTHS } from "./data/hebrew-calendar";
 
 const FORMAT = new Intl.DateTimeFormat("en-u-ca-hebrew", { day: "numeric", month: "long", year: "numeric" });
 
@@ -27,7 +27,10 @@ const MONTHS: Record<string, number> = {
 
 export function hebrewDate(date: Date) {
   const part = Object.fromEntries(FORMAT.formatToParts(date).map((p) => [p.type, p.value]));
-  return { day: Number(part.day), month: MONTHS[part.month], monthName: part.month, year: Number(part.year) };
+  const month = MONTHS[part.month];
+  // Browsers write Tamuz and Heshvan; the wheel has Tammuz and Marcheshvan.
+  const monthName = part.month.startsWith("Adar") ? part.month : HEBREW_MONTHS[month - 1].name.split(" (")[0];
+  return { day: Number(part.day), month, monthName, year: Number(part.year) };
 }
 
 const DAY = 86_400_000;

@@ -15,6 +15,14 @@ test("today's Hebrew date", () => {
   assert.deepEqual(hebrewDate(new Date(2026, 8, 12, 12)), { day: 1, month: 7, monthName: "Tishri", year: 5787 });
 });
 
+test("the month has the name it has on the wheel", () => {
+  const names = new Set(HEBREW_MONTHS.map((m) => m.name.split(" (")[0]));
+  for (let i = 0; i < 800; i++) {
+    const { monthName } = hebrewDate(new Date(2026, 0, 1 + i, 12));
+    assert.ok(names.has(monthName) || /^Adar I{1,2}$/.test(monthName), monthName);
+  }
+});
+
 test("feasts land on their published dates", () => {
   assert.equal(next("hanukkah"), "Sat Dec 05 2026");
   assert.equal(next("purim"), "Tue Mar 23 2027"); // 5787 is a leap year
