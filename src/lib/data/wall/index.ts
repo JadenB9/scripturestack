@@ -56,4 +56,3 @@ export const WALL_EVENTS: WallEvent[] = [
   ...MODERN_EVENTS,
 ].sort((a, b) => eventAt(a) - eventAt(b));
 
-export const EVENT_BY_ID = new Map(WALL_EVENTS.map((e) => [e.id, e]));

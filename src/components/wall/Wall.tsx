@@ -26,11 +26,6 @@ export type Show = { bible: boolean; church: boolean; science: boolean; people: 
 >;
 
 const yearsIn = (year: number) => (year < 0 ? year : year - 1) + 4004;
-/** Years from the left end → the calendar year, with no year 0 */
-export const yearOf = (at: number) => {
-  const y = Math.floor(at) - 4004;
-  return y < 0 ? y : y + 1;
-};
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isUp = (e: WallItem) => e.band === "bible" || e.band === "church" || (e.science && e.year > 1400);
