@@ -39,7 +39,10 @@ vector for each verse and each headed passage. A word search adds to that, and
 answers alone if the model can't be loaded.
 
 Chapters are built once per deploy. API answers are cached by the CDN until the
-next deploy, so most visits never start a function.
+next deploy. What runs on every visit is `src/proxy.ts`: people, search engines
+and the previews of shared links get in, and programs that copy websites get a 403.
+Scripts that check the live site need the header `x-site-key`; on your own machine
+everybody gets in.
 
 ## Development
 
